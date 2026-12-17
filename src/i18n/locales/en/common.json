@@ -1,0 +1,23 @@
+{
+  "app": {
+    "name": "Cirvo",
+    "tagline": "Your virtual office"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ar": "العربية"
+  },
+  "system": {
+    "apiStatus": "API status",
+    "checking": "Checking connection…",
+    "online": "Connected",
+    "offline": "Cannot reach the API",
+    "version": "Version {{version}}"
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you are looking for does not exist.",
+    "backHome": "Back to home"
+  }
+}

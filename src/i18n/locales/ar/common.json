@@ -1,0 +1,23 @@
+{
+  "app": {
+    "name": "سيرفو",
+    "tagline": "مكتبك الافتراضي"
+  },
+  "language": {
+    "label": "اللغة",
+    "en": "English",
+    "ar": "العربية"
+  },
+  "system": {
+    "apiStatus": "حالة الـ API",
+    "checking": "جاري فحص الاتصال…",
+    "online": "متصل",
+    "offline": "لا يمكن الوصول إلى الـ API",
+    "version": "الإصدار {{version}}"
+  },
+  "errors": {
+    "notFoundTitle": "الصفحة غير موجودة",
+    "notFoundBody": "الصفحة التي تبحث عنها غير موجودة.",
+    "backHome": "العودة للرئيسية"
+  }
+}
