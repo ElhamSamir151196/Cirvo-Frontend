@@ -25,6 +25,10 @@ const paths = {
   close: 'M6 6l12 12M18 6L6 18',
   enter: 'M10 17l5-5-5-5M15 12H3M14 4h6v16h-6',
   mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+  mic: 'M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3',
+  screen: 'M3 5h18v11H3zM8 21h8M12 16v5',
+  lock: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',
+  leave: 'M15 12H4M8 8l-4 4 4 4M14 4h6v16h-6',
 } as const
 
 export type IconName = keyof typeof paths

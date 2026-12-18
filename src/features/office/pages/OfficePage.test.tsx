@@ -1,0 +1,142 @@
+import { act, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { env } from '@/config/env'
+import { useAuthStore } from '@/features/auth/store/authStore'
+import { adminSession, ok } from '@/test/fixtures/members'
+import { FakeSocket, playerFixture, worldFixture } from '@/test/fixtures/office'
+import { renderWithProviders } from '@/test/render'
+import { server } from '@/test/server'
+import type { OfficeCanvasProps } from '../components/OfficeCanvas'
+import { OfficePage } from './OfficePage'
+
+// WebGL doesn't exist in jsdom: a stand-in that exposes the props the page passes.
+vi.mock('../components/OfficeCanvas', () => ({
+  default: (props: OfficeCanvasProps) => (
+    <div data-testid="office-canvas" aria-label={props.label}>
+      <button type="button" onClick={() => props.onTileClick(2, 2)}>
+        click floor
+      </button>
+    </div>
+  ),
+}))
+
+const workspace = { id: 'w1', name: 'Mentorship HQ', slug: 'mentorship-hq', description: null, is_default: true, map: null, rooms_count: 2 }
+const moves = () => FakeSocket.last.sent.filter((message) => (message as { type: string }).type === 'move')
+
+function api(ticketStatus = 200) {
+  server.use(
+    http.get(`${env.apiUrl}/workspaces`, () => HttpResponse.json(ok([workspace]))),
+    http.get(`${env.apiUrl}/workspaces/mentorship-hq/world`, () => HttpResponse.json(ok(worldFixture()))),
+    http.post(`${env.apiUrl}/workspaces/mentorship-hq/world/ticket`, () =>
+      ticketStatus === 200
+        ? HttpResponse.json(ok({ ticket: 't-1', expires_at: '2026-12-01T08:01:00Z', url: 'ws://world.test' }))
+        : HttpResponse.json({ success: false, message: 'The virtual office server is not configured yet.', code: 'world_unavailable' }, { status: ticketStatus }),
+    ),
+  )
+}
+
+async function enterOffice(route = '/app/office') {
+  renderWithProviders(<OfficePage />, { route })
+  await vi.waitFor(() => expect(FakeSocket.instances.length).toBeGreaterThan(0))
+  const socket = FakeSocket.last
+  act(() => {
+    socket.open()
+    socket.receive({ type: 'welcome', you: 'u1', version: 'v1', players: [playerFixture(), playerFixture({ id: 'u2', name: 'Omar Haddad', role: 'mentor', x: 2, y: 1, room: 'r-studio', status: 'busy' })] })
+  })
+  return socket
+}
+
+describe('OfficePage', () => {
+  beforeEach(() => {
+    FakeSocket.instances = []
+    vi.stubGlobal('WebSocket', FakeSocket)
+    useAuthStore.getState().signIn(adminSession(['office.enter']))
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('enters the office, lists who is here and walks with the keyboard', async () => {
+    api()
+    const socket = await enterOffice()
+
+    expect(socket.url).toBe('ws://world.test')
+    expect(socket.sent[0]).toEqual({ type: 'auth', ticket: 't-1' })
+    expect(await screen.findByRole('heading', { name: 'Virtual office' })).toBeInTheDocument()
+    expect(screen.getByText('Mentorship HQ · walk around and see who is here')).toBeInTheDocument()
+    expect(await screen.findByTestId('office-canvas')).toHaveAccessibleName('Office map with 2 people')
+
+    const online = screen.getByTestId('online-list')
+    expect(screen.getByText('Online · 2')).toBeInTheDocument()
+    expect(within(online).getAllByRole('listitem')[0]).toHaveTextContent('Ali Hassan · you')
+    expect(within(online).getByText('Studio A · Busy')).toBeInTheDocument()
+    expect(screen.getByTestId('you-are-in')).toHaveTextContent('Hallway')
+
+    await userEvent.keyboard('{ArrowLeft>}{/ArrowLeft}')
+    await userEvent.keyboard('{w>}{/w}')
+    await vi.waitFor(() => expect(moves()).toEqual([
+      { type: 'move', dir: 'left', seq: 1 },
+      { type: 'move', dir: 'up', seq: 2 },
+    ]))
+    expect(screen.getByTestId('you-are-in')).toHaveTextContent('Studio A')
+
+    // Someone leaves.
+    act(() => socket.receive({ type: 'left', id: 'u2' }))
+    expect(screen.getByText('Online · 1')).toBeInTheDocument()
+  })
+
+  it('walks to a clicked tile along the shortest path', async () => {
+    api()
+    await enterOffice()
+    await userEvent.click(await screen.findByRole('button', { name: 'click floor' }))
+
+    await vi.waitFor(() => expect(moves()).toHaveLength(3), { timeout: 2000 })
+    expect(screen.getByTestId('you-are-in')).toHaveTextContent('Studio A')
+  })
+
+  it('walks to the room chosen with "Go to room"', async () => {
+    api()
+    await enterOffice('/app/office?workspace=mentorship-hq&room=studio-a')
+
+    // From the spawn (4,3) along the hallway and up into the middle of Studio A.
+    await vi.waitFor(() => expect(screen.getByTestId('you-are-in')).toHaveTextContent('Studio A'), { timeout: 2000 })
+  })
+
+  it('sets busy, leaves and enters again', async () => {
+    api()
+    const socket = await enterOffice()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Available' }))
+    expect(socket.sent).toContainEqual({ type: 'status', status: 'busy' })
+    expect(screen.getByRole('button', { name: 'Busy' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Microphone' })).toBeDisabled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Leave' }))
+    expect(socket.sent.at(-1)).toEqual({ type: 'leave' })
+    expect(await screen.findByText('You left the office')).toBeInTheDocument()
+    expect(screen.queryByTestId('online-list')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Enter again' }))
+    await vi.waitFor(() => expect(FakeSocket.instances.length).toBeGreaterThan(1))
+    act(() => {
+      FakeSocket.last.open()
+      FakeSocket.last.receive({ type: 'welcome', you: 'u1', version: 'v1', players: [playerFixture()] })
+    })
+    expect(await screen.findByText('Online · 1')).toBeInTheDocument()
+  })
+
+  it('explains when the office is open elsewhere or unavailable', async () => {
+    api()
+    const socket = await enterOffice()
+    act(() => socket.drop(4002))
+    expect(await screen.findByText('You opened the office in another tab or device.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Use it here' })).toBeInTheDocument()
+  })
+
+  it('shows that the office is unavailable when the server is not configured', async () => {
+    api(503)
+    renderWithProviders(<OfficePage />)
+    expect(await screen.findByText("The office isn't available")).toBeInTheDocument()
+    expect(FakeSocket.instances).toHaveLength(0)
+  })
+})

@@ -4,6 +4,7 @@ import { initReactI18next } from 'react-i18next'
 import arAttendance from './locales/ar/attendance.json'
 import arDashboard from './locales/ar/dashboard.json'
 import arMessages from './locales/ar/messages.json'
+import arOffice from './locales/ar/office.json'
 import arReports from './locales/ar/reports.json'
 import arAudit from './locales/ar/audit.json'
 import arAuth from './locales/ar/auth.json'
@@ -16,6 +17,7 @@ import arSettings from './locales/ar/settings.json'
 import enAttendance from './locales/en/attendance.json'
 import enDashboard from './locales/en/dashboard.json'
 import enMessages from './locales/en/messages.json'
+import enOffice from './locales/en/office.json'
 import enReports from './locales/en/reports.json'
 import enAudit from './locales/en/audit.json'
 import enAuth from './locales/en/auth.json'
@@ -44,8 +46,8 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { common: enCommon, auth: enAuth, members: enMembers, audit: enAudit, settings: enSettings, rooms: enRooms, links: enLinks, schedules: enSchedules, attendance: enAttendance, dashboard: enDashboard, reports: enReports, messages: enMessages },
-      ar: { common: arCommon, auth: arAuth, members: arMembers, audit: arAudit, settings: arSettings, rooms: arRooms, links: arLinks, schedules: arSchedules, attendance: arAttendance, dashboard: arDashboard, reports: arReports, messages: arMessages },
+      en: { common: enCommon, auth: enAuth, members: enMembers, audit: enAudit, settings: enSettings, rooms: enRooms, links: enLinks, schedules: enSchedules, attendance: enAttendance, dashboard: enDashboard, reports: enReports, messages: enMessages, office: enOffice },
+      ar: { common: arCommon, auth: arAuth, members: arMembers, audit: arAudit, settings: arSettings, rooms: arRooms, links: arLinks, schedules: arSchedules, attendance: arAttendance, dashboard: arDashboard, reports: arReports, messages: arMessages, office: arOffice },
     },
     defaultNS: 'common',
     fallbackLng: 'en',

@@ -1,0 +1,54 @@
+{
+  "title": "Virtual office",
+  "subtitle": "{{name}} · walk around and see who is here",
+  "workspace": "Workspace",
+  "resetView": "Reset view",
+  "invite": "Invite",
+  "loadFailed": "Could not load the office.",
+  "mapLabel": "Office map",
+  "canvasLabel_one": "Office map with {{count}} person",
+  "canvasLabel_other": "Office map with {{count}} people",
+  "online": "Online · {{count}}",
+  "you": "you",
+  "hallway": "Hallway",
+  "youAreIn": "You are in",
+  "hint": "Move with WASD or the arrow keys, or click the floor. Drag to look around, scroll to zoom.",
+  "status": {
+    "available": "Available",
+    "busy": "Busy",
+    "away": "Away"
+  },
+  "controls": {
+    "label": "Office controls",
+    "leave": "Leave",
+    "microphone": "Microphone",
+    "camera": "Camera",
+    "screen": "Share screen",
+    "mediaSoon": "Audio, video and screen sharing arrive in the next update."
+  },
+  "connection": {
+    "connecting": {
+      "title": "Entering the office…",
+      "body": "Connecting to the office."
+    },
+    "reconnecting": {
+      "title": "Reconnecting…",
+      "body": "The connection dropped. Trying again."
+    },
+    "replaced": {
+      "title": "Open somewhere else",
+      "body": "You opened the office in another tab or device.",
+      "action": "Use it here"
+    },
+    "unavailable": {
+      "title": "The office isn't available",
+      "body": "The office server can't be reached right now, or this workspace was removed.",
+      "action": "Try again"
+    },
+    "left": {
+      "title": "You left the office",
+      "body": "Your time in the office has stopped counting.",
+      "action": "Enter again"
+    }
+  }
+}

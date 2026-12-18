@@ -4,7 +4,7 @@
   "workspace": "Workspace",
   "cancel": "Cancel",
   "goToRoom": "Go to room",
-  "goToRoomSoon": "Opens in the virtual office (coming soon)",
+  "goToRoomLocked": "You are not on this private room's list",
   "accessRules": "Access rules",
   "membersCount_one": "{{count}} member",
   "membersCount_other": "{{count}} members",

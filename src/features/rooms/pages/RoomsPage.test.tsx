@@ -52,6 +52,8 @@ describe('RoomsPage', () => {
     expect(screen.getByText('Public')).toBeInTheDocument()
     expect(screen.getByText('Private, invite only')).toBeInTheDocument()
     expect(screen.getByText('1 member')).toBeInTheDocument()
+    // "Go to room" opens the virtual office and walks there.
+    expect(screen.getAllByRole('link', { name: 'Go to room' })[0]).toHaveAttribute('href', '/app/office?workspace=masar-hq&room=reception')
   })
 
   it('creates a room from the New room modal', async () => {

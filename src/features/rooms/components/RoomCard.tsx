@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Avatar } from '@/components/ui/Avatar'
@@ -6,7 +7,7 @@ import type { Room } from '../types'
 import { RoomIllustration } from './RoomIllustration'
 
 /** One room of the Rooms grid: illustration, name, access badge, private members, actions. */
-export function RoomCard({ room, onRules }: { room: Room; onRules: () => void }) {
+export function RoomCard({ room, workspace, onRules }: { room: Room; workspace: string; onRules: () => void }) {
   const { t } = useTranslation('rooms')
   const members = room.members ?? []
 
@@ -35,9 +36,18 @@ export function RoomCard({ room, onRules }: { room: Room; onRules: () => void })
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="h-8 px-3 text-xs" disabled title={t('goToRoomSoon')}>
-            {t('goToRoom')}
-          </Button>
+          {room.can_enter === false ? (
+            <Button variant="outline" className="h-8 px-3 text-xs" disabled title={t('goToRoomLocked')}>
+              {t('goToRoom')}
+            </Button>
+          ) : (
+            <Link
+              to={`/app/office?workspace=${encodeURIComponent(workspace)}&room=${encodeURIComponent(room.slug)}`}
+              className="inline-flex h-8 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              {t('goToRoom')}
+            </Link>
+          )}
           <Button variant="outline" className="h-8 px-3 text-xs" onClick={onRules}>
             {t('accessRules')}
           </Button>

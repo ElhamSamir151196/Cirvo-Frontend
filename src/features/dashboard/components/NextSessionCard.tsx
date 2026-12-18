@@ -1,15 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { formatDay, formatTime } from '@/features/schedules/utils/dates'
 import type { MyDay } from '../types'
 import { minutesUntil } from '../utils'
 
-/**
- * The hero card of "My day". Joining from here opens the virtual office, which arrives in Phase 8:
- * until then the button is shown disabled with a hint.
- */
+/** The hero card of "My day": the next session, with a way into the virtual office. */
 export function NextSessionCard({ session, today, mentor }: { session: NonNullable<MyDay['next_session']>; today: string; mentor: boolean }) {
   const { t, i18n } = useTranslation('dashboard')
   const language = i18n.resolvedLanguage ?? 'en'
@@ -41,16 +37,15 @@ export function NextSessionCard({ session, today, mentor }: { session: NonNullab
           .join(' · ')}
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Button className="bg-white text-slate-900 hover:bg-white/90" disabled title={t('next.officeSoon')}>
+        <Link to="/app/office" className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-slate-900 hover:bg-white/90">
           <Icon name="enter" className="size-4" />
           {mentor ? t('next.join') : t('next.enter')}
-        </Button>
+        </Link>
         {mentor && (
           <Link to="/app/students-attendance" className="inline-flex h-10 items-center rounded-lg border border-white/30 px-4 text-sm font-medium hover:bg-white/10">
             {t('next.viewStudents')}
           </Link>
         )}
-        <span className="text-xs text-white/60">{t('next.officeSoon')}</span>
       </div>
     </section>
   )

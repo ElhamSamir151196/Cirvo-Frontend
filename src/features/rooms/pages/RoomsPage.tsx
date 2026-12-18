@@ -60,7 +60,7 @@ export function RoomsPage() {
       {rooms.data && (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {rooms.data.map((room) => (
-            <RoomCard key={room.id} room={room} onRules={() => setEditing(room)} />
+            <RoomCard key={room.id} room={room} workspace={workspace?.slug ?? ''} onRules={() => setEditing(room)} />
           ))}
         </div>
       )}

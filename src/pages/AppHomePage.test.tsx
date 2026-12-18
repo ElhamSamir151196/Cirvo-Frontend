@@ -79,7 +79,7 @@ describe('AppHomePage', () => {
 
     expect(await screen.findByText('Your mentor is Omar Haddad.')).toBeInTheDocument()
     expect(screen.getByText(/in 25 min/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Enter the office/ })).toBeDisabled()
+    expect(screen.getByRole('link', { name: /Enter the office/ })).toHaveAttribute('href', '/app/office')
     expect(screen.getByText('92%')).toBeInTheDocument()
     expect(screen.getByText('At or above the 80% minimum')).toBeInTheDocument()
     expect(screen.getByText('71h')).toBeInTheDocument()

@@ -24,7 +24,7 @@ export const navigation: NavSection[] = [
     key: 'main',
     items: [
       { key: 'overview', icon: 'overview', to: '/app' },
-      { key: 'virtualOffice', icon: 'office', permission: 'office.enter' },
+      { key: 'virtualOffice', icon: 'office', to: '/app/office', permission: 'office.enter' },
       { key: 'messages', icon: 'message', to: '/app/messages', permission: 'messages.send', badge: 'unreadMessages' },
     ],
   },

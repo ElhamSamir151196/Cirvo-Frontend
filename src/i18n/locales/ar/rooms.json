@@ -4,7 +4,7 @@
   "workspace": "مساحة العمل",
   "cancel": "إلغاء",
   "goToRoom": "اذهب للغرفة",
-  "goToRoomSoon": "تفتح داخل المكتب الافتراضي (قريبًا)",
+  "goToRoomLocked": "أنت لست ضمن أعضاء هذه الغرفة الخاصة",
   "accessRules": "قواعد الدخول",
   "membersCount_zero": "لا أعضاء",
   "membersCount_one": "عضو واحد",

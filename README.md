@@ -7,7 +7,7 @@ This app talks **only** to the Laravel API (`/api/v1`), the same API the mobile 
 | | |
 |---|---|
 | Backend API | `virtual-office-backend` repo (Laravel) |
-| World server | `virtual-office-world` repo (Node.js, Phase 8) |
+| World server | `Cirvo-World` repo (Node.js WebSocket server, Phase 8) |
 | Design | Figma file **cirvo**, page **Ui** |
 | Spec | `Virtual_Office_SaaS_SRS_v1.pdf` + `Work_Plan.md` |
 
@@ -179,8 +179,8 @@ needs; items the current role lacks are hidden, and screens of later phases show
 **Secret links are shown once.** Guest and passwordless links are stored as hashes on the server, so the
 "Link ready" dialog is the only place their full URL appears; the table shows `…/g/AbCd1234…`.
 
-**"Go to room"** stays disabled until the virtual office (Phase 8). `can_enter` from the API is already the
-server's answer; the world server will enforce the same rule.
+**"Go to room"** opens the virtual office (Phase 8) and walks you into that room. It is disabled for a
+private room you are not on the list of (`can_enter` from the API); the world server enforces the same rule.
 
 ## Schedules (Phase 4)
 
@@ -213,8 +213,9 @@ as productive work.
 local times; values a spreadsheet would run as formulas are neutralized. Admins can also download the same
 day from the API (`GET /attendance/export`).
 
-**Presence.** The web app starts sending `joined` / `heartbeat` / `left` signals when the virtual office
-screen arrives (Phase 8); the mobile app can use `POST /attendance/presence` already.
+**Presence.** Since Phase 8, being in the virtual office *is* the web presence signal: the world server
+reports `joined` / `heartbeat` / `left` / idle to the API, so the web app sends nothing itself. The mobile app
+can use `POST /attendance/presence`.
 
 ## Dashboards & reports (Phase 6)
 
@@ -231,8 +232,7 @@ numbers come from final attendance records: the home pages refresh every minute,
 and each one has a legend for two or more series, a hover tooltip per period, and a hidden data table for
 screen readers. Series colors were checked for color-vision deficiencies against the white surface.
 
-**Not here yet.** Joining a session and the office presence list open with the virtual office (Phase 8).
-Recordings (Phase 10) shown on the design's home pages come with their phases.
+**Next session** on the home pages links to the virtual office (Phase 8). Recordings (Phase 10) shown on the design's home pages come with their phases.
 
 ## Messages (Phase 7)
 
@@ -252,6 +252,38 @@ conversation (`message.sent`, `message.updated`) and to the member's own channel
 Private channels are authorized through the API client, so the bearer token and `X-Organization` header
 are sent. Without a key, the open conversation refreshes every 5 seconds and the lists every 15.
 
+## Virtual office (Phase 8)
+
+| Route | Who | Screen |
+|---|---|---|
+| `/app/office` | `office.enter` | The 2D office of the chosen workspace: rooms, hallways and furniture; everyone who is in it as an avatar (initials, name, status dot); **Online** list with where each person is; **You are in**; control bar with **Leave** and **Available / Busy** |
+
+**How it connects.** The page loads the map from `GET /workspaces/{slug}/world`, then asks for a one-time
+ticket (`POST …/world/ticket`, valid 60 s) and opens a WebSocket to the URL in the ticket (the world server).
+The ticket is the only thing sent; the API token never leaves for the world server. Every reconnect asks for
+a new ticket.
+
+**Moving.** WASD or the arrow keys (held keys keep walking, ~7 tiles a second), or click the floor to walk
+there along the shortest path. Your avatar moves at once (prediction); the world server is the authority and
+answers each step. A refused step (wall, locked room, too fast) puts you back where the server says you are.
+Drag to look around, scroll to zoom, **Reset view** follows you again. Typing in a field never moves you.
+
+**Rooms.** "Go to room" on the Rooms page opens `/app/office?workspace=…&room=…` and walks you to the free
+tile closest to the middle of that room. Private rooms you can't enter are drawn tinted with a lock, and the server refuses steps into
+them, the same rule as `can_enter` on the Rooms page.
+
+**Connection states.** *Connecting*, *Reconnecting* (backoff 1 s → 30 s, new ticket each time), *Open
+somewhere else* (the same account opened the office in another tab or device: one avatar per person, with
+**Use it here**), *Not available* (the world server isn't configured) and *You left* (**Enter again**).
+After 5 minutes without keyboard or mouse you are shown as idle.
+
+**Rendering.** PixiJS draws the map on a canvas. It is loaded only on this page (its own chunk), so other
+screens don't pay for it. The map follows the layout direction for the overlays only; the office itself is
+the same for everyone, so Arabic and English users see each other in the same places.
+
+**Not here yet.** Microphone, camera and screen sharing (shown disabled) and talking to people nearby come
+with Phase 9. Guests from a guest link still see the waiting screen, not the office.
+
 ## Progress
 
 | Phase | Status |
@@ -263,4 +295,5 @@ are sent. Without a key, the open conversation refreshes every 5 seconds and the
 | 4 — Schedules calendar, New schedule, session actions, holidays & absences, My sessions / My schedule | ✅ Done |
 | 5 — Today's attendance (adjust, CSV), Students' attendance (request edit), My attendance | ✅ Done |
 | 6 — Admin overview, My day (mentor / student), Reports with charts, CSV and email schedules | ✅ Done |
-| 7 — Messages: channels and direct messages, unread badge, edit / delete, channel management, live updates | ✅ Done — awaiting review |
+| 7 — Messages: channels and direct messages, unread badge, edit / delete, channel management, live updates | ✅ Done |
+| 8 — Virtual office: 2D map (PixiJS), avatars, movement, online list, status, connection states | ✅ Done — awaiting review |
