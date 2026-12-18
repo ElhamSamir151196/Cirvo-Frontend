@@ -9,6 +9,8 @@ export interface NavItem {
   permission?: string | string[]
   /** Hidden when the current membership has this permission. */
   unless?: string
+  /** Live count shown on the item. */
+  badge?: 'unreadMessages'
 }
 
 export interface NavSection {
@@ -23,7 +25,7 @@ export const navigation: NavSection[] = [
     items: [
       { key: 'overview', icon: 'overview', to: '/app' },
       { key: 'virtualOffice', icon: 'office', permission: 'office.enter' },
-      { key: 'messages', icon: 'message', permission: 'messages.send' },
+      { key: 'messages', icon: 'message', to: '/app/messages', permission: 'messages.send', badge: 'unreadMessages' },
     ],
   },
   {

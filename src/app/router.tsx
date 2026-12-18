@@ -23,6 +23,7 @@ import { MySchedulePage } from '@/features/schedules/pages/MySchedulePage'
 import { SchedulesPage } from '@/features/schedules/pages/SchedulesPage'
 import { PreferencesPage } from '@/features/settings/pages/PreferencesPage'
 import { AppHomePage } from '@/pages/AppHomePage'
+import { MessagesPage } from '@/features/messages/pages/MessagesPage'
 import { ReportsPage } from '@/features/reports/pages/ReportsPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -73,6 +74,7 @@ export const routes = [
           { element: <RequirePermission permission="attendance.adjust" />, children: [{ path: 'app/attendance', element: <AttendancePage /> }] },
           { element: <RequirePermission permission="attendance.view_students" />, children: [{ path: 'app/students-attendance', element: <StudentsAttendancePage /> }] },
           { element: <RequirePermission permission="attendance.view_own" />, children: [{ path: 'app/my-attendance', element: <MyAttendancePage /> }] },
+          { element: <RequirePermission permission="messages.send" />, children: [{ path: 'app/messages', element: <MessagesPage /> }] },
           { element: <RequirePermission permission="reports.view" />, children: [{ path: 'app/reports', element: <ReportsPage /> }] },
           { element: <RequirePermission permission="rooms.manage" />, children: [{ path: 'app/rooms', element: <RoomsPage /> }] },
           { element: <RequirePermission permission="access_links.manage" />, children: [{ path: 'app/access-links', element: <AccessLinksPage /> }] },

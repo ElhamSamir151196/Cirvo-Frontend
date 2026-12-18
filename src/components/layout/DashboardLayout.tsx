@@ -7,6 +7,7 @@ import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { Logo } from '@/components/ui/Logo'
 import { useLogout, useMe } from '@/features/auth/hooks/useAuth'
 import { useAuthStore } from '@/features/auth/store/authStore'
+import { UnreadBadge } from '@/features/messages/components/UnreadBadge'
 import { useCurrentMembership } from '@/features/organization/hooks/useCurrentMembership'
 import { cn } from '@/lib/utils/cn'
 import { navigation } from './navigation'
@@ -58,6 +59,7 @@ export function DashboardLayout() {
                 <NavLink key={item.key} to={item.to} end={item.to === '/app'} className={linkClasses} onClick={() => setMenuOpen(false)}>
                   <Icon name={item.icon} />
                   {t(`nav.${item.key}`)}
+                  {item.badge === 'unreadMessages' && <UnreadBadge />}
                 </NavLink>
               ) : (
                 <span key={item.key} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400" aria-disabled="true">

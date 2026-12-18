@@ -48,6 +48,8 @@ npm run dev                 # http://localhost:5173
 |---|---|---|
 | `VITE_API_URL` | `http://localhost:8000/api/v1` | Base URL of the Laravel API |
 | `VITE_APP_NAME` | `Cirvo` | Display name |
+| `VITE_REVERB_APP_KEY` | *(empty)* | The backend's `REVERB_APP_KEY`. Empty = messages poll instead of arriving live |
+| `VITE_REVERB_HOST` / `VITE_REVERB_PORT` / `VITE_REVERB_SCHEME` | `localhost` / `8080` / `http` | Where `php artisan reverb:start` listens |
 
 ## Scripts
 
@@ -230,7 +232,25 @@ and each one has a legend for two or more series, a hover tooltip per period, an
 screen readers. Series colors were checked for color-vision deficiencies against the white surface.
 
 **Not here yet.** Joining a session and the office presence list open with the virtual office (Phase 8).
-Mentor messages (Phase 9) and recordings (Phase 10) shown on the design's home pages come with their phases.
+Recordings (Phase 10) shown on the design's home pages come with their phases.
+
+## Messages (Phase 7)
+
+| Route | Who | Screen |
+|---|---|---|
+| `/app/messages` | `messages.send` | Channels, then direct messages, with unread counts; the open conversation with day separators, author and time, my messages on the end side in blue; **Write a message** + Send (Enter sends, Shift+Enter adds a line); **Load earlier messages**; **New message** searches members to write to |
+| `/app/messages` | `messages.manage` | Also: **New channel** / **Edit** (name, description, who can read it: everyone, mentors or students, optional team) / **Archive**, and deleting anyone's message (recorded in the audit log) |
+
+The sidebar's **Messages** item shows the unread total. A message appears right away while it is sent; if
+sending fails it stays with **Retry**, which sends it again with the same client id, so it is never stored
+twice. Authors can edit for 15 minutes and delete their messages; deleted ones show as "Message deleted".
+Opening a conversation marks what is shown as read. Messages follow their own text direction (`dir="auto"`),
+so English inside the Arabic layout and Arabic inside the English one both read correctly.
+
+**Live updates.** With `VITE_REVERB_APP_KEY` set, Laravel Echo connects to Reverb and listens to every listed
+conversation (`message.sent`, `message.updated`) and to the member's own channel (`conversation.started`).
+Private channels are authorized through the API client, so the bearer token and `X-Organization` header
+are sent. Without a key, the open conversation refreshes every 5 seconds and the lists every 15.
 
 ## Progress
 
@@ -242,4 +262,5 @@ Mentor messages (Phase 9) and recordings (Phase 10) shown on the design's home p
 | 3 — Rooms, access rules, access links, guest entry, passwordless and private links | ✅ Done |
 | 4 — Schedules calendar, New schedule, session actions, holidays & absences, My sessions / My schedule | ✅ Done |
 | 5 — Today's attendance (adjust, CSV), Students' attendance (request edit), My attendance | ✅ Done |
-| 6 — Admin overview, My day (mentor / student), Reports with charts, CSV and email schedules | ✅ Done — awaiting review |
+| 6 — Admin overview, My day (mentor / student), Reports with charts, CSV and email schedules | ✅ Done |
+| 7 — Messages: channels and direct messages, unread badge, edit / delete, channel management, live updates | ✅ Done — awaiting review |
