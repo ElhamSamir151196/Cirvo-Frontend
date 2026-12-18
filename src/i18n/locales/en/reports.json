@@ -1,0 +1,77 @@
+{
+  "title": "Reports",
+  "subtitle": "Scheduled vs attended, punctuality and connected time.",
+  "period": "Report period",
+  "periods": {
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly"
+  },
+  "previous": "Previous period",
+  "next": "Next period",
+  "exportCsv": "Export CSV",
+  "exportFailed": "Could not export the report.",
+  "emailSchedule": "Email schedule",
+  "filters": {
+    "team": "Team",
+    "allTeams": "All teams",
+    "role": "Role",
+    "allRoles": "All roles"
+  },
+  "roles": {
+    "admin": "Admin",
+    "mentor": "Mentor",
+    "student": "Student"
+  },
+  "charts": {
+    "hours": "Scheduled hours vs verified connected hours",
+    "hoursHint": "Excused sessions are left out.",
+    "scheduled": "Scheduled",
+    "connected": "Connected",
+    "punctuality": "Punctuality trend",
+    "punctualityHint": "Share of counted sessions joined on time.",
+    "punctualityRate": "Punctuality"
+  },
+  "byMember": "By member",
+  "finalOnly": "Only finished sessions count. Excused sessions count neither for nor against.",
+  "empty": "No finished sessions in this period.",
+  "columns": {
+    "member": "Member",
+    "role": "Role",
+    "sessions": "Sessions",
+    "punctuality": "Punctuality",
+    "lateness": "Avg. lateness",
+    "connected": "Connected / scheduled",
+    "leftEarly": "Left early"
+  },
+  "excused_one": "+{{count}} excused",
+  "excused_other": "+{{count}} excused",
+  "minutes_one": "{{count}} min",
+  "minutes_other": "{{count}} min",
+  "connectedNote": "Connected time shows time connected to the office, not productive work.",
+  "schedule": {
+    "title": "Email schedule",
+    "subtitle": "Send this report automatically.",
+    "frequency": "Frequency",
+    "recipients": "Recipients",
+    "frequencies": {
+      "daily": "Daily (yesterday's report)",
+      "weekly": "Weekly (last week's report)",
+      "monthly": "Monthly (last month's report)"
+    },
+    "hint": "Separate addresses with commas (up to 10). Reports go out at 7:00 AM organization time with a CSV attached.",
+    "close": "Close",
+    "submit": "Schedule report",
+    "saved": "Report scheduled.",
+    "failed": "Could not schedule the report.",
+    "active": "Active schedules",
+    "nextRun": "Next: {{when}}",
+    "remove": "Stop",
+    "removeLabel": "Stop the {{frequency}} schedule",
+    "deliveries": "Recent sends",
+    "status": {
+      "sent": "Sent",
+      "failed": "Failed"
+    }
+  }
+}

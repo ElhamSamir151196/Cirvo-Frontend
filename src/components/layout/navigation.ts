@@ -36,7 +36,7 @@ export const navigation: NavSection[] = [
       { key: 'mySessions', icon: 'calendar', to: '/app/my-schedule', permission: ['schedules.view_own', 'attendance.view_students'], unless: 'schedules.manage' },
       { key: 'mySchedule', icon: 'calendar', to: '/app/my-schedule', permission: 'schedules.view_own', unless: 'attendance.view_students' },
       { key: 'myAttendance', icon: 'chart', to: '/app/my-attendance', permission: 'attendance.view_own', unless: 'attendance.adjust' },
-      { key: 'reports', icon: 'chart', permission: 'reports.view' },
+      { key: 'reports', icon: 'chart', to: '/app/reports', permission: 'reports.view' },
     ],
   },
   {

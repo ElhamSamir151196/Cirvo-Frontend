@@ -49,6 +49,10 @@ export interface AttendanceRecord {
   review_reason: 'repeated_disconnects' | 'correction_requested' | null
   adjusted: boolean
   final: boolean
+  /** Minutes between the last presence and the scheduled end (0 if stayed). */
+  left_early_minutes?: number
+  /** End of the verification window (UTC); after it an absence is final. */
+  verification_ends_at?: string
   pending_request?: PendingRequest | null
   adjustments?: Adjustment[]
 }

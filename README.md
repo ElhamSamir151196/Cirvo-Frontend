@@ -214,6 +214,24 @@ day from the API (`GET /attendance/export`).
 **Presence.** The web app starts sending `joined` / `heartbeat` / `left` signals when the virtual office
 screen arrives (Phase 8); the mobile app can use `POST /attendance/presence` already.
 
+## Dashboards & reports (Phase 6)
+
+| Route | Who | Screen |
+|---|---|---|
+| `/app` | `attendance.adjust` | Admin overview: greeting, members expected, team tabs; **Present now** (of expected), on time and late with the change against the day before, absent, pending review; late and absent members with their phone (tap to call) for today, yesterday or a picked date; punctuality of the last 14 days (stacked bars); "Needs your review"; who is in the office now; teams compared this week |
+| `/app` | `attendance.view_own` | "My day" for mentors and students: next session (starts in, room, grace, the mentor's name for students), this month (attendance rate against the minimum, times late, connected vs scheduled hours), sessions left this week and today's sessions. Mentors also see their students present now, late today and **students needing follow-up** (late twice this week, below the minimum, under review) |
+| `/app/reports` | `reports.view` | Daily / weekly / monthly report with previous / next period, team and role filters: scheduled vs connected hours and punctuality trend charts, and a row per member (sessions, punctuality, average lateness, connected / scheduled, left early). With `reports.export`: **Export CSV** (built by the API) and **Email schedule** (frequency + recipients, active schedules with their next send, recent sends) |
+
+Mentors get the same report limited to the students of their own sessions (the API scopes it). All
+numbers come from final attendance records: the home pages refresh every minute, the reports on demand.
+
+**Charts** are plain SVG with no chart library. They are measured to their container so text keeps its size,
+and each one has a legend for two or more series, a hover tooltip per period, and a hidden data table for
+screen readers. Series colors were checked for color-vision deficiencies against the white surface.
+
+**Not here yet.** Joining a session and the office presence list open with the virtual office (Phase 8).
+Mentor messages (Phase 9) and recordings (Phase 10) shown on the design's home pages come with their phases.
+
 ## Progress
 
 | Phase | Status |
@@ -223,4 +241,5 @@ screen arrives (Phase 8); the mobile app can use `POST /attendance/presence` alr
 | 2 — Dashboard shell, members & invitations, preferences, audit log, invitation link | ✅ Done |
 | 3 — Rooms, access rules, access links, guest entry, passwordless and private links | ✅ Done |
 | 4 — Schedules calendar, New schedule, session actions, holidays & absences, My sessions / My schedule | ✅ Done |
-| 5 — Today's attendance (adjust, CSV), Students' attendance (request edit), My attendance | ✅ Done — awaiting review |
+| 5 — Today's attendance (adjust, CSV), Students' attendance (request edit), My attendance | ✅ Done |
+| 6 — Admin overview, My day (mentor / student), Reports with charts, CSV and email schedules | ✅ Done — awaiting review |

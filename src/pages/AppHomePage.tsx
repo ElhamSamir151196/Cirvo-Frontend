@@ -1,18 +1,24 @@
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '@/features/auth/store/authStore'
+import { AdminOverview } from '@/features/dashboard/pages/AdminOverview'
+import { MyDay } from '@/features/dashboard/pages/MyDay'
+import { useCurrentMembership } from '@/features/organization/hooks/useCurrentMembership'
 
-/** Overview after sign-in. Statistics per role arrive with reports (Phase 6). */
+/** Home after sign-in: the admin overview, a member's "My day", or a plain welcome without an organization. */
 export function AppHomePage() {
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
+  const { current, can } = useCurrentMembership()
 
   if (!user) return null
+  if (current && can('attendance.adjust')) return <AdminOverview />
+  if (current && can('attendance.view_own')) return <MyDay />
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">{t('home.welcome', { name: user.name })}</h1>
-        <p className="mt-1 text-sm text-slate-500">{t('home.comingSoon')}</p>
+        <p className="mt-1 text-sm text-slate-500">{t('home.noDashboard')}</p>
       </div>
 
       {user.memberships.length > 0 && (

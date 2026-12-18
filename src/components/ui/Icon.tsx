@@ -24,6 +24,7 @@ const paths = {
   more: 'M5 12h.01M12 12h.01M19 12h.01',
   close: 'M6 6l12 12M18 6L6 18',
   enter: 'M10 17l5-5-5-5M15 12H3M14 4h6v16h-6',
+  mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
 } as const
 
 export type IconName = keyof typeof paths

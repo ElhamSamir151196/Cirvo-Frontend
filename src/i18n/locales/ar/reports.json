@@ -1,0 +1,85 @@
+{
+  "title": "التقارير",
+  "subtitle": "المجدول مقابل الحضور، الالتزام بالمواعيد ووقت الاتصال.",
+  "period": "فترة التقرير",
+  "periods": {
+    "daily": "يومي",
+    "weekly": "أسبوعي",
+    "monthly": "شهري"
+  },
+  "previous": "الفترة السابقة",
+  "next": "الفترة التالية",
+  "exportCsv": "تصدير CSV",
+  "exportFailed": "تعذّر تصدير التقرير.",
+  "emailSchedule": "جدولة البريد",
+  "filters": {
+    "team": "الفريق",
+    "allTeams": "كل الفرق",
+    "role": "الدور",
+    "allRoles": "كل الأدوار"
+  },
+  "roles": {
+    "admin": "مسؤول",
+    "mentor": "مرشد",
+    "student": "طالب"
+  },
+  "charts": {
+    "hours": "الساعات المجدولة مقابل ساعات الاتصال المؤكدة",
+    "hoursHint": "الجلسات المعذورة غير محسوبة.",
+    "scheduled": "مجدول",
+    "connected": "متصل",
+    "punctuality": "اتجاه الالتزام بالمواعيد",
+    "punctualityHint": "نسبة الجلسات المحسوبة التي تم الانضمام إليها في الموعد.",
+    "punctualityRate": "الالتزام"
+  },
+  "byMember": "حسب العضو",
+  "finalOnly": "تُحسب الجلسات المنتهية فقط. الجلسات المعذورة لا تُحسب له ولا عليه.",
+  "empty": "لا توجد جلسات منتهية في هذه الفترة.",
+  "columns": {
+    "member": "العضو",
+    "role": "الدور",
+    "sessions": "الجلسات",
+    "punctuality": "الالتزام",
+    "lateness": "متوسط التأخير",
+    "connected": "متصل / مجدول",
+    "leftEarly": "غادر مبكرًا"
+  },
+  "excused_zero": "+{{count}} بعذر",
+  "excused_one": "+{{count}} بعذر",
+  "excused_two": "+{{count}} بعذر",
+  "excused_few": "+{{count}} بعذر",
+  "excused_many": "+{{count}} بعذر",
+  "excused_other": "+{{count}} بعذر",
+  "minutes_zero": "{{count}} د",
+  "minutes_one": "{{count}} د",
+  "minutes_two": "{{count}} د",
+  "minutes_few": "{{count}} د",
+  "minutes_many": "{{count}} د",
+  "minutes_other": "{{count}} د",
+  "connectedNote": "وقت الاتصال يوضح الوقت المتصل بالمكتب، وليس العمل المنتج.",
+  "schedule": {
+    "title": "جدولة البريد",
+    "subtitle": "أرسل هذا التقرير تلقائيًا.",
+    "frequency": "التكرار",
+    "recipients": "المستلمون",
+    "frequencies": {
+      "daily": "يومي (تقرير الأمس)",
+      "weekly": "أسبوعي (تقرير الأسبوع الماضي)",
+      "monthly": "شهري (تقرير الشهر الماضي)"
+    },
+    "hint": "افصل العناوين بفواصل (حتى 10). تُرسل التقارير الساعة 7:00 صباحًا بتوقيت المؤسسة مع ملف CSV مرفق.",
+    "close": "إغلاق",
+    "submit": "جدولة التقرير",
+    "saved": "تمت جدولة التقرير.",
+    "failed": "تعذّرت جدولة التقرير.",
+    "active": "الجداول النشطة",
+    "nextRun": "التالي: {{when}}",
+    "remove": "إيقاف",
+    "removeLabel": "إيقاف جدول {{frequency}}",
+    "deliveries": "آخر الإرسالات",
+    "status": {
+      "sent": "تم الإرسال",
+      "failed": "فشل"
+    }
+  }
+}

@@ -35,11 +35,12 @@ export function useMembers(filters: MemberFilters) {
   })
 }
 
-export function useTeams() {
+export function useTeams(enabled = true) {
   const org = useOrganizationKey()
 
   return useQuery({
     queryKey: keys.teams(org),
+    enabled,
     queryFn: async () => (await apiClient.get<ApiResponse<Team[]>>('/teams')).data.data,
   })
 }

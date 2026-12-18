@@ -28,9 +28,9 @@
       "mentor": "Mentor",
       "student": "Student"
     },
-    "comingSoon": "Members, preferences and the audit log are ready in the sidebar. Attendance, rooms and the virtual office arrive in the next phases.",
     "platform": "Platform admin",
-    "statusPage": "System status"
+    "statusPage": "System status",
+    "noDashboard": "You're not part of an organization with a dashboard yet."
   },
   "platform": {
     "title": "Companies waiting for review",

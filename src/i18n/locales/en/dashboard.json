@@ -1,0 +1,135 @@
+{
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}"
+  },
+  "expectedToday_one": "{{count}} member expected today",
+  "expectedToday_other": "{{count}} members expected today",
+  "expectedOn_one": "{{count}} member expected",
+  "expectedOn_other": "{{count}} members expected",
+  "teamFilter": "Team",
+  "allTeams": "All teams",
+  "roles": {
+    "admin": "Admin",
+    "mentor": "Mentor",
+    "student": "Student"
+  },
+  "lateBy_one": "{{count}} min late",
+  "lateBy_other": "{{count}} min late",
+  "cards": {
+    "presentNow": "Present now",
+    "present": "Present",
+    "ofExpected_one": "of {{count}} expected",
+    "ofExpected_other": "of {{count}} expected",
+    "onTime": "On time",
+    "late": "Late",
+    "absent": "Absent",
+    "pendingReview": "Pending review",
+    "vsDayBefore": "vs the day before",
+    "absentHint": "final after the window",
+    "pendingHint": "needs a decision",
+    "studentsNow": "Your students present now",
+    "lateToday": "Late today",
+    "afterGrace": "After grace",
+    "myMonth": "Your attendance this month",
+    "minimum": "Minimum {{percent}}%",
+    "myRate": "My attendance rate",
+    "aboveMinimum": "At or above the {{percent}}% minimum",
+    "belowMinimum": "Below the {{percent}}% minimum",
+    "noSessionsYet": "No finished sessions this month yet",
+    "timesLate": "Times late",
+    "thisMonth": "This month",
+    "connected": "Connected hours",
+    "ofScheduled": "of {{hours}} scheduled",
+    "sessionsLeft": "Sessions left this week",
+    "thisWeek": "Until Friday"
+  },
+  "byDate": {
+    "title": "Attendance by date",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "pick": "Pick a date",
+    "noneLate": "Nobody late.",
+    "noneAbsent": "Nobody absent."
+  },
+  "punctuality": {
+    "title": "Punctuality, last 14 days",
+    "hint": "Final records per day."
+  },
+  "review": {
+    "title": "Needs your review",
+    "openAll": "Open all",
+    "none": "Nothing waiting for a decision.",
+    "requested": "Asked for a correction",
+    "disconnects_one": "Reconnected {{count}} time · {{connected}} confirmed",
+    "disconnects_other": "Reconnected {{count}} times · {{connected}} confirmed",
+    "leftEarly": "Left {{duration}} early",
+    "noJoinUntil": "No join yet · window ends {{time}}",
+    "noJoin": "No join yet",
+    "absent": "Never joined"
+  },
+  "live": {
+    "title": "Live in the office now",
+    "none": "Nobody is connected right now.",
+    "alwaysNow": "Always shows right now."
+  },
+  "teams": {
+    "title": "Teams compared",
+    "hint": "Punctuality this week ({{from}} – {{to}}).",
+    "none": "No team sessions finished this week."
+  },
+  "connectedNote": "Connected time shows time connected to the office, not productive work.",
+  "subtitle": {
+    "mentor_one": "You have {{count}} session today and {{students}} students expected.",
+    "mentor_other": "You have {{count}} sessions today and {{students}} students expected.",
+    "student": "Your mentor is {{names}}.",
+    "plain": "Here is your day."
+  },
+  "next": {
+    "title": "Next session",
+    "live": "Live now",
+    "inMinutes_one": "in {{count}} min",
+    "inMinutes_other": "in {{count}} min",
+    "inHours_one": "in {{count}} hour",
+    "inHours_other": "in {{count}} hours",
+    "expected_one": "{{count}} member expected",
+    "expected_other": "{{count}} members expected",
+    "with": "with {{names}}",
+    "grace_one": "{{count}} min grace",
+    "grace_other": "{{count}} min grace",
+    "join": "Join session",
+    "enter": "Enter the office",
+    "viewStudents": "View students",
+    "officeSoon": "Joining opens with the virtual office.",
+    "none": "No upcoming sessions in the next two weeks."
+  },
+  "today": {
+    "title": "Today's sessions",
+    "mine": "My schedule today",
+    "none": "No sessions today.",
+    "next": "Next",
+    "excused": "Excused",
+    "phase": {
+      "done": "Done",
+      "live": "Live",
+      "upcoming": "Upcoming",
+      "cancelled": "Cancelled"
+    },
+    "note": "Attendance counts from your first verified join. If your connection drops, just rejoin — time won't be counted twice."
+  },
+  "followUp": {
+    "title": "Students needing follow-up",
+    "viewAll": "View all",
+    "none": "Everyone is on track.",
+    "late_one": "Late {{count}} time this week",
+    "late_other": "Late {{count}} times this week",
+    "below": "{{rate}}% attendance, below the minimum",
+    "review": "Requested a review of {{date}} attendance",
+    "badge": {
+      "late_repeatedly": "Often late",
+      "below_minimum": "Below minimum",
+      "under_review": "Under review"
+    }
+  }
+}
