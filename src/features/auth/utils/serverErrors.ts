@@ -20,3 +20,10 @@ export function applyServerErrors<T extends FieldValues>(error: unknown, setErro
 }
 
 export const errorMessage = (error: unknown, fallback: string) => (error instanceof Error && error.message ? error.message : fallback)
+
+/** First 422 message of one field (also matches nested keys such as `room_id` for `room_id.0`). */
+export function validationMessage(error: unknown, field: string): string | undefined {
+  if (!(error instanceof ApiError) || error.code !== 'validation_error') return undefined
+  const key = Object.keys(error.errors).find((name) => name === field || name.startsWith(`${field}.`))
+  return key ? error.errors[key]?.[0] : undefined
+}

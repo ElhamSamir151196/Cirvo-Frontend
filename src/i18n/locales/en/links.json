@@ -1,0 +1,129 @@
+{
+  "title": "Access links",
+  "subtitle": "Every link is scoped, can expire and can be revoked.",
+  "cancel": "Cancel",
+  "done": "Done",
+  "copy": "Copy",
+  "copied": "Copied",
+  "revoke": "Revoke",
+  "empty": "No links yet. Create one to share a space.",
+  "neverExpires": "Never expires",
+  "guestsLink": "Guests",
+  "waiting_one": "{{count}} waiting",
+  "waiting_other": "{{count}} waiting",
+  "invalidTitle": "This link doesn't work",
+  "note": "A private link still requires sign-in and membership. A guest link has an expiry, a participant cap and host approval. A passwordless link works once, for one person.",
+  "stats": {
+    "active": "Active links",
+    "guests": "Guests this month",
+    "revoked": "Revoked links"
+  },
+  "columns": {
+    "link": "Link",
+    "type": "Type",
+    "destination": "Destination",
+    "expires": "Expires",
+    "usage": "Usage",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "status": {
+    "active": "Active",
+    "used": "Used",
+    "expired": "Expired",
+    "revoked": "Revoked"
+  },
+  "types": {
+    "private": "Private space",
+    "guest": "Public guest",
+    "invite": "Member invite",
+    "passwordless": "Passwordless"
+  },
+  "typeHints": {
+    "private": "Points members to a space. They still sign in, and only members can open it.",
+    "guest": "People join without an account, as guests with limited permissions.",
+    "passwordless": "Signs one member in, once, for a short time."
+  },
+  "permissions": {
+    "microphone": "Microphone",
+    "camera": "Camera",
+    "screen_share": "Screen share",
+    "chat": "Chat"
+  },
+  "lifetimes": {
+    "15": "15 minutes",
+    "60": "1 hour",
+    "1440": "24 hours"
+  },
+  "create": {
+    "open": "Create link",
+    "title": "Create link",
+    "description": "Choose who the link is for and where it leads.",
+    "submit": "Create link",
+    "type": "Link type",
+    "workspace": "Workspace",
+    "room": "Destination",
+    "wholeWorkspace": "Whole workspace",
+    "pickRoom": "Pick a room",
+    "noGuestRooms": "No room allows guests yet. Turn on \"Allow guests\" in a room's access rules first.",
+    "expiresOn": "Expires on",
+    "participantCap": "Participant limit",
+    "approval": "Host approval",
+    "approvalHint": "A host lets each guest in.",
+    "member": "Member",
+    "searchMember": "Search members",
+    "pickMember": "Pick a member",
+    "lifetime": "Valid for",
+    "sendSms": "Send it to them by SMS",
+    "name": "Label (optional)",
+    "namePlaceholder": "e.g. Open day"
+  },
+  "created": {
+    "title": "Link ready",
+    "description": "Share it with the people it's meant for.",
+    "url": "Link",
+    "onlyOnce": "Copy it now. For security, this link is not stored and won't be shown in full again."
+  },
+  "guests": {
+    "title": "Guests — {{name}}",
+    "description": "Let waiting guests in or turn them away.",
+    "empty": "Nobody has used this link yet.",
+    "approve": "Let in",
+    "deny": "Turn away",
+    "status": {
+      "pending": "Waiting",
+      "approved": "Inside",
+      "denied": "Turned away"
+    }
+  },
+  "guestEntry": {
+    "title": "Join {{organization}} as a guest",
+    "subtitle": "You'll enter {{place}}. What you can use:",
+    "needsApproval": "A host will let you in.",
+    "spotsLeft_one": "{{count}} spot left",
+    "spotsLeft_other": "{{count}} spots left",
+    "name": "Your name",
+    "nameHint": "Others will see this name. You don't need an account.",
+    "join": "Join",
+    "waitingTitle": "Waiting for the host",
+    "waitingBody": "Someone at {{organization}} will let you in shortly.",
+    "waitingHint": "Keep this page open.",
+    "insideTitle": "You're in, {{name}}",
+    "insideBody": "You joined {{place}} at {{organization}} as a guest.",
+    "officeSoon": "The 2D office opens here once the virtual office is live.",
+    "deniedTitle": "The host didn't let you in",
+    "deniedBody": "You can close this page.",
+    "endedTitle": "Your guest visit has ended",
+    "leave": "Leave",
+    "back": "Back"
+  },
+  "passwordless": {
+    "title": "One-time sign-in",
+    "subtitle": "This link signs you in once, without a password. Continue only if it was sent to you.",
+    "submit": "Sign in"
+  },
+  "privateLink": {
+    "body": "A space of {{organization}} · {{workspace}}.",
+    "dashboard": "Go to dashboard"
+  }
+}

@@ -164,10 +164,27 @@ needs; items the current role lacks are hidden, and screens of later phases show
 **Permissions.** `useCurrentMembership().can('members.manage')` decides what to show; routes use
 `<RequirePermission permission="…" />`. The API enforces the same rules — the UI only avoids dead ends.
 
+## Rooms, access links & entry links (Phase 3)
+
+| Route | Who | Screen |
+|---|---|---|
+| `/app/rooms` | `rooms.manage` | Room cards of a workspace (access badge, members of private rooms), "New room", "Access rules" (private, guests, microphone, camera, screen share, recording + who may enter a private room) |
+| `/app/access-links` | `access_links.manage` | Stat cards, every link incl. SMS member invites, revoke, waiting guests (host approval), "Create link" |
+| `/w/:code` | signed in | Private space link: only members of that company can open it; the app switches to that company |
+| `/g/:token` | public | Guest link: preview → display name → waiting for the host → inside. No account; the guest token stays in this browser tab only |
+| `/p/:token` | public | Passwordless sign-in. It needs a click on purpose: SMS apps open links to build previews, and an automatic sign-in would use up the single-use link |
+
+**Secret links are shown once.** Guest and passwordless links are stored as hashes on the server, so the
+"Link ready" dialog is the only place their full URL appears; the table shows `…/g/AbCd1234…`.
+
+**"Go to room"** stays disabled until the virtual office (Phase 8). `can_enter` from the API is already the
+server's answer; the world server will enforce the same rule.
+
 ## Progress
 
 | Phase | Status |
 |---|---|
 | 0 — Foundation (tooling, i18n/RTL, API client, tests, CI) | ✅ Done |
 | 1 — Authentication screens (sign in, register company, reset password, guards, platform review) | ✅ Done |
-| 2 — Dashboard shell, members & invitations, preferences, audit log, invitation link | ✅ Done — awaiting review |
+| 2 — Dashboard shell, members & invitations, preferences, audit log, invitation link | ✅ Done |
+| 3 — Rooms, access rules, access links, guest entry, passwordless and private links | ✅ Done — awaiting review |

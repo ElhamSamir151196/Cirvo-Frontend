@@ -1,4 +1,8 @@
 import { createBrowserRouter, Navigate } from 'react-router'
+import { AccessLinksPage } from '@/features/access-links/pages/AccessLinksPage'
+import { GuestEntryPage } from '@/features/access-links/pages/GuestEntryPage'
+import { PasswordlessSignInPage } from '@/features/access-links/pages/PasswordlessSignInPage'
+import { PrivateLinkPage } from '@/features/access-links/pages/PrivateLinkPage'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { AuthLayout } from '@/features/auth/components/AuthLayout'
@@ -11,6 +15,7 @@ import { AcceptInvitationPage } from '@/features/members/pages/AcceptInvitationP
 import { MembersPage } from '@/features/members/pages/MembersPage'
 import { RequirePermission } from '@/features/organization/components/RequirePermission'
 import { PendingOrganizationsPage } from '@/features/platform/pages/PendingOrganizationsPage'
+import { RoomsPage } from '@/features/rooms/pages/RoomsPage'
 import { PreferencesPage } from '@/features/settings/pages/PreferencesPage'
 import { AppHomePage } from '@/pages/AppHomePage'
 import { HomePage } from '@/pages/HomePage'
@@ -20,6 +25,8 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
  * Route tree.
  *  /login /register /forgot-password   guests only (AuthLayout, split design)
  *  /invite/:token                       SMS invitation link (public, works signed in or out)
+ *  /g/:token  /p/:token                 guest link, passwordless sign-in (public)
+ *  /w/:code                             private space link (signed-in members only)
  *  /app/*                               signed-in users; each screen checks the role's permission
  *  /platform/*                          platform super admin
  *  /status                              API connection check (Phase 0 page)
@@ -39,7 +46,14 @@ export const routes = [
       },
     ],
   },
-  { element: <AuthLayout />, children: [{ path: 'invite/:token', element: <AcceptInvitationPage /> }] },
+  {
+    element: <AuthLayout />,
+    children: [
+      { path: 'invite/:token', element: <AcceptInvitationPage /> },
+      { path: 'g/:token', element: <GuestEntryPage /> },
+      { path: 'p/:token', element: <PasswordlessSignInPage /> },
+    ],
+  },
   {
     element: <RequireAuth />,
     children: [
@@ -48,6 +62,9 @@ export const routes = [
         children: [
           { path: 'app', element: <AppHomePage /> },
           { element: <RequirePermission permission="members.view" />, children: [{ path: 'app/members', element: <MembersPage /> }] },
+          { element: <RequirePermission permission="rooms.manage" />, children: [{ path: 'app/rooms', element: <RoomsPage /> }] },
+          { element: <RequirePermission permission="access_links.manage" />, children: [{ path: 'app/access-links', element: <AccessLinksPage /> }] },
+          { path: 'w/:code', element: <PrivateLinkPage /> },
           { element: <RequirePermission permission="audit.view" />, children: [{ path: 'app/audit-log', element: <AuditLogPage /> }] },
           { element: <RequirePermission permission="settings.manage" />, children: [{ path: 'app/preferences', element: <PreferencesPage /> }] },
           { element: <RequireSuperAdmin />, children: [{ path: 'platform/organizations', element: <PendingOrganizationsPage /> }] },

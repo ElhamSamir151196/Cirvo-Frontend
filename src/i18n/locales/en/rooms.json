@@ -1,0 +1,48 @@
+{
+  "title": "Rooms",
+  "subtitle": "{{workspace}} workspace · room access is enforced by the server",
+  "workspace": "Workspace",
+  "cancel": "Cancel",
+  "goToRoom": "Go to room",
+  "goToRoomSoon": "Opens in the virtual office (coming soon)",
+  "accessRules": "Access rules",
+  "membersCount_one": "{{count}} member",
+  "membersCount_other": "{{count}} members",
+  "access": {
+    "public": "Public",
+    "private": "Private, invite only",
+    "guests": "Guests allowed"
+  },
+  "newRoom": {
+    "open": "New room",
+    "title": "New room",
+    "description": "Draw it on the map after creating.",
+    "name": "Room name",
+    "privacy": "Privacy",
+    "submit": "Create room",
+    "privacyOptions": {
+      "public": "Public — every member",
+      "private": "Private — invite only",
+      "guests": "Guests allowed"
+    }
+  },
+  "rules": {
+    "description": "Who can enter and what they can use.",
+    "private": "Private room",
+    "guests": "Allow guests",
+    "features": {
+      "microphone": "Microphone",
+      "camera": "Camera",
+      "screen_share": "Screen share",
+      "recording": "Recording allowed"
+    },
+    "save": "Save rules",
+    "delete": "Delete room",
+    "confirmDelete": "Yes, delete this room",
+    "whoCanEnter": "Who can enter",
+    "whoCanEnterHint": "Admins can always enter. Pick the members allowed in this private room.",
+    "searchMembers": "Search members",
+    "selected_one": "{{count}} member selected",
+    "selected_other": "{{count}} members selected"
+  }
+}

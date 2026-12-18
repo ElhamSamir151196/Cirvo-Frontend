@@ -1,0 +1,173 @@
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useParams } from 'react-router'
+import { Alert } from '@/components/ui/Alert'
+import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
+import { FormField } from '@/components/ui/FormField'
+import { Input } from '@/components/ui/Input'
+import { Spinner } from '@/components/ui/Spinner'
+import { errorMessage, validationMessage } from '@/features/auth/utils/serverErrors'
+import { publicLinksApi } from '../api/accessLinksApi'
+import type { GuestPermissions, JoinedGuest } from '../types'
+
+/** The guest token lives for this browser tab only, per link. */
+const storageKey = (token: string) => `cirvo.guest.${token}`
+
+function readStoredGuest(token: string): string | null {
+  try {
+    return window.sessionStorage.getItem(storageKey(token))
+  } catch {
+    return null
+  }
+}
+
+function FeatureList({ permissions }: { permissions: GuestPermissions }) {
+  const { t } = useTranslation('links')
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {(Object.keys(permissions) as (keyof GuestPermissions)[]).map((feature) => (
+        <li key={feature}>
+          <Badge tone={permissions[feature] ? 'success' : 'neutral'}>{t(`permissions.${feature}`)}</Badge>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/**
+ * Public guest link `/g/{token}`: preview → display name → (host approval) → inside.
+ * A guest has no account and never becomes a member. The office map arrives with the world server.
+ */
+export function GuestEntryPage() {
+  const { t } = useTranslation('links')
+  const { token = '' } = useParams()
+  const [guestToken, setGuestToken] = useState<string | null>(() => readStoredGuest(token))
+  const [name, setName] = useState('')
+
+  const preview = useQuery({ queryKey: ['guest-link', token], queryFn: () => publicLinksApi.guestPreview(token), retry: false, enabled: !guestToken })
+  const session = useQuery({
+    queryKey: ['guest-session', guestToken],
+    enabled: !!guestToken,
+    retry: false,
+    queryFn: () => publicLinksApi.guestSession(guestToken ?? ''),
+    refetchInterval: (query) => (query.state.data?.guest.status === 'pending' ? 3000 : false),
+  })
+  const join = useMutation({
+    mutationFn: () => publicLinksApi.joinAsGuest(token, name.trim()),
+    onSuccess: (joined: JoinedGuest) => {
+      try {
+        window.sessionStorage.setItem(storageKey(token), joined.token)
+      } catch {
+        // Private mode: the session simply isn't kept across reloads.
+      }
+      setGuestToken(joined.token)
+    },
+  })
+
+  const leave = () => {
+    window.sessionStorage.removeItem(storageKey(token))
+    setGuestToken(null)
+    join.reset()
+  }
+
+  if (preview.isLoading || session.isLoading) {
+    return (
+      <div className="flex justify-center py-10">
+        <Spinner className="size-6 text-brand-600" />
+      </div>
+    )
+  }
+
+  if (guestToken && session.data) {
+    const { guest } = session.data
+    const place = session.data.room?.name ?? session.data.workspace.name
+
+    return (
+      <div className="space-y-5">
+        {guest.status === 'pending' && (
+          <>
+            <h1 className="text-2xl font-bold text-slate-900">{t('guestEntry.waitingTitle')}</h1>
+            <p className="text-sm text-slate-500">{t('guestEntry.waitingBody', { organization: session.data.organization.name })}</p>
+            <div className="flex items-center gap-3 text-sm text-slate-600">
+              <Spinner className="size-5 text-brand-600" />
+              {t('guestEntry.waitingHint')}
+            </div>
+          </>
+        )}
+        {guest.status === 'approved' && (
+          <>
+            <h1 className="text-2xl font-bold text-slate-900">{t('guestEntry.insideTitle', { name: guest.display_name })}</h1>
+            <p className="text-sm text-slate-500">{t('guestEntry.insideBody', { place, organization: session.data.organization.name })}</p>
+            <FeatureList permissions={session.data.permissions} />
+            <Alert tone="info">{t('guestEntry.officeSoon')}</Alert>
+          </>
+        )}
+        {guest.status === 'denied' && (
+          <>
+            <h1 className="text-2xl font-bold text-slate-900">{t('guestEntry.deniedTitle')}</h1>
+            <p className="text-sm text-slate-500">{t('guestEntry.deniedBody')}</p>
+          </>
+        )}
+        <Button variant="outline" onClick={leave}>
+          {t('guestEntry.leave')}
+        </Button>
+      </div>
+    )
+  }
+
+  if (session.isError) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold text-slate-900">{t('guestEntry.endedTitle')}</h1>
+        <Alert>{errorMessage(session.error, '')}</Alert>
+        <Button variant="outline" onClick={leave}>
+          {t('guestEntry.back')}
+        </Button>
+      </div>
+    )
+  }
+
+  if (preview.isError || !preview.data) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold text-slate-900">{t('invalidTitle')}</h1>
+        <Alert>{errorMessage(preview.error, '')}</Alert>
+      </div>
+    )
+  }
+
+  const link = preview.data
+  const nameError = validationMessage(join.error, 'display_name')
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold text-slate-900">{t('guestEntry.title', { organization: link.organization.name })}</h1>
+      <p className="mt-2 text-sm text-slate-500">{t('guestEntry.subtitle', { place: link.room?.name ?? link.workspace.name })}</p>
+      <div className="mt-4 space-y-2">
+        <FeatureList permissions={link.permissions} />
+        {link.requires_approval && <p className="text-xs text-slate-500">{t('guestEntry.needsApproval')}</p>}
+        {link.spots_left !== null && <p className="text-xs text-slate-500">{t('guestEntry.spotsLeft', { count: link.spots_left })}</p>}
+      </div>
+
+      <form
+        noValidate
+        className="mt-6 space-y-4"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (name.trim().length >= 2) join.mutate()
+        }}
+      >
+        <FormField id="display_name" label={t('guestEntry.name')} error={nameError}>
+          <Input id="display_name" autoComplete="name" value={name} maxLength={80} invalid={!!nameError} onChange={(event) => setName(event.target.value)} />
+        </FormField>
+        <p className="text-xs text-slate-500">{t('guestEntry.nameHint')}</p>
+        {join.error && !nameError && <Alert>{errorMessage(join.error, '')}</Alert>}
+        <Button type="submit" fullWidth loading={join.isPending} disabled={name.trim().length < 2}>
+          {t('guestEntry.join')}
+        </Button>
+      </form>
+    </div>
+  )
+}

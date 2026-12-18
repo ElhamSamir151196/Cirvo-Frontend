@@ -36,9 +36,9 @@ export const navigation: NavSection[] = [
     key: 'workspace',
     items: [
       { key: 'members', icon: 'users', to: '/app/members', permission: 'members.view' },
-      { key: 'rooms', icon: 'door', permission: 'rooms.manage' },
+      { key: 'rooms', icon: 'door', to: '/app/rooms', permission: 'rooms.manage' },
       { key: 'recordings', icon: 'video', permission: 'recordings.view' },
-      { key: 'accessLinks', icon: 'link', permission: 'access_links.manage' },
+      { key: 'accessLinks', icon: 'link', to: '/app/access-links', permission: 'access_links.manage' },
     ],
   },
   {

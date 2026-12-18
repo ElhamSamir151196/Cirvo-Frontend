@@ -1,0 +1,56 @@
+{
+  "title": "الغرف",
+  "subtitle": "مساحة عمل {{workspace}} · الخادم هو من يفرض صلاحيات دخول الغرف",
+  "workspace": "مساحة العمل",
+  "cancel": "إلغاء",
+  "goToRoom": "اذهب للغرفة",
+  "goToRoomSoon": "تفتح داخل المكتب الافتراضي (قريبًا)",
+  "accessRules": "قواعد الدخول",
+  "membersCount_zero": "لا أعضاء",
+  "membersCount_one": "عضو واحد",
+  "membersCount_two": "عضوان",
+  "membersCount_few": "{{count}} أعضاء",
+  "membersCount_many": "{{count}} عضوًا",
+  "membersCount_other": "{{count}} عضو",
+  "access": {
+    "public": "عامة",
+    "private": "خاصة، بالدعوة فقط",
+    "guests": "مسموح للضيوف"
+  },
+  "newRoom": {
+    "open": "غرفة جديدة",
+    "title": "غرفة جديدة",
+    "description": "ارسمها على الخريطة بعد إنشائها.",
+    "name": "اسم الغرفة",
+    "privacy": "الخصوصية",
+    "submit": "إنشاء الغرفة",
+    "privacyOptions": {
+      "public": "عامة — لكل الأعضاء",
+      "private": "خاصة — بالدعوة فقط",
+      "guests": "مسموح للضيوف"
+    }
+  },
+  "rules": {
+    "description": "من يمكنه الدخول وما الذي يمكنه استخدامه.",
+    "private": "غرفة خاصة",
+    "guests": "السماح للضيوف",
+    "features": {
+      "microphone": "الميكروفون",
+      "camera": "الكاميرا",
+      "screen_share": "مشاركة الشاشة",
+      "recording": "السماح بالتسجيل"
+    },
+    "save": "حفظ القواعد",
+    "delete": "حذف الغرفة",
+    "confirmDelete": "نعم، احذف هذه الغرفة",
+    "whoCanEnter": "من يمكنه الدخول",
+    "whoCanEnterHint": "المسؤولون يمكنهم الدخول دائمًا. اختر الأعضاء المسموح لهم بدخول هذه الغرفة الخاصة.",
+    "searchMembers": "ابحث عن عضو",
+    "selected_zero": "لم يتم اختيار أحد",
+    "selected_one": "تم اختيار عضو واحد",
+    "selected_two": "تم اختيار عضوين",
+    "selected_few": "تم اختيار {{count}} أعضاء",
+    "selected_many": "تم اختيار {{count}} عضوًا",
+    "selected_other": "تم اختيار {{count}} عضو"
+  }
+}
