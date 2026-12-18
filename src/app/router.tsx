@@ -16,6 +16,8 @@ import { MembersPage } from '@/features/members/pages/MembersPage'
 import { RequirePermission } from '@/features/organization/components/RequirePermission'
 import { PendingOrganizationsPage } from '@/features/platform/pages/PendingOrganizationsPage'
 import { RoomsPage } from '@/features/rooms/pages/RoomsPage'
+import { MySchedulePage } from '@/features/schedules/pages/MySchedulePage'
+import { SchedulesPage } from '@/features/schedules/pages/SchedulesPage'
 import { PreferencesPage } from '@/features/settings/pages/PreferencesPage'
 import { AppHomePage } from '@/pages/AppHomePage'
 import { HomePage } from '@/pages/HomePage'
@@ -62,6 +64,8 @@ export const routes = [
         children: [
           { path: 'app', element: <AppHomePage /> },
           { element: <RequirePermission permission="members.view" />, children: [{ path: 'app/members', element: <MembersPage /> }] },
+          { element: <RequirePermission permission="schedules.manage" />, children: [{ path: 'app/schedules', element: <SchedulesPage /> }] },
+          { element: <RequirePermission permission="schedules.view_own" />, children: [{ path: 'app/my-schedule', element: <MySchedulePage /> }] },
           { element: <RequirePermission permission="rooms.manage" />, children: [{ path: 'app/rooms', element: <RoomsPage /> }] },
           { element: <RequirePermission permission="access_links.manage" />, children: [{ path: 'app/access-links', element: <AccessLinksPage /> }] },
           { path: 'w/:code', element: <PrivateLinkPage /> },

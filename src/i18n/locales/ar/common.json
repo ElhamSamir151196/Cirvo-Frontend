@@ -65,7 +65,9 @@
       "workspace": "مساحة العمل",
       "organization": "المؤسسة",
       "platform": "المنصة"
-    }
+    },
+    "mySchedule": "جدولي",
+    "mySessions": "جلساتي"
   },
   "layout": {
     "dashboard": "لوحة التحكم",

@@ -38,7 +38,10 @@ describe('DashboardLayout', () => {
 
     expect(screen.queryByRole('link', { name: 'Members' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Audit log' })).not.toBeInTheDocument()
-    expect(screen.getAllByText('Schedules').length).toBeGreaterThan(0)
+    // Students get their own schedule, not the admin Schedules screen.
+    expect(screen.getByRole('link', { name: 'My schedule' })).toHaveAttribute('href', '/app/my-schedule')
+    expect(screen.queryByRole('link', { name: 'Schedules' })).not.toBeInTheDocument()
+    expect(screen.queryByText('My sessions')).not.toBeInTheDocument()
   })
 })
 

@@ -5,8 +5,10 @@ export interface NavItem {
   icon: IconName
   /** Route; undefined = screen of a later phase (shown as "soon"). */
   to?: string
-  /** Shown only when the current membership has this permission. */
-  permission?: string
+  /** Shown only when the current membership has this permission (all of them, for a list). */
+  permission?: string | string[]
+  /** Hidden when the current membership has this permission. */
+  unless?: string
 }
 
 export interface NavSection {
@@ -28,7 +30,10 @@ export const navigation: NavSection[] = [
     key: 'attendance',
     items: [
       { key: 'todayAttendance', icon: 'attendance', permission: 'attendance.view_students' },
-      { key: 'schedules', icon: 'calendar', permission: 'schedules.view_own' },
+      { key: 'schedules', icon: 'calendar', to: '/app/schedules', permission: 'schedules.manage' },
+      // Mentors host sessions ("My sessions"); students attend them ("My schedule").
+      { key: 'mySessions', icon: 'calendar', to: '/app/my-schedule', permission: ['schedules.view_own', 'attendance.view_students'], unless: 'schedules.manage' },
+      { key: 'mySchedule', icon: 'calendar', to: '/app/my-schedule', permission: 'schedules.view_own', unless: 'attendance.view_students' },
       { key: 'reports', icon: 'chart', permission: 'reports.view' },
     ],
   },

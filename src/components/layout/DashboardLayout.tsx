@@ -45,7 +45,9 @@ export function DashboardLayout() {
       <OrganizationSwitcher />
 
       {navigation.map((section) => {
-        const items = section.items.filter((item) => !item.permission || can(item.permission))
+        const items = section.items.filter(
+          (item) => [item.permission ?? []].flat().every((permission) => can(permission)) && !(item.unless && can(item.unless)),
+        )
         if (items.length === 0) return null
 
         return (

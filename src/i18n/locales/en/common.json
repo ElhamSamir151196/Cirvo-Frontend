@@ -65,7 +65,9 @@
       "workspace": "Workspace",
       "organization": "Organization",
       "platform": "Platform"
-    }
+    },
+    "mySchedule": "My schedule",
+    "mySessions": "My sessions"
   },
   "layout": {
     "dashboard": "Dashboard",

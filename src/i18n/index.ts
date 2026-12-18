@@ -7,6 +7,7 @@ import arCommon from './locales/ar/common.json'
 import arLinks from './locales/ar/links.json'
 import arMembers from './locales/ar/members.json'
 import arRooms from './locales/ar/rooms.json'
+import arSchedules from './locales/ar/schedules.json'
 import arSettings from './locales/ar/settings.json'
 import enAudit from './locales/en/audit.json'
 import enAuth from './locales/en/auth.json'
@@ -14,6 +15,7 @@ import enCommon from './locales/en/common.json'
 import enLinks from './locales/en/links.json'
 import enMembers from './locales/en/members.json'
 import enRooms from './locales/en/rooms.json'
+import enSchedules from './locales/en/schedules.json'
 import enSettings from './locales/en/settings.json'
 
 export const SUPPORTED_LANGUAGES = ['en', 'ar'] as const
@@ -34,8 +36,8 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { common: enCommon, auth: enAuth, members: enMembers, audit: enAudit, settings: enSettings, rooms: enRooms, links: enLinks },
-      ar: { common: arCommon, auth: arAuth, members: arMembers, audit: arAudit, settings: arSettings, rooms: arRooms, links: arLinks },
+      en: { common: enCommon, auth: enAuth, members: enMembers, audit: enAudit, settings: enSettings, rooms: enRooms, links: enLinks, schedules: enSchedules },
+      ar: { common: arCommon, auth: arAuth, members: arMembers, audit: arAudit, settings: arSettings, rooms: arRooms, links: arLinks, schedules: arSchedules },
     },
     defaultNS: 'common',
     fallbackLng: 'en',

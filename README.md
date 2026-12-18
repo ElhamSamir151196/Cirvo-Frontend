@@ -180,6 +180,20 @@ needs; items the current role lacks are hidden, and screens of later phases show
 **"Go to room"** stays disabled until the virtual office (Phase 8). `can_enter` from the API is already the
 server's answer; the world server will enforce the same rule.
 
+## Schedules (Phase 4)
+
+| Route | Who | Screen |
+|---|---|---|
+| `/app/schedules` | `schedules.manage` | Week calendar of everyone's sessions (Everyone / Mentors / Students, previous / next week, holidays shaded), "New schedule" (members or teams, start, end, grace period, timezone, weekdays or one date, attendance policy, color), a session's details (cancel / restore that session, edit or delete its schedule), "Holidays & absences" |
+| `/app/my-schedule` | `schedules.view_own` | Mentors: "My sessions", a list with Done / Today / Upcoming and the expected number of people. Students: "My schedule", their week as a calendar with excused sessions marked |
+
+**Times.** The API sends each session's local date and time in the organization's timezone together with
+UTC, so the calendar places blocks without any timezone math in the browser. "Today" and the week (Saturday →
+Friday, as in the design) are computed in the organization's timezone too (`features/schedules/utils/dates.ts`).
+
+**Edits apply forward.** Editing a schedule changes upcoming sessions only; sessions that started keep the
+policy they had, so past reports don't change. "Join" in "My sessions" stays disabled until the virtual office.
+
 ## Progress
 
 | Phase | Status |
@@ -187,4 +201,5 @@ server's answer; the world server will enforce the same rule.
 | 0 — Foundation (tooling, i18n/RTL, API client, tests, CI) | ✅ Done |
 | 1 — Authentication screens (sign in, register company, reset password, guards, platform review) | ✅ Done |
 | 2 — Dashboard shell, members & invitations, preferences, audit log, invitation link | ✅ Done |
-| 3 — Rooms, access rules, access links, guest entry, passwordless and private links | ✅ Done — awaiting review |
+| 3 — Rooms, access rules, access links, guest entry, passwordless and private links | ✅ Done |
+| 4 — Schedules calendar, New schedule, session actions, holidays & absences, My sessions / My schedule | ✅ Done — awaiting review |
