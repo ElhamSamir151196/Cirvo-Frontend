@@ -1,0 +1,115 @@
+{
+  "title": "Members",
+  "summary": "{{members}} members across {{teams}} teams",
+  "invite": "Invite member",
+  "manageTeams": "Teams",
+  "tabs": {
+    "all": "All",
+    "mentors": "Mentors",
+    "students": "Students",
+    "admins": "Admins",
+    "invitations": "Pending invites"
+  },
+  "allTeams": "All teams",
+  "noTeam": "No team",
+  "searchPlaceholder": "Search by name or phone",
+  "columns": {
+    "member": "Member",
+    "mobile": "Mobile",
+    "role": "Role",
+    "team": "The team",
+    "membership": "Membership",
+    "lastSeen": "Last sign-in",
+    "actions": "Actions",
+    "phone": "Phone",
+    "invitedBy": "Invited by",
+    "expires": "Expires",
+    "sent": "Sent"
+  },
+  "roles": {
+    "admin": "Admin",
+    "mentor": "Mentor",
+    "student": "Student"
+  },
+  "status": {
+    "active": "Active",
+    "suspended": "Suspended",
+    "pending": "Invite pending",
+    "expired": "Invite expired",
+    "accepted": "Accepted",
+    "revoked": "Revoked"
+  },
+  "you": "You",
+  "owner": "Owner",
+  "never": "Never",
+  "empty": "No members match these filters.",
+  "emptyInvitations": "No pending invitations.",
+  "actions": {
+    "revokeSessions": "Revoke sessions",
+    "more": "More actions for {{name}}",
+    "suspend": "Suspend",
+    "reactivate": "Reactivate",
+    "remove": "Remove from organization",
+    "resend": "Resend",
+    "revoke": "Revoke",
+    "changeRole": "Role of {{name}}",
+    "changeTeam": "Team of {{name}}"
+  },
+  "confirm": {
+    "suspendTitle": "Suspend {{name}}?",
+    "suspendBody": "They won't be able to enter this organization until you reactivate them.",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "Their membership and role here are removed. Their account and history stay, and you can invite them again.",
+    "revokeSessionsTitle": "Sign {{name}} out everywhere?",
+    "revokeSessionsBody": "Every device signed in to this account will be signed out.",
+    "reason": "Reason (optional, saved in the audit log)",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "inviteModal": {
+    "title": "Invite members",
+    "description": "They'll get an SMS invite to join {{organization}}.",
+    "phones": "Phone numbers, one per line",
+    "phonesHint": "Up to 50 numbers. Local numbers use the selected country.",
+    "country": "Country",
+    "team": "Team",
+    "role": "Role",
+    "close": "Close",
+    "send": "Send invitation",
+    "phonesRequired": "Enter at least one phone number.",
+    "tooMany": "You can invite up to 50 numbers at a time.",
+    "lineError": "Line {{line}}: {{message}}",
+    "skipped": "Not invited:"
+  },
+  "teamsModal": {
+    "title": "Teams",
+    "description": "Group members (for example Frontend, Backend, UI/UX).",
+    "name": "Team name",
+    "add": "Add team",
+    "rename": "Rename",
+    "save": "Save",
+    "delete": "Delete",
+    "deleteConfirm": "Delete {{name}}? Its members stay, without a team.",
+    "membersCount_one": "{{count}} member",
+    "membersCount_other": "{{count}} members",
+    "empty": "No teams yet.",
+    "close": "Close"
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{pages}}"
+  },
+  "accept": {
+    "title": "Join {{organization}}",
+    "subtitle": "You've been invited as {{role}} for this number:",
+    "newAccount": "Create your account to accept.",
+    "existingAccount": "This number already has a Cirvo account. Enter its password to join.",
+    "name": "Full name",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "submit": "Accept invitation",
+    "invalidTitle": "Invitation unavailable",
+    "forgot": "Forgot your password?"
+  }
+}

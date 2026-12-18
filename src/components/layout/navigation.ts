@@ -1,0 +1,52 @@
+import type { IconName } from '@/components/ui/Icon'
+
+export interface NavItem {
+  key: string
+  icon: IconName
+  /** Route; undefined = screen of a later phase (shown as "soon"). */
+  to?: string
+  /** Shown only when the current membership has this permission. */
+  permission?: string
+}
+
+export interface NavSection {
+  key: string
+  items: NavItem[]
+}
+
+/** Sidebar of the admin design (Frame "Admin dashboard"), filtered by permission per role. */
+export const navigation: NavSection[] = [
+  {
+    key: 'main',
+    items: [
+      { key: 'overview', icon: 'overview', to: '/app' },
+      { key: 'virtualOffice', icon: 'office', permission: 'office.enter' },
+      { key: 'messages', icon: 'message', permission: 'messages.send' },
+    ],
+  },
+  {
+    key: 'attendance',
+    items: [
+      { key: 'todayAttendance', icon: 'attendance', permission: 'attendance.view_students' },
+      { key: 'schedules', icon: 'calendar', permission: 'schedules.view_own' },
+      { key: 'reports', icon: 'chart', permission: 'reports.view' },
+    ],
+  },
+  {
+    key: 'workspace',
+    items: [
+      { key: 'members', icon: 'users', to: '/app/members', permission: 'members.view' },
+      { key: 'rooms', icon: 'door', permission: 'rooms.manage' },
+      { key: 'recordings', icon: 'video', permission: 'recordings.view' },
+      { key: 'accessLinks', icon: 'link', permission: 'access_links.manage' },
+    ],
+  },
+  {
+    key: 'organization',
+    items: [
+      { key: 'auditLog', icon: 'audit', to: '/app/audit-log', permission: 'audit.view' },
+      { key: 'billing', icon: 'billing', permission: 'billing.manage' },
+      { key: 'preferences', icon: 'settings', to: '/app/preferences', permission: 'settings.manage' },
+    ],
+  },
+]

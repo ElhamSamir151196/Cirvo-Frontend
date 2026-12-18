@@ -28,7 +28,7 @@
       "mentor": "مرشد",
       "student": "طالب"
     },
-    "comingSoon": "لوحات التحكم تصل في المرحلة القادمة.",
+    "comingSoon": "الأعضاء والتفضيلات وسجل التدقيق جاهزة في القائمة الجانبية. الحضور والغرف والمكتب الافتراضي في المراحل القادمة.",
     "platform": "إدارة المنصة",
     "statusPage": "حالة النظام"
   },
@@ -43,5 +43,35 @@
     "rejectReason": "سبب الرفض",
     "confirmReject": "رفض الشركة",
     "cancel": "إلغاء"
+  },
+  "nav": {
+    "soon": "قريبًا",
+    "overview": "نظرة عامة",
+    "virtualOffice": "المكتب الافتراضي",
+    "messages": "الرسائل",
+    "todayAttendance": "حضور اليوم",
+    "schedules": "الجداول",
+    "reports": "التقارير",
+    "members": "الأعضاء",
+    "rooms": "الغرف",
+    "recordings": "التسجيلات",
+    "accessLinks": "روابط الدخول",
+    "auditLog": "سجل التدقيق",
+    "billing": "الخطة والفوترة",
+    "preferences": "التفضيلات",
+    "companyReview": "مراجعة الشركات",
+    "sections": {
+      "attendance": "الحضور",
+      "workspace": "مساحة العمل",
+      "organization": "المؤسسة",
+      "platform": "المنصة"
+    }
+  },
+  "layout": {
+    "dashboard": "لوحة التحكم",
+    "mainNavigation": "التنقل الرئيسي",
+    "switchOrganization": "تبديل المؤسسة",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة"
   }
 }

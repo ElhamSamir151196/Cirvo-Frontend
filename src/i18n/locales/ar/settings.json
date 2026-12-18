@@ -1,0 +1,29 @@
+{
+  "title": "التفضيلات",
+  "subtitle": "قواعد المؤسسة التي تحدد الحضور والوصول.",
+  "save": "حفظ التغييرات",
+  "general": { "name": "اسم المؤسسة", "timezone": "المنطقة الزمنية" },
+  "attendance": {
+    "title": "سياسة الحضور",
+    "grace_period_minutes": "فترة السماح (دقيقة)",
+    "heartbeat_interval_seconds": "نبض الاتصال كل (ثانية)",
+    "minimum_attendance_percent": "الحد الأدنى للحضور (%)",
+    "track_idle_time": "تتبع وقت الخمول بشكل منفصل",
+    "track_idle_time_hint": "يظهر كخامل وليس غائبًا",
+    "allow_breaks": "السماح بالاستراحات",
+    "allow_breaks_hint": "يمكن للأعضاء الابتعاد أثناء الجلسة",
+    "lateness_alerts_for_mentors": "تنبيهات التأخير للمرشدين",
+    "lateness_alerts_for_mentors_hint": "إشعار مرشد الطالب عند تأخره"
+  },
+  "preferences": {
+    "title": "المظهر والأمان",
+    "arabic": "الواجهة العربية",
+    "arabic_hint": "اللغة الافتراضية للرسائل والأعضاء الجدد",
+    "recording_consent_notice": "إشعار الموافقة على التسجيل",
+    "recording_consent_notice_hint": "يظهر للجميع عند بدء التسجيل",
+    "daily_email_summary": "ملخص يومي بالبريد",
+    "daily_email_summary_hint": "ملخص الحضور للمسؤولين",
+    "two_factor_required": "التحقق بخطوتين",
+    "two_factor_required_hint": "طلب رمز عند تسجيل دخول المسؤولين"
+  }
+}

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '@/features/auth/store/authStore'
 
-/** Landing page after sign-in (temporary until the role dashboards in Phase 2). */
+/** Overview after sign-in. Statistics per role arrive with reports (Phase 6). */
 export function AppHomePage() {
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)

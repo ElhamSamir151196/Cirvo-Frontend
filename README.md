@@ -144,9 +144,30 @@ How it works:
 - Each sign-in sends a readable `device_name` ("Chrome on Windows") for the active-sessions list.
 - Tenant endpoints get `X-Organization` from `setOrganizationResolver()` (wired when the organization switcher lands).
 
+## Dashboard, members, preferences & audit log (Phase 2)
+
+| Route | Who | Screen |
+|---|---|---|
+| `/app` | signed in | Dashboard shell + overview |
+| `/app/members` | `members.view` | Members table, tabs per role, team filter, search, inline role/team change, suspend / remove / revoke sessions, invite modal, pending invites, teams |
+| `/app/audit-log` | `audit.view` | Timeline: translated sentence + before → after chips + reason |
+| `/app/preferences` | `settings.manage` | Attendance policy and appearance & security switches (saves only changed fields) |
+| `/invite/:token` | public | SMS invitation link: create account, or enter the existing account's password |
+
+**Sidebar.** `components/layout/navigation.ts` lists every screen of the design with the permission it
+needs; items the current role lacks are hidden, and screens of later phases show a *Soon* tag.
+
+**Organization switcher.** The selected organization's slug lives in `features/organization/store`
+(persisted) and is sent as `X-Organization` on every request. Tenant query keys start with
+`['org', slug]`, and switching removes them, so another company's data is never shown.
+
+**Permissions.** `useCurrentMembership().can('members.manage')` decides what to show; routes use
+`<RequirePermission permission="…" />`. The API enforces the same rules — the UI only avoids dead ends.
+
 ## Progress
 
 | Phase | Status |
 |---|---|
 | 0 — Foundation (tooling, i18n/RTL, API client, tests, CI) | ✅ Done |
-| 1 — Authentication screens (sign in, register company, reset password, guards, platform review) | ✅ Done — awaiting review |
+| 1 — Authentication screens (sign in, register company, reset password, guards, platform review) | ✅ Done |
+| 2 — Dashboard shell, members & invitations, preferences, audit log, invitation link | ✅ Done — awaiting review |

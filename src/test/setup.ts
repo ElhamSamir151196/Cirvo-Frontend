@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { useAuthStore } from '@/features/auth/store/authStore'
+import { useOrganizationStore } from '@/features/organization/store/organizationStore'
 import i18n from '@/i18n'
 import { server } from './server'
 
@@ -15,6 +16,7 @@ afterEach(() => {
   server.resetHandlers()
   localStorage.clear()
   useAuthStore.getState().signOut()
+  useOrganizationStore.getState().select(null)
 })
 
 afterAll(() => server.close())

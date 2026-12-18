@@ -1,0 +1,119 @@
+{
+  "title": "الأعضاء",
+  "summary": "{{members}} عضو في {{teams}} فرق",
+  "invite": "دعوة عضو",
+  "manageTeams": "الفرق",
+  "tabs": {
+    "all": "الكل",
+    "mentors": "المرشدون",
+    "students": "الطلاب",
+    "admins": "المسؤولون",
+    "invitations": "دعوات معلّقة"
+  },
+  "allTeams": "كل الفرق",
+  "noTeam": "بدون فريق",
+  "searchPlaceholder": "ابحث بالاسم أو رقم الهاتف",
+  "columns": {
+    "member": "العضو",
+    "mobile": "الموبايل",
+    "role": "الدور",
+    "team": "الفريق",
+    "membership": "العضوية",
+    "lastSeen": "آخر تسجيل دخول",
+    "actions": "الإجراءات",
+    "phone": "الهاتف",
+    "invitedBy": "بدعوة من",
+    "expires": "تنتهي",
+    "sent": "أُرسلت"
+  },
+  "roles": {
+    "admin": "مسؤول",
+    "mentor": "مرشد",
+    "student": "طالب"
+  },
+  "status": {
+    "active": "نشط",
+    "suspended": "موقوف",
+    "pending": "دعوة معلّقة",
+    "expired": "دعوة منتهية",
+    "accepted": "مقبولة",
+    "revoked": "ملغاة"
+  },
+  "you": "أنت",
+  "owner": "المالك",
+  "never": "أبدًا",
+  "empty": "لا يوجد أعضاء يطابقون هذه الفلاتر.",
+  "emptyInvitations": "لا توجد دعوات معلّقة.",
+  "actions": {
+    "revokeSessions": "إنهاء الجلسات",
+    "more": "إجراءات أخرى لـ {{name}}",
+    "suspend": "إيقاف",
+    "reactivate": "إعادة التفعيل",
+    "remove": "إزالة من المؤسسة",
+    "resend": "إعادة الإرسال",
+    "revoke": "إلغاء",
+    "changeRole": "دور {{name}}",
+    "changeTeam": "فريق {{name}}"
+  },
+  "confirm": {
+    "suspendTitle": "إيقاف {{name}}؟",
+    "suspendBody": "لن يتمكن من دخول هذه المؤسسة حتى تعيد تفعيله.",
+    "removeTitle": "إزالة {{name}}؟",
+    "removeBody": "ستُحذف عضويته ودوره هنا. يبقى حسابه وسجله، ويمكنك دعوته مرة أخرى.",
+    "revokeSessionsTitle": "تسجيل خروج {{name}} من كل الأجهزة؟",
+    "revokeSessionsBody": "سيتم تسجيل الخروج من كل جهاز مسجّل الدخول بهذا الحساب.",
+    "reason": "السبب (اختياري، يُحفظ في سجل التدقيق)",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد"
+  },
+  "inviteModal": {
+    "title": "دعوة أعضاء",
+    "description": "ستصلهم رسالة SMS بدعوة للانضمام إلى {{organization}}.",
+    "phones": "أرقام الهواتف، رقم في كل سطر",
+    "phonesHint": "حتى 50 رقمًا. الأرقام المحلية تستخدم الدولة المختارة.",
+    "country": "الدولة",
+    "team": "الفريق",
+    "role": "الدور",
+    "close": "إغلاق",
+    "send": "إرسال الدعوة",
+    "phonesRequired": "أدخل رقم هاتف واحدًا على الأقل.",
+    "tooMany": "يمكنك دعوة 50 رقمًا كحد أقصى في المرة الواحدة.",
+    "lineError": "السطر {{line}}: {{message}}",
+    "skipped": "لم تتم دعوتهم:"
+  },
+  "teamsModal": {
+    "title": "الفرق",
+    "description": "جمّع الأعضاء في فرق (مثل Frontend و Backend و UI/UX).",
+    "name": "اسم الفريق",
+    "add": "إضافة فريق",
+    "rename": "إعادة تسمية",
+    "save": "حفظ",
+    "delete": "حذف",
+    "deleteConfirm": "حذف {{name}}؟ سيبقى أعضاؤه بدون فريق.",
+    "membersCount_zero": "{{count}} عضو",
+    "membersCount_one": "عضو واحد",
+    "membersCount_two": "عضوان",
+    "membersCount_few": "{{count}} أعضاء",
+    "membersCount_many": "{{count}} عضوًا",
+    "membersCount_other": "{{count}} عضو",
+    "empty": "لا توجد فرق بعد.",
+    "close": "إغلاق"
+  },
+  "pagination": {
+    "previous": "السابق",
+    "next": "التالي",
+    "page": "صفحة {{page}} من {{pages}}"
+  },
+  "accept": {
+    "title": "انضم إلى {{organization}}",
+    "subtitle": "تمت دعوتك بصفة {{role}} على هذا الرقم:",
+    "newAccount": "أنشئ حسابك لقبول الدعوة.",
+    "existingAccount": "هذا الرقم لديه حساب على Cirvo بالفعل. أدخل كلمة المرور للانضمام.",
+    "name": "الاسم الكامل",
+    "password": "كلمة المرور",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "submit": "قبول الدعوة",
+    "invalidTitle": "الدعوة غير متاحة",
+    "forgot": "نسيت كلمة المرور؟"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "title": "Preferences",
+  "subtitle": "Organization rules that shape attendance and access.",
+  "save": "Save changes",
+  "general": { "name": "Organization name", "timezone": "Time zone" },
+  "attendance": {
+    "title": "Attendance policy",
+    "grace_period_minutes": "Grace period (min)",
+    "heartbeat_interval_seconds": "Heartbeat every (sec)",
+    "minimum_attendance_percent": "Minimum attendance (%)",
+    "track_idle_time": "Track idle time separately",
+    "track_idle_time_hint": "Shown as idle, not absent",
+    "allow_breaks": "Allow breaks",
+    "allow_breaks_hint": "Members can step away during a session",
+    "lateness_alerts_for_mentors": "Lateness alerts for mentors",
+    "lateness_alerts_for_mentors_hint": "Notify a student's mentor when they're late"
+  },
+  "preferences": {
+    "title": "Appearance & security",
+    "arabic": "Arabic interface",
+    "arabic_hint": "Default language for SMS and new members",
+    "recording_consent_notice": "Recording consent notice",
+    "recording_consent_notice_hint": "Shown to everyone when a recording starts",
+    "daily_email_summary": "Daily email summary",
+    "daily_email_summary_hint": "Attendance digest for admins",
+    "two_factor_required": "Two-step verification",
+    "two_factor_required_hint": "Require a code at sign-in for admins"
+  }
+}

@@ -1,12 +1,17 @@
 import { createBrowserRouter, Navigate } from 'react-router'
-import { AppLayout } from '@/components/layout/AppLayout'
+import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { AuthLayout } from '@/features/auth/components/AuthLayout'
 import { GuestOnly, RequireAuth, RequireSuperAdmin } from '@/features/auth/components/Guards'
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterCompanyPage } from '@/features/auth/pages/RegisterCompanyPage'
+import { AuditLogPage } from '@/features/audit/pages/AuditLogPage'
+import { AcceptInvitationPage } from '@/features/members/pages/AcceptInvitationPage'
+import { MembersPage } from '@/features/members/pages/MembersPage'
+import { RequirePermission } from '@/features/organization/components/RequirePermission'
 import { PendingOrganizationsPage } from '@/features/platform/pages/PendingOrganizationsPage'
+import { PreferencesPage } from '@/features/settings/pages/PreferencesPage'
 import { AppHomePage } from '@/pages/AppHomePage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -14,7 +19,8 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 /**
  * Route tree.
  *  /login /register /forgot-password   guests only (AuthLayout, split design)
- *  /app/*                               signed-in users (role dashboards come in Phase 2)
+ *  /invite/:token                       SMS invitation link (public, works signed in or out)
+ *  /app/*                               signed-in users; each screen checks the role's permission
  *  /platform/*                          platform super admin
  *  /status                              API connection check (Phase 0 page)
  */
@@ -33,13 +39,17 @@ export const routes = [
       },
     ],
   },
+  { element: <AuthLayout />, children: [{ path: 'invite/:token', element: <AcceptInvitationPage /> }] },
   {
     element: <RequireAuth />,
     children: [
       {
-        element: <AppLayout />,
+        element: <DashboardLayout />,
         children: [
           { path: 'app', element: <AppHomePage /> },
+          { element: <RequirePermission permission="members.view" />, children: [{ path: 'app/members', element: <MembersPage /> }] },
+          { element: <RequirePermission permission="audit.view" />, children: [{ path: 'app/audit-log', element: <AuditLogPage /> }] },
+          { element: <RequirePermission permission="settings.manage" />, children: [{ path: 'app/preferences', element: <PreferencesPage /> }] },
           { element: <RequireSuperAdmin />, children: [{ path: 'platform/organizations', element: <PendingOrganizationsPage /> }] },
         ],
       },

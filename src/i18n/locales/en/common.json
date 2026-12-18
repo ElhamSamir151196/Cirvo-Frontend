@@ -28,7 +28,7 @@
       "mentor": "Mentor",
       "student": "Student"
     },
-    "comingSoon": "Dashboards arrive in the next phase.",
+    "comingSoon": "Members, preferences and the audit log are ready in the sidebar. Attendance, rooms and the virtual office arrive in the next phases.",
     "platform": "Platform admin",
     "statusPage": "System status"
   },
@@ -43,5 +43,35 @@
     "rejectReason": "Reason for rejection",
     "confirmReject": "Reject company",
     "cancel": "Cancel"
+  },
+  "nav": {
+    "soon": "Soon",
+    "overview": "Overview",
+    "virtualOffice": "Virtual office",
+    "messages": "Messages",
+    "todayAttendance": "Today's attendance",
+    "schedules": "Schedules",
+    "reports": "Reports",
+    "members": "Members",
+    "rooms": "Rooms",
+    "recordings": "Recordings",
+    "accessLinks": "Access links",
+    "auditLog": "Audit log",
+    "billing": "Plan & Billing",
+    "preferences": "Preferences",
+    "companyReview": "Company review",
+    "sections": {
+      "attendance": "Attendance",
+      "workspace": "Workspace",
+      "organization": "Organization",
+      "platform": "Platform"
+    }
+  },
+  "layout": {
+    "dashboard": "Dashboard",
+    "mainNavigation": "Main navigation",
+    "switchOrganization": "Switch organization",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   }
 }
