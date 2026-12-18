@@ -21,10 +21,22 @@ export class ApiError extends Error {
   }
 }
 
-/** Where the bearer token comes from (set by the auth feature in Phase 1). */
+/** Where the bearer token comes from (set by the auth store). */
 let tokenResolver: () => string | null = () => null
 export const setTokenResolver = (resolver: () => string | null) => {
   tokenResolver = resolver
+}
+
+/** Called when the API answers 401 (token expired or revoked from another device). */
+let unauthorizedHandler: () => void = () => {}
+export const setUnauthorizedHandler = (handler: () => void) => {
+  unauthorizedHandler = handler
+}
+
+/** Selected organization for tenant endpoints (X-Organization header), set by the organization switcher. */
+let organizationResolver: () => string | null = () => null
+export const setOrganizationResolver = (resolver: () => string | null) => {
+  organizationResolver = resolver
 }
 
 export const apiClient = axios.create({
@@ -41,6 +53,9 @@ apiClient.interceptors.request.use((config) => {
   const token = tokenResolver()
   if (token) config.headers.set('Authorization', `Bearer ${token}`)
 
+  const organization = organizationResolver()
+  if (organization) config.headers.set('X-Organization', organization)
+
   return config
 })
 
@@ -48,6 +63,7 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiErrorBody>) => {
     if (error.response) {
+      if (error.response.status === 401) unauthorizedHandler()
       return Promise.reject(new ApiError(error.response.status, error.response.data ?? {}))
     }
     return Promise.reject(new ApiError(0, { message: error.message, code: 'network_error' }))

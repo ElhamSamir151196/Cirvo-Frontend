@@ -19,5 +19,29 @@
     "notFoundTitle": "الصفحة غير موجودة",
     "notFoundBody": "الصفحة التي تبحث عنها غير موجودة.",
     "backHome": "العودة للرئيسية"
+  },
+  "home": {
+    "welcome": "مرحبًا، {{name}}",
+    "subtitle": "مؤسساتك",
+    "roles": {
+      "admin": "مسؤول",
+      "mentor": "مرشد",
+      "student": "طالب"
+    },
+    "comingSoon": "لوحات التحكم تصل في المرحلة القادمة.",
+    "platform": "إدارة المنصة",
+    "statusPage": "حالة النظام"
+  },
+  "platform": {
+    "title": "شركات في انتظار المراجعة",
+    "empty": "لا توجد شركات في انتظار المراجعة.",
+    "owner": "المالك",
+    "students": "الطلاب",
+    "registered": "تاريخ التسجيل",
+    "approve": "قبول",
+    "reject": "رفض",
+    "rejectReason": "سبب الرفض",
+    "confirmReject": "رفض الشركة",
+    "cancel": "إلغاء"
   }
 }

@@ -19,5 +19,29 @@
     "notFoundTitle": "Page not found",
     "notFoundBody": "The page you are looking for does not exist.",
     "backHome": "Back to home"
+  },
+  "home": {
+    "welcome": "Welcome, {{name}}",
+    "subtitle": "Your organizations",
+    "roles": {
+      "admin": "Admin",
+      "mentor": "Mentor",
+      "student": "Student"
+    },
+    "comingSoon": "Dashboards arrive in the next phase.",
+    "platform": "Platform admin",
+    "statusPage": "System status"
+  },
+  "platform": {
+    "title": "Companies waiting for review",
+    "empty": "No companies are waiting for review.",
+    "owner": "Owner",
+    "students": "Students",
+    "registered": "Registered",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectReason": "Reason for rejection",
+    "confirmReject": "Reject company",
+    "cancel": "Cancel"
   }
 }

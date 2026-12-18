@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test.describe('Home page (e2e)', () => {
+test.describe('System status page (e2e)', () => {
   test.beforeEach(async ({ page }) => {
     await page.route('**/api/v1/health', (route) =>
       route.fulfill({
@@ -14,12 +14,12 @@ test.describe('Home page (e2e)', () => {
   })
 
   test('shows the API connection status', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/status')
     await expect(page.getByTestId('api-status')).toHaveText('Connected')
   })
 
   test('switches to Arabic and flips the layout to RTL', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/status')
     await page.getByLabel('Language').selectOption('ar')
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')

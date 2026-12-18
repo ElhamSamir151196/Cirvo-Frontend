@@ -119,9 +119,34 @@ Every response uses the same envelope (see `src/lib/api/types.ts`):
 
 CI (`.github/workflows/ci.yml`) runs lint, build, unit/component and e2e tests on every push to `main`.
 
+## Authentication
+
+| Route | Screen (Figma) | Access |
+|---|---|---|
+| `/login` | Sign in + "pending / not approved" alerts (authentication 1, 4, 5) | guests |
+| `/register` | Register your company → "Request sent" (authentication 2) | guests |
+| `/forgot-password` | Phone → 4-digit code + new password → done (authentication 6–9) | guests |
+| `/app` | Landing after sign-in (role dashboards arrive in Phase 2) | signed in |
+| `/platform/organizations` | Approve / reject registered companies | platform super admin |
+| `/status` | API connection check | everyone |
+
+How it works:
+
+- `features/auth/store/authStore.ts` keeps the Bearer token + user (Zustand, persisted in `localStorage` under `cirvo.auth`).
+  The API client reads the token from it; any `401` from the API signs the user out (e.g. the session was revoked from another device).
+- Route guards (`features/auth/components/Guards.tsx`): `RequireAuth`, `GuestOnly`, `RequireSuperAdmin`.
+  They only shape navigation — the API enforces every permission.
+- Forms: react-hook-form + zod for instant feedback; API `422` errors are mapped back onto the same fields
+  (`utils/serverErrors.ts`). Error alerts show the API message, already translated through `Accept-Language`.
+- Sign-in error `code`s handled: `invalid_credentials`, `organization_pending`, `organization_rejected`,
+  `organization_suspended`, `account_suspended`, `too_many_requests`.
+- The phone field sends `phone` + `country_code`; the API normalizes to E.164. Phone inputs and code boxes stay LTR in Arabic.
+- Each sign-in sends a readable `device_name` ("Chrome on Windows") for the active-sessions list.
+- Tenant endpoints get `X-Organization` from `setOrganizationResolver()` (wired when the organization switcher lands).
+
 ## Progress
 
 | Phase | Status |
 |---|---|
-| 0 — Foundation (tooling, i18n/RTL, API client, tests, CI) | ✅ Done — awaiting review |
-| 1 — Authentication screens | ⏳ Next |
+| 0 — Foundation (tooling, i18n/RTL, API client, tests, CI) | ✅ Done |
+| 1 — Authentication screens (sign in, register company, reset password, guards, platform review) | ✅ Done — awaiting review |

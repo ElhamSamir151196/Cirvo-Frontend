@@ -1,7 +1,9 @@
 import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
+import arAuth from './locales/ar/auth.json'
 import arCommon from './locales/ar/common.json'
+import enAuth from './locales/en/auth.json'
 import enCommon from './locales/en/common.json'
 
 export const SUPPORTED_LANGUAGES = ['en', 'ar'] as const
@@ -22,8 +24,8 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { common: enCommon },
-      ar: { common: arCommon },
+      en: { common: enCommon, auth: enAuth },
+      ar: { common: arCommon, auth: arAuth },
     },
     defaultNS: 'common',
     fallbackLng: 'en',
