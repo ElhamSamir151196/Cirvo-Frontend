@@ -1,0 +1,132 @@
+{
+  "status": {
+    "scheduled": "متوقع",
+    "on_time": "في الموعد",
+    "late": "متأخر",
+    "absent": "غائب",
+    "partial": "جزئي",
+    "excused": "معذور",
+    "pending_review": "قيد المراجعة"
+  },
+  "statusLate_zero": "متأخر {{count}} دقيقة",
+  "statusLate_one": "متأخر دقيقة",
+  "statusLate_two": "متأخر دقيقتين",
+  "statusLate_few": "متأخر {{count}} دقائق",
+  "statusLate_many": "متأخر {{count}} دقيقة",
+  "statusLate_other": "متأخر {{count}} دقيقة",
+  "notFinal": "غير نهائي بعد: لم تنتهِ الجلسة أو فترة التحقق",
+  "minutes_zero": "{{count}} دقيقة",
+  "minutes_one": "دقيقة",
+  "minutes_two": "دقيقتان",
+  "minutes_few": "{{count}} دقائق",
+  "minutes_many": "{{count}} دقيقة",
+  "minutes_other": "{{count}} دقيقة",
+  "adjusted": "معدّل",
+  "connectedShare": "نسبة وقت الاتصال من الوقت المجدول",
+  "roles": {
+    "admin": "مسؤول",
+    "mentor": "مرشد",
+    "student": "طالب"
+  },
+  "columns": {
+    "member": "العضو",
+    "team": "الفريق",
+    "scheduled": "الموعد",
+    "firstJoin": "أول دخول",
+    "countedLateness": "التأخير المحتسب",
+    "connected": "وقت الاتصال",
+    "disconnects": "الانقطاعات",
+    "status": "الحالة",
+    "actions": "الإجراءات",
+    "student": "الطالب",
+    "schedule": "الجدول",
+    "lateness": "التأخير"
+  },
+  "filters": {
+    "date": "التاريخ",
+    "team": "الفريق",
+    "role": "الدور",
+    "status": "الحالة",
+    "allTeams": "كل الفرق",
+    "allRoles": "كل الأدوار",
+    "allStatuses": "كل الحالات"
+  },
+  "day": {
+    "title": "حضور اليوم",
+    "titleOn": "الحضور يوم {{date}}",
+    "subtitle": "الحالات نهائية فقط بعد انتهاء كل جلسة وفترة التحقق الخاصة بها.",
+    "export": "تصدير CSV",
+    "empty": "لا توجد جلسات في هذا اليوم.",
+    "requestsWaiting_zero": "لا توجد طلبات تعديل.",
+    "requestsWaiting_one": "يوجد طلب تعديل من مرشد في انتظارك.",
+    "requestsWaiting_two": "يوجد طلبا تعديل من المرشدين في انتظارك.",
+    "requestsWaiting_few": "توجد {{count}} طلبات تعديل من المرشدين في انتظارك.",
+    "requestsWaiting_many": "يوجد {{count}} طلب تعديل من المرشدين في انتظارك.",
+    "requestsWaiting_other": "يوجد {{count}} طلب تعديل من المرشدين في انتظارك.",
+    "review": "مراجعة"
+  },
+  "csv": {
+    "title": "ملف CSV جاهز",
+    "description": "انسخه إلى جدول بيانات. يراعي دورك ومنطقتك الزمنية.",
+    "content": "محتوى CSV",
+    "close": "إغلاق",
+    "copy": "نسخ CSV",
+    "copied": "تم النسخ"
+  },
+  "adjust": {
+    "button": "تعديل",
+    "open": "تعديل حضور {{name}}",
+    "title": "تعديل الحضور · {{name}}",
+    "status": "الحالة",
+    "keep": "بدون تغيير",
+    "firstJoin": "أول دخول",
+    "connected": "وقت الاتصال (دقيقة)",
+    "reason": "السبب (مطلوب)",
+    "audited": "تُحفظ التصحيحات باسمك وسببها في سجل التدقيق.",
+    "save": "حفظ التصحيح",
+    "cancel": "إلغاء",
+    "nothing": "غيّر الحالة أو وقت أول دخول أو وقت الاتصال.",
+    "history": "تصحيحات سابقة"
+  },
+  "details": {
+    "breaks": "الاستراحات",
+    "idle": "الخمول",
+    "repeatedDisconnects": "تحتاج مراجعة: انقطع الاتصال عدة مرات."
+  },
+  "request": {
+    "button": "طلب تعديل",
+    "open": "طلب تعديل لـ {{name}}",
+    "title": "طلب تعديل · {{name}}",
+    "description": "يراجع المسؤول طلبك. اذكر ما يجب تغييره ولماذا.",
+    "status": "الحالة المقترحة",
+    "anyStatus": "يقررها المسؤول",
+    "send": "إرسال الطلب",
+    "sent": "تم الطلب",
+    "from": "طلب {{name}} تعديلًا",
+    "approve": "موافقة",
+    "reject": "رفض"
+  },
+  "students": {
+    "title": "حضور الطلاب",
+    "today": "اليوم",
+    "subtitle": "المسؤولون يجرون التعديلات؛ يمكنك طلب تعديل مع ذكر السبب.",
+    "present": "حاضر",
+    "of": "من {{count}}",
+    "averageConnected": "متوسط الاتصال",
+    "empty": "لا يوجد طلاب في جلساتك في هذا اليوم."
+  },
+  "mine": {
+    "title": "حضوري",
+    "subtitle": "التزامك بالمواعيد ووقت اتصالك، بتوقيت {{city}}.",
+    "punctuality": "نسبة الالتزام بالموعد",
+    "trend": "{{count}} نقطة مقارنة بالشهر الماضي",
+    "attended": "الجلسات التي حضرتها",
+    "averageLateness": "متوسط التأخير",
+    "connectedHours": "ساعات الاتصال",
+    "calendar": "تقويم الحضور",
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "recent": "الجلسات الأخيرة",
+    "empty": "لا توجد جلسات هذا الشهر بعد."
+  }
+}

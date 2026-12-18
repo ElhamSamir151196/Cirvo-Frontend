@@ -29,11 +29,13 @@ export const navigation: NavSection[] = [
   {
     key: 'attendance',
     items: [
-      { key: 'todayAttendance', icon: 'attendance', permission: 'attendance.view_students' },
+      { key: 'todayAttendance', icon: 'attendance', to: '/app/attendance', permission: 'attendance.adjust' },
+      { key: 'studentsAttendance', icon: 'attendance', to: '/app/students-attendance', permission: 'attendance.view_students', unless: 'attendance.adjust' },
       { key: 'schedules', icon: 'calendar', to: '/app/schedules', permission: 'schedules.manage' },
       // Mentors host sessions ("My sessions"); students attend them ("My schedule").
       { key: 'mySessions', icon: 'calendar', to: '/app/my-schedule', permission: ['schedules.view_own', 'attendance.view_students'], unless: 'schedules.manage' },
       { key: 'mySchedule', icon: 'calendar', to: '/app/my-schedule', permission: 'schedules.view_own', unless: 'attendance.view_students' },
+      { key: 'myAttendance', icon: 'chart', to: '/app/my-attendance', permission: 'attendance.view_own', unless: 'attendance.adjust' },
       { key: 'reports', icon: 'chart', permission: 'reports.view' },
     ],
   },

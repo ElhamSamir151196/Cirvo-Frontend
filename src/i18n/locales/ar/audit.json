@@ -52,14 +52,25 @@
     "holiday.added": "أضاف {{actor}} الإجازة {{subject}}",
     "holiday.removed": "حذف {{actor}} الإجازة {{subject}}",
     "absence.added": "سجّل {{actor}} غيابًا لـ {{subject}}",
-    "absence.removed": "حذف {{actor}} غيابًا لـ {{subject}}"
+    "absence.removed": "حذف {{actor}} غيابًا لـ {{subject}}",
+    "attendance.adjusted": "{{actor}} صحّح حضور {{subject}}",
+    "attendance.correction_requested": "{{actor}} طلب تعديل حضور {{subject}}",
+    "attendance.correction_approved": "{{actor}} وافق على تعديل حضور {{subject}}",
+    "attendance.correction_rejected": "{{actor}} رفض تعديل حضور {{subject}}"
   },
   "values": {
     "admin": "مسؤول",
     "mentor": "مرشد",
     "student": "طالب",
     "active": "نشط",
-    "suspended": "موقوف"
+    "suspended": "موقوف",
+    "on_time": "في الموعد",
+    "late": "متأخر",
+    "absent": "غائب",
+    "partial": "جزئي",
+    "excused": "معذور",
+    "pending_review": "قيد المراجعة",
+    "scheduled": "متوقع"
   },
   "fields": {
     "role": "الدور",
@@ -94,6 +105,10 @@
     "date": "التاريخ",
     "type": "النوع",
     "from": "من",
-    "to": "إلى"
+    "to": "إلى",
+    "first_join": "أول دخول",
+    "counted_lateness_minutes": "التأخير المحتسب (دقيقة)",
+    "connected_minutes": "وقت الاتصال (دقيقة)",
+    "requested_status": "الحالة المطلوبة"
   }
 }

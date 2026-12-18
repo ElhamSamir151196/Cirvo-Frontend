@@ -67,7 +67,9 @@
       "platform": "Platform"
     },
     "mySchedule": "My schedule",
-    "mySessions": "My sessions"
+    "mySessions": "My sessions",
+    "studentsAttendance": "Student attendance",
+    "myAttendance": "My attendance"
   },
   "layout": {
     "dashboard": "Dashboard",

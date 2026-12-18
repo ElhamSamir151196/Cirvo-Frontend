@@ -1,6 +1,7 @@
 import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
+import arAttendance from './locales/ar/attendance.json'
 import arAudit from './locales/ar/audit.json'
 import arAuth from './locales/ar/auth.json'
 import arCommon from './locales/ar/common.json'
@@ -9,6 +10,7 @@ import arMembers from './locales/ar/members.json'
 import arRooms from './locales/ar/rooms.json'
 import arSchedules from './locales/ar/schedules.json'
 import arSettings from './locales/ar/settings.json'
+import enAttendance from './locales/en/attendance.json'
 import enAudit from './locales/en/audit.json'
 import enAuth from './locales/en/auth.json'
 import enCommon from './locales/en/common.json'
@@ -36,8 +38,8 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { common: enCommon, auth: enAuth, members: enMembers, audit: enAudit, settings: enSettings, rooms: enRooms, links: enLinks, schedules: enSchedules },
-      ar: { common: arCommon, auth: arAuth, members: arMembers, audit: arAudit, settings: arSettings, rooms: arRooms, links: arLinks, schedules: arSchedules },
+      en: { common: enCommon, auth: enAuth, members: enMembers, audit: enAudit, settings: enSettings, rooms: enRooms, links: enLinks, schedules: enSchedules, attendance: enAttendance },
+      ar: { common: arCommon, auth: arAuth, members: arMembers, audit: arAudit, settings: arSettings, rooms: arRooms, links: arLinks, schedules: arSchedules, attendance: arAttendance },
     },
     defaultNS: 'common',
     fallbackLng: 'en',

@@ -194,6 +194,26 @@ Friday, as in the design) are computed in the organization's timezone too (`feat
 **Edits apply forward.** Editing a schedule changes upcoming sessions only; sessions that started keep the
 policy they had, so past reports don't change. "Join" in "My sessions" stays disabled until the virtual office.
 
+## Attendance (Phase 5)
+
+| Route | Who | Screen |
+|---|---|---|
+| `/app/attendance` | `attendance.adjust` | "Today's attendance": counts per status, date / team / role / status filters, every member with scheduled time, first join, counted lateness, connected time (bar of the scheduled time), disconnects and status. "Adjust" corrects status, first join or connected minutes with a required reason, shows earlier corrections and lets the admin approve or reject a mentor's edit request. A banner points to waiting requests. "Export CSV" opens the design's "CSV ready" dialog |
+| `/app/students-attendance` | `attendance.view_students` | Mentors: students of the sessions they're part of (present of expected, late, absent, average connected). "Request edit" sends a reason and a suggested status to the admins |
+| `/app/my-attendance` | `attendance.view_own` | Students and mentors: punctuality rate with the trend against last month, sessions attended, average lateness, connected hours, a month calendar colored by status and recent sessions |
+
+**Statuses come from the server.** The browser never calculates attendance: it shows what the API derived
+from presence heartbeats. Lists refresh every minute while sessions run; a status that isn't final yet
+(session or verification window still running) says so on hover. Connected time is shown as presence, not
+as productive work.
+
+**CSV.** Built from the rows the user can see (so it respects the role and filters), in the organization's
+local times; values a spreadsheet would run as formulas are neutralized. Admins can also download the same
+day from the API (`GET /attendance/export`).
+
+**Presence.** The web app starts sending `joined` / `heartbeat` / `left` signals when the virtual office
+screen arrives (Phase 8); the mobile app can use `POST /attendance/presence` already.
+
 ## Progress
 
 | Phase | Status |
@@ -202,4 +222,5 @@ policy they had, so past reports don't change. "Join" in "My sessions" stays dis
 | 1 — Authentication screens (sign in, register company, reset password, guards, platform review) | ✅ Done |
 | 2 — Dashboard shell, members & invitations, preferences, audit log, invitation link | ✅ Done |
 | 3 — Rooms, access rules, access links, guest entry, passwordless and private links | ✅ Done |
-| 4 — Schedules calendar, New schedule, session actions, holidays & absences, My sessions / My schedule | ✅ Done — awaiting review |
+| 4 — Schedules calendar, New schedule, session actions, holidays & absences, My sessions / My schedule | ✅ Done |
+| 5 — Today's attendance (adjust, CSV), Students' attendance (request edit), My attendance | ✅ Done — awaiting review |

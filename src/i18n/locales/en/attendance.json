@@ -1,0 +1,120 @@
+{
+  "status": {
+    "scheduled": "Expected",
+    "on_time": "On time",
+    "late": "Late",
+    "absent": "Absent",
+    "partial": "Partial",
+    "excused": "Excused",
+    "pending_review": "Pending review"
+  },
+  "statusLate_one": "Late {{count}} min",
+  "statusLate_other": "Late {{count}} min",
+  "notFinal": "Not final yet: the session or its verification window hasn't ended",
+  "minutes_one": "{{count}} min",
+  "minutes_other": "{{count}} min",
+  "adjusted": "edited",
+  "connectedShare": "Share of the scheduled time connected",
+  "roles": {
+    "admin": "Admin",
+    "mentor": "Mentor",
+    "student": "Student"
+  },
+  "columns": {
+    "member": "Member",
+    "team": "Team",
+    "scheduled": "Scheduled",
+    "firstJoin": "First join",
+    "countedLateness": "Counted lateness",
+    "connected": "Connected",
+    "disconnects": "Disconnects",
+    "status": "Status",
+    "actions": "Actions",
+    "student": "Student",
+    "schedule": "Schedule",
+    "lateness": "Lateness"
+  },
+  "filters": {
+    "date": "Date",
+    "team": "Team",
+    "role": "Role",
+    "status": "Status",
+    "allTeams": "All teams",
+    "allRoles": "All roles",
+    "allStatuses": "All statuses"
+  },
+  "day": {
+    "title": "Today's attendance",
+    "titleOn": "Attendance on {{date}}",
+    "subtitle": "Statuses are final only after each session and its verification window end.",
+    "export": "Export CSV",
+    "empty": "No sessions on this day.",
+    "requestsWaiting_one": "{{count}} edit request from a mentor is waiting for you.",
+    "requestsWaiting_other": "{{count}} edit requests from mentors are waiting for you.",
+    "review": "Review"
+  },
+  "csv": {
+    "title": "CSV ready",
+    "description": "Copy it into a spreadsheet. Respects your role and timezone.",
+    "content": "CSV content",
+    "close": "Close",
+    "copy": "Copy CSV",
+    "copied": "Copied"
+  },
+  "adjust": {
+    "button": "Adjust",
+    "open": "Adjust attendance of {{name}}",
+    "title": "Adjust attendance · {{name}}",
+    "status": "Status",
+    "keep": "Keep",
+    "firstJoin": "First join",
+    "connected": "Connected (min)",
+    "reason": "Reason (required)",
+    "audited": "Corrections are kept with your name and reason in the audit log.",
+    "save": "Save correction",
+    "cancel": "Cancel",
+    "nothing": "Change the status, the first join or the connected time.",
+    "history": "Earlier corrections"
+  },
+  "details": {
+    "breaks": "Breaks",
+    "idle": "Idle",
+    "repeatedDisconnects": "Flagged for review: the connection dropped several times."
+  },
+  "request": {
+    "button": "Request edit",
+    "open": "Request an edit for {{name}}",
+    "title": "Request an edit · {{name}}",
+    "description": "An admin reviews your request. Say what should change and why.",
+    "status": "Suggested status",
+    "anyStatus": "Let the admin decide",
+    "send": "Send request",
+    "sent": "Requested",
+    "from": "{{name}} asked for an edit",
+    "approve": "Approve",
+    "reject": "Reject"
+  },
+  "students": {
+    "title": "Students' attendance",
+    "today": "today",
+    "subtitle": "Admins make changes; you can request one with a reason.",
+    "present": "Present",
+    "of": "of {{count}}",
+    "averageConnected": "Avg. connected",
+    "empty": "No students in your sessions on this day."
+  },
+  "mine": {
+    "title": "My attendance",
+    "subtitle": "Your punctuality and connected time, in {{city}} time.",
+    "punctuality": "Punctuality rate",
+    "trend": "{{count}} points compared with last month",
+    "attended": "Sessions attended",
+    "averageLateness": "Avg. lateness",
+    "connectedHours": "Connected hours",
+    "calendar": "Attendance calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "recent": "Recent sessions",
+    "empty": "No sessions this month yet."
+  }
+}

@@ -1,3 +1,6 @@
+import { AttendancePage } from '@/features/attendance/pages/AttendancePage'
+import { MyAttendancePage } from '@/features/attendance/pages/MyAttendancePage'
+import { StudentsAttendancePage } from '@/features/attendance/pages/StudentsAttendancePage'
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AccessLinksPage } from '@/features/access-links/pages/AccessLinksPage'
 import { GuestEntryPage } from '@/features/access-links/pages/GuestEntryPage'
@@ -66,6 +69,9 @@ export const routes = [
           { element: <RequirePermission permission="members.view" />, children: [{ path: 'app/members', element: <MembersPage /> }] },
           { element: <RequirePermission permission="schedules.manage" />, children: [{ path: 'app/schedules', element: <SchedulesPage /> }] },
           { element: <RequirePermission permission="schedules.view_own" />, children: [{ path: 'app/my-schedule', element: <MySchedulePage /> }] },
+          { element: <RequirePermission permission="attendance.adjust" />, children: [{ path: 'app/attendance', element: <AttendancePage /> }] },
+          { element: <RequirePermission permission="attendance.view_students" />, children: [{ path: 'app/students-attendance', element: <StudentsAttendancePage /> }] },
+          { element: <RequirePermission permission="attendance.view_own" />, children: [{ path: 'app/my-attendance', element: <MyAttendancePage /> }] },
           { element: <RequirePermission permission="rooms.manage" />, children: [{ path: 'app/rooms', element: <RoomsPage /> }] },
           { element: <RequirePermission permission="access_links.manage" />, children: [{ path: 'app/access-links', element: <AccessLinksPage /> }] },
           { path: 'w/:code', element: <PrivateLinkPage /> },

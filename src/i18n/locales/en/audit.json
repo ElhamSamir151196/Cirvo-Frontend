@@ -52,14 +52,25 @@
     "holiday.added": "{{actor}} added the holiday {{subject}}",
     "holiday.removed": "{{actor}} removed the holiday {{subject}}",
     "absence.added": "{{actor}} recorded an absence for {{subject}}",
-    "absence.removed": "{{actor}} removed an absence of {{subject}}"
+    "absence.removed": "{{actor}} removed an absence of {{subject}}",
+    "attendance.adjusted": "{{actor}} corrected the attendance of {{subject}}",
+    "attendance.correction_requested": "{{actor}} requested an attendance edit for {{subject}}",
+    "attendance.correction_approved": "{{actor}} approved an attendance edit for {{subject}}",
+    "attendance.correction_rejected": "{{actor}} rejected an attendance edit for {{subject}}"
   },
   "values": {
     "admin": "Admin",
     "mentor": "Mentor",
     "student": "Student",
     "active": "Active",
-    "suspended": "Suspended"
+    "suspended": "Suspended",
+    "on_time": "On time",
+    "late": "Late",
+    "absent": "Absent",
+    "partial": "Partial",
+    "excused": "Excused",
+    "pending_review": "Pending review",
+    "scheduled": "Expected"
   },
   "fields": {
     "role": "Role",
@@ -94,6 +105,10 @@
     "date": "Date",
     "type": "Type",
     "from": "From",
-    "to": "To"
+    "to": "To",
+    "first_join": "first join",
+    "counted_lateness_minutes": "counted lateness (min)",
+    "connected_minutes": "connected (min)",
+    "requested_status": "requested status"
   }
 }

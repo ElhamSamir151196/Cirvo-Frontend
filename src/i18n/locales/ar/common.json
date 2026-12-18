@@ -67,7 +67,9 @@
       "platform": "المنصة"
     },
     "mySchedule": "جدولي",
-    "mySessions": "جلساتي"
+    "mySessions": "جلساتي",
+    "studentsAttendance": "حضور الطلاب",
+    "myAttendance": "حضوري"
   },
   "layout": {
     "dashboard": "لوحة التحكم",
