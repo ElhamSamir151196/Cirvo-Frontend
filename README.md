@@ -300,7 +300,8 @@ the world server sends `media { space, pass }` → `POST /media/token { pass }` 
 the token. Walking into another conversation leaves the old media room first; a new pass for the same
 conversation keeps the connection. An expired pass is renewed once (`media_pass`); a dropped media
 connection rejoins with a fresh pass. `livekit-client` is loaded with the first conversation, in its own
-chunk.
+chunk. Cameras are captured at 360p with a 180p simulcast layer (tiles are small), and adaptive stream /
+dynacast only send the quality each viewer actually shows.
 
 **Your choices.** Microphone and camera start **off** and stay as you set them from one conversation to
 the next (and between visits, in `localStorage` `cirvo.media`); you can turn them on before reaching

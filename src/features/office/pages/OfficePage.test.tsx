@@ -33,6 +33,7 @@ vi.mock('livekit-client', () => ({
     async disconnect() {}
     async startAudio() {}
   },
+  VideoPresets: { h180: { resolution: { width: 320, height: 180 } }, h360: { resolution: { width: 640, height: 360 } } },
 }))
 
 // WebGL doesn't exist in jsdom: a stand-in that exposes the props the page passes.

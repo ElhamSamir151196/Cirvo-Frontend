@@ -103,8 +103,14 @@ const ROOM_EVENTS = [
 
 // LiveKit is large: it loads with the first conversation, not with the office.
 const defaultRoom = async (): Promise<RoomLike> => {
-  const { Room } = await import('livekit-client')
-  return new Room({ adaptiveStream: true, dynacast: true }) as unknown as RoomLike
+  const { Room, VideoPresets } = await import('livekit-client')
+  // Office tiles are small: 360p cameras keep bandwidth and CPU low for everyone. Screen shares keep their own size.
+  return new Room({
+    adaptiveStream: true,
+    dynacast: true,
+    videoCaptureDefaults: { resolution: VideoPresets.h360.resolution },
+    publishDefaults: { videoSimulcastLayers: [VideoPresets.h180] },
+  }) as unknown as RoomLike
 }
 
 /**
