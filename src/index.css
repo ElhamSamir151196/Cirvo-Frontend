@@ -24,6 +24,62 @@
   --color-field-border: #d9d9e0;
 }
 
+/*
+ * Public website colors. They point at variables set on .site (light) and .site.dark (dark), so the
+ * marketing pages get dark mode from one class without a dark: variant on every element.
+ */
+@theme inline {
+  --color-site-page: var(--site-page);
+  --color-site-alt: var(--site-alt);
+  --color-site-card: var(--site-card);
+  --color-site-soft: var(--site-soft);
+  --color-site-line: var(--site-line);
+  --color-site-ink: var(--site-ink);
+  --color-site-body: var(--site-body);
+  --color-site-muted: var(--site-muted);
+  --color-site-accent: var(--site-accent);
+  --color-site-lead: var(--site-lead);
+  --color-site-chip: var(--site-chip);
+  --color-site-navy: #0d1033;
+  --color-site-navy-card: #1d1f52;
+}
+
+.site {
+  --site-page: #ffffff;
+  --site-alt: #f2f2f4;
+  --site-card: #ffffff;
+  --site-soft: #f0f0f7;
+  --site-line: #e4e4ec;
+  --site-ink: #16172b;
+  --site-body: #4b5068;
+  --site-muted: #6b7090;
+  --site-accent: #4f46e5;
+  --site-lead: #5a5e9e;
+  --site-chip: #e3e1fb;
+  --site-hero: linear-gradient(115deg, #ffffff 0%, #f4f4fd 45%, #dbe7fe 100%);
+  color-scheme: light;
+}
+
+.site.dark {
+  --site-page: #0b0d24;
+  --site-alt: #10132e;
+  --site-card: #161a3a;
+  --site-soft: #1b1f45;
+  --site-line: #2a2f5c;
+  --site-ink: #f3f4ff;
+  --site-body: #b6badb;
+  --site-muted: #8f94bb;
+  --site-accent: #a5a1ff;
+  --site-lead: #aeb2e3;
+  --site-chip: #2a2a66;
+  --site-hero: linear-gradient(115deg, #0b0d24 0%, #121638 50%, #1a2457 100%);
+  color-scheme: dark;
+}
+
+@utility bg-site-hero {
+  background-image: var(--site-hero);
+}
+
 @utility bg-brand-gradient {
   background-image: linear-gradient(90deg, var(--color-brand-purple), var(--color-brand-blue));
 }

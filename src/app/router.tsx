@@ -1,7 +1,7 @@
 import { AttendancePage } from '@/features/attendance/pages/AttendancePage'
 import { MyAttendancePage } from '@/features/attendance/pages/MyAttendancePage'
 import { StudentsAttendancePage } from '@/features/attendance/pages/StudentsAttendancePage'
-import { createBrowserRouter, Navigate } from 'react-router'
+import { createBrowserRouter } from 'react-router'
 import { AccessLinksPage } from '@/features/access-links/pages/AccessLinksPage'
 import { GuestEntryPage } from '@/features/access-links/pages/GuestEntryPage'
 import { PasswordlessSignInPage } from '@/features/access-links/pages/PasswordlessSignInPage'
@@ -26,11 +26,20 @@ import { AppHomePage } from '@/pages/AppHomePage'
 import { MessagesPage } from '@/features/messages/pages/MessagesPage'
 import { OfficePage } from '@/features/office/pages/OfficePage'
 import { ReportsPage } from '@/features/reports/pages/ReportsPage'
+import { SiteLayout } from '@/features/site/components/SiteLayout'
+import { AboutPage } from '@/features/site/pages/AboutPage'
+import { ContactPage } from '@/features/site/pages/ContactPage'
+import { FeaturesPage } from '@/features/site/pages/FeaturesPage'
+import { HelpPage } from '@/features/site/pages/HelpPage'
+import { PricingPage } from '@/features/site/pages/PricingPage'
+import { SecurityPage } from '@/features/site/pages/SecurityPage'
+import { SiteHomePage } from '@/features/site/pages/SiteHomePage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 /**
  * Route tree.
+ *  /  /features /about /pricing /security /contact /help   public website (SiteLayout, design "Web")
  *  /login /register /forgot-password   guests only (AuthLayout, split design)
  *  /invite/:token                       SMS invitation link (public, works signed in or out)
  *  /g/:token  /p/:token                 guest link, passwordless sign-in (public)
@@ -40,7 +49,18 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
  *  /status                              API connection check (Phase 0 page)
  */
 export const routes = [
-  { index: true, element: <Navigate to="/app" replace /> },
+  {
+    element: <SiteLayout />,
+    children: [
+      { index: true, element: <SiteHomePage /> },
+      { path: 'features', element: <FeaturesPage /> },
+      { path: 'about', element: <AboutPage /> },
+      { path: 'pricing', element: <PricingPage /> },
+      { path: 'security', element: <SecurityPage /> },
+      { path: 'contact', element: <ContactPage /> },
+      { path: 'help', element: <HelpPage /> },
+    ],
+  },
   {
     element: <GuestOnly />,
     children: [

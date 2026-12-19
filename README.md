@@ -8,7 +8,7 @@ This app talks **only** to the Laravel API (`/api/v1`), the same API the mobile 
 |---|---|
 | Backend API | `virtual-office-backend` repo (Laravel) |
 | World server | `Cirvo-World` repo (Node.js WebSocket server, Phase 8) |
-| Design | Figma file **cirvo**, page **Ui** |
+| Design | Figma file **cirvo**, pages **Ui** (app) and **Web** (public website) |
 | Spec | `Virtual_Office_SaaS_SRS_v1.pdf` + `Work_Plan.md` |
 
 ---
@@ -317,6 +317,36 @@ until the page is clicked, **Click to hear the others** appears. Without media o
 and rejoin, blocked devices, room permissions); the page test mocks `livekit-client`; the Playwright spec
 drives the conversation bar against the fake world server.
 
+## Public website
+
+The marketing site follows the Figma **Web** page and lives in `src/features/site`. It is the app's front
+door: `/` is the website, the app itself is under `/app` (guests opening `/app` are sent to sign in).
+
+| Path | Page | What it does |
+|---|---|---|
+| `/` | Home | Hero with the 3D office, how it works, lateness, recordings, links, roles, plans, FAQ, testimonials |
+| `/features` | Features | The six parts of Cirvo (anchors `#attendance`, `#recordings`, `#access`) and a details comparison |
+| `/about` | About | Numbers, story, values (pick one to read it), team (`#team`) |
+| `/pricing` | Pricing | Monthly / yearly switch (yearly = 2 months free), plan cards, comparison table |
+| `/security` | Security | How data is protected (`#protect`), report a problem by email |
+| `/help` | Help | Search over the guides, filter by topic, most read, open a guide in place |
+| `/contact` | Contact | Form → `POST /contact`; field errors from the API shown on their fields |
+
+- **Shell.** `SiteLayout` (header, footer, scroll to top or to `#anchor` on navigation, tab title per page).
+  Signed-in visitors see **Open app** instead of Sign in / Start free.
+- **Arabic and dark mode.** The header switches language (Arabic is right to left) and theme. The theme is
+  scoped to the website (`.site` / `.site.dark` colour variables in `index.css`, used as `bg-site-*`,
+  `text-site-*`); it follows the system the first time and is remembered in `localStorage` `cirvo.site-theme`.
+- **Text** is in `i18n/locales/{en,ar}/site.json`. Plans and prices are in `features/site/plans.ts`
+  (static until billing). The office picture is `src/assets/marketing/office.webp` (60 KB).
+- **Contact form.** Name, organization, phone, email, team size, message. A hidden `website` field is a
+  honeypot for bots. The API stores the message, emails sales and limits sending to 3 a minute.
+- **Placeholder copy.** Customer logos, testimonials, numbers and team names come from the design and must
+  be replaced with real ones before launch. Careers, Privacy and Terms point to the closest section for now.
+- **Tests.** `features/site/**/*.test.tsx` (navigation, Open app, Arabic + dark mode, About values, Contact
+  form with API errors, Help search and topics, yearly prices) and `e2e/site.spec.ts` (home → pricing →
+  sign up, contact, language and theme remembered after reload, phone menu).
+
 ## Progress
 
 | Phase | Status |
@@ -330,4 +360,5 @@ drives the conversation bar against the fake world server.
 | 6 — Admin overview, My day (mentor / student), Reports with charts, CSV and email schedules | ✅ Done |
 | 7 — Messages: channels and direct messages, unread badge, edit / delete, channel management, live updates | ✅ Done |
 | 8 — Virtual office: 2D map (PixiJS), avatars, movement, online list, status, connection states | ✅ Done |
-| 9 — Audio, video & screen sharing: conversations nearby and in meeting rooms, camera tiles, speaking rings, controls | ✅ Done — awaiting review |
+| 9 — Audio, video & screen sharing: conversations nearby and in meeting rooms, camera tiles, speaking rings, controls | ✅ Done |
+| Website — Home, Features, About, Pricing, Security, Help, Contact (English / Arabic, light / dark) | ✅ Done — awaiting review |

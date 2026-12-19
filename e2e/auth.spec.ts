@@ -40,7 +40,7 @@ test.describe('Authentication (e2e)', () => {
     await page.route('**/api/v1/auth/me', (route) => route.fulfill(ok(user)))
     await page.route('**/api/v1/auth/logout', (route) => route.fulfill(ok(null)))
 
-    await page.goto('/')
+    await page.goto('/app')
     await expect(page).toHaveURL(/\/login$/)
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
 

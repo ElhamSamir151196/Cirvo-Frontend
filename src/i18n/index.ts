@@ -14,6 +14,7 @@ import arMembers from './locales/ar/members.json'
 import arRooms from './locales/ar/rooms.json'
 import arSchedules from './locales/ar/schedules.json'
 import arSettings from './locales/ar/settings.json'
+import arSite from './locales/ar/site.json'
 import enAttendance from './locales/en/attendance.json'
 import enDashboard from './locales/en/dashboard.json'
 import enMessages from './locales/en/messages.json'
@@ -27,6 +28,7 @@ import enMembers from './locales/en/members.json'
 import enRooms from './locales/en/rooms.json'
 import enSchedules from './locales/en/schedules.json'
 import enSettings from './locales/en/settings.json'
+import enSite from './locales/en/site.json'
 
 export const SUPPORTED_LANGUAGES = ['en', 'ar'] as const
 export type Language = (typeof SUPPORTED_LANGUAGES)[number]
@@ -46,8 +48,8 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { common: enCommon, auth: enAuth, members: enMembers, audit: enAudit, settings: enSettings, rooms: enRooms, links: enLinks, schedules: enSchedules, attendance: enAttendance, dashboard: enDashboard, reports: enReports, messages: enMessages, office: enOffice },
-      ar: { common: arCommon, auth: arAuth, members: arMembers, audit: arAudit, settings: arSettings, rooms: arRooms, links: arLinks, schedules: arSchedules, attendance: arAttendance, dashboard: arDashboard, reports: arReports, messages: arMessages, office: arOffice },
+      en: { common: enCommon, auth: enAuth, members: enMembers, audit: enAudit, settings: enSettings, rooms: enRooms, links: enLinks, schedules: enSchedules, attendance: enAttendance, dashboard: enDashboard, reports: enReports, messages: enMessages, office: enOffice, site: enSite },
+      ar: { common: arCommon, auth: arAuth, members: arMembers, audit: arAudit, settings: arSettings, rooms: arRooms, links: arLinks, schedules: arSchedules, attendance: arAttendance, dashboard: arDashboard, reports: arReports, messages: arMessages, office: arOffice, site: arSite },
     },
     defaultNS: 'common',
     fallbackLng: 'en',
