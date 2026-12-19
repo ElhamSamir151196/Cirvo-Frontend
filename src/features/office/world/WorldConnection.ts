@@ -1,4 +1,4 @@
-import type { Direction, Player, PlayerStatus, ServerMessage, WorldTicket } from '../types'
+import type { Direction, MediaSpace, Player, PlayerStatus, ServerMessage, WorldTicket } from '../types'
 import { STEPS, type Geometry } from './geometry'
 
 export type ConnectionStatus =
@@ -20,6 +20,8 @@ export interface WorldState {
   players: Map<string, Player>
   /** The map version the server uses; differs from ours after `world_updated`. */
   version: string | null
+  /** The conversation you are in (with a fresh pass each time it changes). */
+  media: MediaSpace | null
 }
 
 export interface SocketLike {
@@ -49,7 +51,7 @@ const STOP_CODES = new Set([1000, 4000, 4002, 4003])
  * Own steps are shown immediately (prediction) and put back when the server answers `rejected`.
  */
 export class WorldConnection {
-  private state: WorldState = { status: 'connecting', you: null, players: new Map(), version: null }
+  private state: WorldState = { status: 'connecting', you: null, players: new Map(), version: null, media: null }
   private readonly listeners = new Set<() => void>()
   private socket: SocketLike | null = null
   private seq = 0
@@ -106,9 +108,9 @@ export class WorldConnection {
       if (this.socket !== socket) return
       this.socket = null
       if (this.stopped) return
-      if (event.code === 4002) return this.set({ status: 'replaced', players: new Map() })
-      if (event.code === 4003) return this.set({ status: 'unavailable', players: new Map() })
-      if (STOP_CODES.has(event.code)) return this.set({ status: 'left', players: new Map() })
+      if (event.code === 4002) return this.set({ status: 'replaced', players: new Map(), media: null })
+      if (event.code === 4003) return this.set({ status: 'unavailable', players: new Map(), media: null })
+      if (STOP_CODES.has(event.code)) return this.set({ status: 'left', players: new Map(), media: null })
       this.retry()
     }
   }
@@ -120,7 +122,7 @@ export class WorldConnection {
     if (this.socket?.readyState === OPEN) this.socket.send(JSON.stringify({ type: 'leave' }))
     this.socket?.close(1000, 'leave')
     this.socket = null
-    this.set({ status: 'left', players: new Map(), you: null })
+    this.set({ status: 'left', players: new Map(), you: null, media: null })
   }
 
   // --- Actions ------------------------------------------------------------------------------------
@@ -149,6 +151,11 @@ export class WorldConnection {
     if (this.state.you) this.updatePlayer(this.state.you, { status })
   }
 
+  /** Asks the world server for a fresh pass for the current conversation (the last one was refused). */
+  requestPass() {
+    this.send({ type: 'media_pass' })
+  }
+
   setIdle(idle: boolean) {
     if (this.wanted.idle === idle) return
     this.wanted.idle = idle
@@ -161,7 +168,7 @@ export class WorldConnection {
     switch (message.type) {
       case 'welcome': {
         this.attempt = 0
-        this.set({ status: 'online', you: message.you, version: message.version, players: new Map(message.players.map((player) => [player.id, player])) })
+        this.set({ status: 'online', you: message.you, version: message.version, media: null, players: new Map(message.players.map((player) => [player.id, player])) })
         // Restore choices made before a reconnect.
         if (this.wanted.status !== 'available') this.send({ type: 'status', status: this.wanted.status })
         if (this.wanted.idle) this.send({ type: 'idle', idle: true })
@@ -187,6 +194,16 @@ export class WorldConnection {
       }
       case 'presence':
         return this.updatePlayer(message.id, { status: message.status, idle: message.idle })
+      case 'media':
+        return this.set({ media: message.space })
+      case 'spaces': {
+        const players = new Map(this.state.players)
+        for (const [id, space] of Object.entries(message.players)) {
+          const player = players.get(id)
+          if (player) players.set(id, { ...player, space })
+        }
+        return this.set({ players })
+      }
       case 'world_updated':
         this.set({ version: message.version })
         return this.options.onWorldUpdated?.(message.version)
@@ -201,7 +218,7 @@ export class WorldConnection {
     if (this.stopped) return
     const delay = Math.min(this.options.maxBackoffMs ?? 30_000, 1000 * 2 ** this.attempt)
     this.attempt += 1
-    this.set({ status: 'reconnecting', players: new Map() })
+    this.set({ status: 'reconnecting', players: new Map(), media: null })
     this.retryTimer = setTimeout(() => void this.connect(), delay)
   }
 

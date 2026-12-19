@@ -14,7 +14,11 @@ export interface OfficeCanvasProps {
   resetKey: number
   onTileClick: (x: number, y: number) => void
   label: string
+  /** People talking right now in your conversation (green ring). */
+  speaking?: ReadonlySet<string>
 }
+
+const NOBODY: ReadonlySet<string> = new Set()
 
 /** Pixels per tile on screen at zoom 1 (independent of the map's own tile size). */
 const TILE = 32
@@ -27,6 +31,7 @@ interface Avatar {
   root: Container
   status: Graphics
   ring: Graphics | null
+  voice: Graphics
   x: number
   y: number
 }
@@ -46,12 +51,12 @@ interface Scene {
  * The office drawn with PixiJS (WebGL / WebGPU): floor, walls, rooms with their names, furniture and
  * avatars. The camera follows you; drag to look around, scroll to zoom, click the floor to walk there.
  */
-export default function OfficeCanvas({ world, geometry, players, you, resetKey, onTileClick, label }: OfficeCanvasProps) {
+export default function OfficeCanvas({ world, geometry, players, you, resetKey, onTileClick, label, speaking = NOBODY }: OfficeCanvasProps) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)
-  const latest = useRef({ players, you, onTileClick })
+  const latest = useRef({ players, you, onTileClick, speaking })
   useLayoutEffect(() => {
-    latest.current = { players, you, onTileClick }
+    latest.current = { players, you, onTileClick, speaking }
   })
 
   // Create the renderer once.
@@ -83,7 +88,7 @@ export default function OfficeCanvas({ world, geometry, players, you, resetKey, 
         bindCamera(current, (x, y) => latest.current.onTileClick(x, y))
         app.ticker.add((ticker) => animate(current, latest.current.you, ticker.deltaMS))
         drawMap(current, world, geometry)
-        syncAvatars(current, latest.current.players, latest.current.you)
+        syncAvatars(current, latest.current.players, latest.current.you, latest.current.speaking)
       })
 
     return () => {
@@ -102,8 +107,8 @@ export default function OfficeCanvas({ world, geometry, players, you, resetKey, 
   }, [world, geometry])
 
   useEffect(() => {
-    if (scene.current) syncAvatars(scene.current, players, you)
-  }, [players, you])
+    if (scene.current) syncAvatars(scene.current, players, you, speaking)
+  }, [players, you, speaking])
 
   useEffect(() => {
     if (scene.current) scene.current.view = { zoom: 1, panX: 0, panY: 0 }
@@ -225,7 +230,7 @@ function drawLock(g: Graphics, cx: number, cy: number) {
 
 // --- Avatars ----------------------------------------------------------------------------------------
 
-function syncAvatars(scene: Scene, players: Player[], you: string | null) {
+function syncAvatars(scene: Scene, players: Player[], you: string | null, speaking: ReadonlySet<string>) {
   const seen = new Set<string>()
   for (const player of players) {
     seen.add(player.id)
@@ -238,6 +243,7 @@ function syncAvatars(scene: Scene, players: Player[], you: string | null) {
     }
     avatar.x = center(player.x)
     avatar.y = center(player.y)
+    avatar.voice.visible = speaking.has(player.id)
     avatar.status.clear().circle(9, -10, 5).fill(player.idle ? STATUS_COLORS.idle : STATUS_COLORS[player.status]).stroke({ width: 2, color: 0xffffff })
   }
   for (const [id, avatar] of scene.sprites) {
@@ -253,20 +259,23 @@ const center = (tile: number) => tile * TILE + TILE / 2
 function createAvatar(player: Player, mine: boolean): Avatar {
   const root = new Container()
   const ring = mine ? new Graphics().circle(0, 0, 17).stroke({ width: 3, color: 0x6366f1 }) : null
+  const voice = new Graphics().circle(0, 0, 20).stroke({ width: 3, color: 0x4ade80 })
+  voice.visible = false
   const body = new Graphics()
   body.ellipse(0, 12, 11, 4).fill({ color: 0x000000, alpha: 0.18 })
   body.circle(0, 0, 13).fill(AVATAR_FILLS[avatarTone(player.name, AVATAR_FILLS.length)]!).stroke({ width: 2, color: 0xffffff })
   const letters = new Text({ text: initials(player.name), style: { fontFamily: 'Inter, system-ui, sans-serif', fontSize: 10, fontWeight: '700', fill: 0xffffff } })
   letters.anchor.set(0.5)
 
-  const name = new Text({ text: player.name, style: { fontFamily: 'Inter, system-ui, sans-serif', fontSize: 10, fontWeight: '600', fill: 0xffffff } })
+  // First name only: neighbours' labels would overlap (the full name is in the online list).
+  const name = new Text({ text: player.name.split(' ')[0] || player.name, style: { fontFamily: 'Inter, system-ui, sans-serif', fontSize: 10, fontWeight: '600', fill: 0xffffff } })
   name.anchor.set(0.5, 0)
   name.position.set(0, 18)
   const pill = new Graphics().roundRect(-name.width / 2 - 5, 16, name.width + 10, 15, 7).fill({ color: 0x111827, alpha: 0.72 })
 
   const status = new Graphics()
-  root.addChild(...(ring ? [ring] : []), body, letters, pill, name, status)
-  return { root, status, ring, x: 0, y: 0 }
+  root.addChild(voice, ...(ring ? [ring] : []), body, letters, pill, name, status)
+  return { root, status, ring, voice, x: 0, y: 0 }
 }
 
 // --- Camera & animation -----------------------------------------------------------------------------
@@ -283,6 +292,7 @@ function animate(scene: Scene, you: string | null, deltaMs: number) {
     else root.position.set(root.x + (dx / distance) * step, root.y + (dy / distance) * step)
     root.zIndex = root.y
     if (avatar.ring) avatar.ring.alpha = 0.55 + 0.45 * Math.sin(performance.now() / 300)
+    if (avatar.voice.visible) avatar.voice.scale.set(1 + 0.08 * Math.sin(performance.now() / 120))
   }
 
   const me = you ? scene.sprites.get(you) : undefined

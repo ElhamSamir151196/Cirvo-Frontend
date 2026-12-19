@@ -12,8 +12,10 @@ import { useWorkspaces } from '@/features/rooms/api/roomsApi'
 import { useWorld } from '../api/officeApi'
 import { ConnectionNotice } from '../components/ConnectionNotice'
 import { ControlBar } from '../components/ControlBar'
+import { MediaStage } from '../components/MediaStage'
 import { OnlineList } from '../components/OnlineList'
 import { useIdle } from '../hooks/useIdle'
+import { useMediaSession } from '../hooks/useMediaSession'
 import { useMovement } from '../hooks/useMovement'
 import { useWorldSession } from '../hooks/useWorldSession'
 
@@ -31,6 +33,8 @@ export function OfficePage() {
   const { connection, state, geometry, restart } = useWorldSession(workspace?.slug, world.data)
   const walkTo = useMovement(connection, geometry, state.status === 'online')
   useIdle(connection)
+  const { session, media } = useMediaSession(connection, state.media)
+  const speaking = useMemo(() => new Set(media.participants.filter((participant) => participant.speaking).map((participant) => participant.identity)), [media.participants])
   const [resetKey, setResetKey] = useState(0)
   const online = state.status === 'online' && state.you !== null && state.players.has(state.you)
   const target = params.get('room')
@@ -101,6 +105,7 @@ export function OfficePage() {
               resetKey={resetKey}
               onTileClick={(x, y) => void walkTo(x, y)}
               label={t('canvasLabel', { count: players.length })}
+              speaking={speaking}
             />
           </Suspense>
         ) : (
@@ -114,7 +119,16 @@ export function OfficePage() {
               <p className="text-[11px] text-white/60">{t('youAreIn')}</p>
               <p className="text-sm font-semibold">{here}</p>
             </div>
-            <ControlBar status={me?.status ?? 'available'} onStatus={(status) => connection?.setStatus(status)} onLeave={() => connection?.leave()} />
+            <MediaStage media={media} session={session} players={players} you={state.you} world={world.data} />
+            {media.problem && (
+              <div role="alert" className="absolute bottom-20 left-1/2 flex max-w-md -translate-x-1/2 items-start gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 shadow-lg">
+                <p>{t(`media.problem.${media.problem}`)}</p>
+                <button type="button" onClick={() => session?.dismissProblem()} className="shrink-0 text-xs font-semibold underline">
+                  {t('media.dismiss')}
+                </button>
+              </div>
+            )}
+            <ControlBar status={me?.status ?? 'available'} onStatus={(status) => connection?.setStatus(status)} onLeave={() => connection?.leave()} media={media} session={session} />
             <p className="absolute end-4 bottom-4 hidden max-w-56 rounded-xl bg-slate-900/80 p-3 text-xs text-white/80 shadow-lg backdrop-blur xl:block">{t('hint')}</p>
           </>
         )}

@@ -11,6 +11,30 @@ import { server } from '@/test/server'
 import type { OfficeCanvasProps } from '../components/OfficeCanvas'
 import { OfficePage } from './OfficePage'
 
+// No WebRTC in jsdom: a LiveKit room that connects and has nobody else in it.
+const livekit = vi.hoisted(() => ({ connects: [] as { url: string; token: string }[] }))
+vi.mock('livekit-client', () => ({
+  Room: class {
+    canPlaybackAudio = true
+    remoteParticipants = new Map()
+    localParticipant = {
+      identity: 'u1',
+      name: 'Ali Hassan',
+      isSpeaking: false,
+      getTrackPublication: () => undefined,
+      setMicrophoneEnabled: async () => undefined,
+      setCameraEnabled: async () => undefined,
+      setScreenShareEnabled: async () => undefined,
+    }
+    on() {}
+    async connect(url: string, token: string) {
+      livekit.connects.push({ url, token })
+    }
+    async disconnect() {}
+    async startAudio() {}
+  },
+}))
+
 // WebGL doesn't exist in jsdom: a stand-in that exposes the props the page passes.
 vi.mock('../components/OfficeCanvas', () => ({
   default: (props: OfficeCanvasProps) => (
@@ -102,6 +126,41 @@ describe('OfficePage', () => {
     await vi.waitFor(() => expect(screen.getByTestId('you-are-in')).toHaveTextContent('Studio A'), { timeout: 2000 })
   })
 
+  it('joins the conversation with whoever is near, and says when audio and video are not set up', async () => {
+    api()
+    const passes: unknown[] = []
+    let configured = true
+    server.use(
+      http.post(`${env.apiUrl}/media/token`, async ({ request }) => {
+        passes.push(await request.json())
+        return configured
+          ? HttpResponse.json(ok({ url: 'wss://media.test', token: 'lk-1', room: 'cirvo.o.w.near-1', identity: 'u1', space: 'near-1', kind: 'nearby', expires_at: '2026-12-19T10:15:00Z', allowed: { microphone: true, camera: true, screen_share: false } }))
+          : HttpResponse.json({ success: false, message: 'Audio and video are not configured yet.', code: 'media_unavailable' }, { status: 503 })
+      }),
+    )
+    const socket = await enterOffice()
+    expect(screen.queryByTestId('media-stage')).not.toBeInTheDocument()
+
+    act(() => {
+      socket.receive({ type: 'spaces', players: { u1: 'near-1', u2: 'near-1' } })
+      socket.receive({ type: 'media', space: { id: 'near-1', kind: 'nearby', room: null, pass: 'pass-1' } })
+    })
+    expect(await screen.findByText('Talking with Omar Haddad')).toBeInTheDocument()
+    await vi.waitFor(() => expect(livekit.connects).toContainEqual({ url: 'wss://media.test', token: 'lk-1' }))
+    expect(passes).toEqual([{ pass: 'pass-1' }])
+    expect(await screen.findByRole('figure', { name: 'You' })).toBeInTheDocument()
+
+    // Walking away ends it.
+    act(() => socket.receive({ type: 'media', space: null }))
+    await vi.waitFor(() => expect(screen.queryByTestId('media-stage')).not.toBeInTheDocument())
+
+    configured = false
+    act(() => socket.receive({ type: 'media', space: { id: 'room-r-studio', kind: 'room', room: 'r-studio', pass: 'pass-2' } }))
+    expect(await screen.findByText('Studio A meeting')).toBeInTheDocument()
+    expect(await screen.findByText(/Audio and video aren't set up/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Microphone' })).toBeDisabled()
+  })
+
   it('sets busy, leaves and enters again', async () => {
     api()
     const socket = await enterOffice()
@@ -109,7 +168,9 @@ describe('OfficePage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Available' }))
     expect(socket.sent).toContainEqual({ type: 'status', status: 'busy' })
     expect(screen.getByRole('button', { name: 'Busy' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Microphone' })).toBeDisabled()
+    // Microphone and camera can be chosen before talking to anyone; sharing a screen needs a conversation.
+    expect(screen.getByRole('button', { name: 'Microphone' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Share screen' })).toBeDisabled()
 
     await userEvent.click(screen.getByRole('button', { name: 'Leave' }))
     expect(socket.sent.at(-1)).toEqual({ type: 'leave' })

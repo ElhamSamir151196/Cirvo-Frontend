@@ -35,6 +35,7 @@ export const playerFixture = (overrides: Partial<Player> = {}): Player => ({
   room: null,
   status: 'available',
   idle: false,
+  space: null,
   ...overrides,
 })
 

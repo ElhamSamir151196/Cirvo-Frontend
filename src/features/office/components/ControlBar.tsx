@@ -1,15 +1,26 @@
 import { useTranslation } from 'react-i18next'
-import { Icon } from '@/components/ui/Icon'
+import { Icon, type IconName } from '@/components/ui/Icon'
 import { cn } from '@/lib/utils/cn'
+import type { MediaSession, MediaState } from '../media/MediaSession'
 import type { PlayerStatus } from '../types'
 
-/** Bottom bar of the office: leave, status, and the media controls that arrive with audio and video. */
-export function ControlBar({ status, onStatus, onLeave }: { status: PlayerStatus; onStatus: (status: PlayerStatus) => void; onLeave: () => void }) {
+/** Bottom bar of the office: leave, microphone, camera, screen sharing and your status. */
+export function ControlBar({ status, onStatus, onLeave, media, session }: { status: PlayerStatus; onStatus: (status: PlayerStatus) => void; onLeave: () => void; media: MediaState; session: MediaSession | null }) {
   const { t } = useTranslation('office')
-  const media = [
-    { icon: 'mic' as const, label: t('controls.microphone') },
-    { icon: 'video' as const, label: t('controls.camera') },
-    { icon: 'screen' as const, label: t('controls.screen') },
+  const connected = media.status === 'connected'
+
+  // Why a control can't be used right now (null = it can).
+  const reason = (permission: 'microphone' | 'camera' | 'screen_share'): string | null => {
+    if (media.status === 'unavailable') return t('media.unavailable')
+    if (permission === 'screen_share' && !connected) return t('controls.screenNeedsConversation')
+    if (connected && media.allowed && !media.allowed[permission]) return t('controls.notAllowedHere')
+    return null
+  }
+
+  const controls: { key: string; on: boolean; icon: IconName; offIcon: IconName; label: string; blocked: string | null; toggle: () => void }[] = [
+    { key: 'microphone', on: media.microphone, icon: 'mic', offIcon: 'mic-off', label: t('controls.microphone'), blocked: reason('microphone'), toggle: () => void session?.toggleMicrophone() },
+    { key: 'camera', on: media.camera, icon: 'video', offIcon: 'video-off', label: t('controls.camera'), blocked: reason('camera'), toggle: () => void session?.toggleCamera() },
+    { key: 'screen', on: media.screen, icon: 'screen', offIcon: 'screen', label: t('controls.screen'), blocked: reason('screen_share'), toggle: () => void session?.toggleScreen() },
   ]
 
   return (
@@ -18,9 +29,22 @@ export function ControlBar({ status, onStatus, onLeave }: { status: PlayerStatus
         <Icon name="leave" className="size-4 rtl:rotate-180" />
         {t('controls.leave')}
       </button>
-      {media.map((item) => (
-        <button key={item.icon} type="button" disabled aria-label={item.label} title={t('controls.mediaSoon')} className="inline-flex size-9 items-center justify-center rounded-lg text-white/40">
-          <Icon name={item.icon} className="size-4" />
+      {controls.map((control) => (
+        <button
+          key={control.key}
+          type="button"
+          onClick={control.toggle}
+          disabled={!!control.blocked}
+          aria-label={control.label}
+          aria-pressed={control.on}
+          title={control.blocked ?? (control.on ? t('controls.turnOff', { control: control.label }) : t('controls.turnOn', { control: control.label }))}
+          className={cn(
+            'inline-flex size-9 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:text-white/30',
+            control.blocked ? '' : control.on ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-red-500/20 text-red-200 hover:bg-red-500/30',
+            control.key === 'screen' && !control.blocked && !control.on && 'bg-white/5 text-white/80 hover:bg-white/15',
+          )}
+        >
+          <Icon name={control.on ? control.icon : control.offIcon} className="size-4" />
         </button>
       ))}
       <button

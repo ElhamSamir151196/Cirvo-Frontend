@@ -24,7 +24,10 @@
     "microphone": "Microphone",
     "camera": "Camera",
     "screen": "Share screen",
-    "mediaSoon": "Audio, video and screen sharing arrive in the next update."
+    "turnOn": "Turn on {{control}}",
+    "turnOff": "Turn off {{control}}",
+    "notAllowedHere": "Not allowed in this room (Rooms → Access rules)",
+    "screenNeedsConversation": "Walk up to someone, or into a meeting room, to share your screen"
   },
   "connection": {
     "connecting": {
@@ -49,6 +52,30 @@
       "title": "You left the office",
       "body": "Your time in the office has stopped counting.",
       "action": "Enter again"
+    }
+  },
+  "media": {
+    "label": "Your conversation",
+    "youTile": "You",
+    "muted": "Microphone off",
+    "nearby": "Talking nearby",
+    "talkingWith": "Talking with {{name}}",
+    "talkingWithMany_one": "Talking with {{name}} and {{count}} other",
+    "talkingWithMany_other": "Talking with {{name}} and {{count}} others",
+    "meeting": "{{room}} meeting",
+    "leaveConversation": "Leave conversation",
+    "rejoin": "Join again",
+    "connecting": "Connecting…",
+    "unavailable": "Audio and video aren't set up on this server",
+    "failed": "Could not connect",
+    "declined": "You left this conversation",
+    "enableSound": "Click to hear the others",
+    "youShare": "You are sharing your screen",
+    "sharing": "{{name}} is sharing their screen",
+    "dismiss": "OK",
+    "problem": {
+      "permission": "The browser blocked your microphone or camera. Allow it from the lock icon in the address bar, then try again.",
+      "device": "No microphone or camera was found, or another app is using it."
     }
   }
 }

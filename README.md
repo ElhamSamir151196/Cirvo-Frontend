@@ -281,8 +281,40 @@ After 5 minutes without keyboard or mouse you are shown as idle.
 screens don't pay for it. The map follows the layout direction for the overlays only; the office itself is
 the same for everyone, so Arabic and English users see each other in the same places.
 
-**Not here yet.** Microphone, camera and screen sharing (shown disabled) and talking to people nearby come
-with Phase 9. Guests from a guest link still see the waiting screen, not the office.
+**Not here yet.** Guests from a guest link still see the waiting screen, not the office.
+
+## Audio, video & screen sharing (Phase 9)
+
+Walk up to someone and you are in a conversation with them; walk into a meeting room and you are in that
+room's meeting. The world server decides this from where people stand (see the Cirvo-World README,
+"Conversations"); the page follows it.
+
+| Where | What you see |
+|---|---|
+| Top of the map | **Your conversation**: "Talking with Omar Haddad" / "… and 2 others" / "Board room meeting", camera tiles (or initials) with a green ring for whoever is speaking and a muted microphone icon, the shared screen above them, **Leave conversation** / **Join again** |
+| Map | A pulsing green ring around avatars that are speaking |
+| Control bar | **Microphone**, **Camera**, **Share screen** (on = light, off = red with a slash) |
+
+**How it connects** (`features/office/media/MediaSession.ts`, framework-free like `WorldConnection`):
+the world server sends `media { space, pass }` → `POST /media/token { pass }` → connect to LiveKit with
+the token. Walking into another conversation leaves the old media room first; a new pass for the same
+conversation keeps the connection. An expired pass is renewed once (`media_pass`); a dropped media
+connection rejoins with a fresh pass. `livekit-client` is loaded with the first conversation, in its own
+chunk.
+
+**Your choices.** Microphone and camera start **off** and stay as you set them from one conversation to
+the next (and between visits, in `localStorage` `cirvo.media`); you can turn them on before reaching
+anyone. Screen sharing needs a conversation and stops when you leave it. Controls the room doesn't allow
+(Rooms → Access rules) are disabled with the reason as their tooltip; the server enforces the same.
+
+**Problems are explained.** A blocked microphone / camera (browser permission) or a missing device shows a
+note on how to allow it; closing the screen picker is just "not sharing". If the browser blocks sound
+until the page is clicked, **Click to hear the others** appears. Without media on the server
+(`503 media_unavailable`) the office works as before and the conversation bar says so.
+
+**Testing.** `MediaSession` is tested with a fake room (join, switch, keep choices, pass renewal, leave
+and rejoin, blocked devices, room permissions); the page test mocks `livekit-client`; the Playwright spec
+drives the conversation bar against the fake world server.
 
 ## Progress
 
@@ -296,4 +328,5 @@ with Phase 9. Guests from a guest link still see the waiting screen, not the off
 | 5 — Today's attendance (adjust, CSV), Students' attendance (request edit), My attendance | ✅ Done |
 | 6 — Admin overview, My day (mentor / student), Reports with charts, CSV and email schedules | ✅ Done |
 | 7 — Messages: channels and direct messages, unread badge, edit / delete, channel management, live updates | ✅ Done |
-| 8 — Virtual office: 2D map (PixiJS), avatars, movement, online list, status, connection states | ✅ Done — awaiting review |
+| 8 — Virtual office: 2D map (PixiJS), avatars, movement, online list, status, connection states | ✅ Done |
+| 9 — Audio, video & screen sharing: conversations nearby and in meeting rooms, camera tiles, speaking rings, controls | ✅ Done — awaiting review |

@@ -54,6 +54,34 @@ export interface Player {
   room: string | null
   status: PlayerStatus
   idle: boolean
+  /** The conversation they are in (null = none). */
+  space: string | null
+}
+
+/** Your conversation, from the world server: trade `pass` for a media token. */
+export interface MediaSpace {
+  id: string
+  kind: 'nearby' | 'room'
+  room: string | null
+  pass: string
+}
+
+export interface MediaPermissions {
+  microphone: boolean
+  camera: boolean
+  screen_share: boolean
+}
+
+/** `POST /media/token`: join the LiveKit room `room` at `url` with `token`. */
+export interface MediaToken {
+  url: string
+  token: string
+  room: string
+  identity: string
+  space: string
+  kind: 'nearby' | 'room'
+  expires_at: string
+  allowed: MediaPermissions
 }
 
 /** Messages from the world server (see the Cirvo-World README, "Protocol"). */
@@ -65,5 +93,7 @@ export type ServerMessage =
   | { type: 'rejected'; seq: number; reason: 'blocked' | 'restricted' | 'too_fast'; x: number; y: number }
   | { type: 'presence'; id: string; status: PlayerStatus; idle: boolean }
   | { type: 'world_updated'; version: string }
+  | { type: 'media'; space: MediaSpace | null }
+  | { type: 'spaces'; players: Record<string, string | null> }
   | { type: 'pong' }
   | { type: 'error'; code: string }

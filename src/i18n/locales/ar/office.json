@@ -28,7 +28,10 @@
     "microphone": "الميكروفون",
     "camera": "الكاميرا",
     "screen": "مشاركة الشاشة",
-    "mediaSoon": "الصوت والفيديو ومشاركة الشاشة في التحديث القادم."
+    "turnOn": "تشغيل {{control}}",
+    "turnOff": "إيقاف {{control}}",
+    "notAllowedHere": "غير مسموح في هذه الغرفة (الغرف ← قواعد الوصول)",
+    "screenNeedsConversation": "اقترب من أحد أو ادخل غرفة اجتماعات لمشاركة شاشتك"
   },
   "connection": {
     "connecting": {
@@ -53,6 +56,34 @@
       "title": "غادرت المكتب",
       "body": "توقف احتساب وقتك في المكتب.",
       "action": "ادخل مرة أخرى"
+    }
+  },
+  "media": {
+    "label": "محادثتك",
+    "youTile": "أنت",
+    "muted": "الميكروفون مغلق",
+    "nearby": "محادثة قريبة",
+    "talkingWith": "تتحدث مع {{name}}",
+    "talkingWithMany_zero": "تتحدث مع {{name}}",
+    "talkingWithMany_one": "تتحدث مع {{name}} وشخص آخر",
+    "talkingWithMany_two": "تتحدث مع {{name}} وشخصين آخرين",
+    "talkingWithMany_few": "تتحدث مع {{name}} و{{count}} آخرين",
+    "talkingWithMany_many": "تتحدث مع {{name}} و{{count}} آخرين",
+    "talkingWithMany_other": "تتحدث مع {{name}} و{{count}} آخرين",
+    "meeting": "اجتماع {{room}}",
+    "leaveConversation": "مغادرة المحادثة",
+    "rejoin": "الانضمام مجددًا",
+    "connecting": "جارٍ الاتصال…",
+    "unavailable": "الصوت والفيديو غير مفعّلين على هذا الخادم",
+    "failed": "تعذّر الاتصال",
+    "declined": "غادرت هذه المحادثة",
+    "enableSound": "اضغط لسماع الآخرين",
+    "youShare": "أنت تشارك شاشتك",
+    "sharing": "{{name}} يشارك شاشته",
+    "dismiss": "حسنًا",
+    "problem": {
+      "permission": "منع المتصفح الميكروفون أو الكاميرا. اسمح بهما من أيقونة القفل في شريط العنوان ثم حاول مجددًا.",
+      "device": "لم يُعثر على ميكروفون أو كاميرا، أو أن تطبيقًا آخر يستخدمهما."
     }
   }
 }

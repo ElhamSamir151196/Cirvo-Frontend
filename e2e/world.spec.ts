@@ -114,6 +114,36 @@ test.describe('Virtual office (e2e)', () => {
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/office-en.png` })
   })
 
+  test('walking up to someone opens a conversation; leaving it and walking away ends it', async ({ page }) => {
+    await signIn(page)
+    const server = await fakeWorld(page)
+    const passes: string[] = []
+    await page.route('**/api/v1/media/token', async (route) => {
+      passes.push(route.request().postDataJSON().pass)
+      await route.fulfill({ status: 503, json: { success: false, message: 'Audio and video are not configured yet.', code: 'media_unavailable' } })
+    })
+    await page.goto('/app/office')
+    await expect(page.getByTestId('you-are-in')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Share screen' })).toBeDisabled()
+
+    const ws = server.sockets[0]!
+    ws.send(JSON.stringify({ type: 'spaces', players: { 'u-nour': 'near-1', 'u-omar': 'near-1' } }))
+    ws.send(JSON.stringify({ type: 'media', space: { id: 'near-1', kind: 'nearby', room: null, pass: 'pass-1' } }))
+
+    const stage = page.getByTestId('media-stage')
+    await expect(stage).toContainText('Talking with Omar Haddad')
+    await expect(stage).toContainText("Audio and video aren't set up on this server")
+    expect(passes).toEqual(['pass-1'])
+    await expect(page.getByRole('button', { name: 'Microphone' })).toBeDisabled()
+
+    await stage.getByRole('button', { name: 'Leave conversation' }).click()
+    await expect(stage).toContainText('You left this conversation')
+    await expect(stage.getByRole('button', { name: 'Join again' })).toBeVisible()
+
+    ws.send(JSON.stringify({ type: 'media', space: null }))
+    await expect(stage).toBeHidden()
+  })
+
   test('opening the office elsewhere replaces this tab, and it can take it back', async ({ page }) => {
     await signIn(page)
     const server = await fakeWorld(page)

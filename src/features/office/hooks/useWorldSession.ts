@@ -6,7 +6,7 @@ import type { WorldModel } from '../types'
 import { Geometry } from '../world/geometry'
 import { WorldConnection, type WorldState } from '../world/WorldConnection'
 
-const idle: WorldState = { status: 'connecting', you: null, players: new Map(), version: null }
+const idle: WorldState = { status: 'connecting', you: null, players: new Map(), version: null, media: null }
 const noop = () => () => {}
 
 /**
