@@ -51,6 +51,17 @@ npm run dev                 # http://localhost:5173
 | `VITE_REVERB_APP_KEY` | *(empty)* | The backend's `REVERB_APP_KEY`. Empty = messages poll instead of arriving live |
 | `VITE_REVERB_HOST` / `VITE_REVERB_PORT` / `VITE_REVERB_SCHEME` | `localhost` / `8080` / `http` | Where `php artisan reverb:start` listens |
 
+### Deploying on Vercel
+
+The repo is connected to Vercel; every push to `main` deploys. `vercel.json` sends every path
+(`/pricing`, `/app/...`) to `index.html` so links and refreshes open the right page, and caches the
+hashed files in `/assets` for a year.
+
+The `VITE_*` values are read **at build time**: set them in Vercel → Project → Settings → Environment
+Variables, then redeploy. Until the API is hosted they fall back to `localhost`, so the website pages work
+but signing in and the Contact form do not. Once the API has a public HTTPS address, add the Vercel URL to
+the backend's `FRONTEND_URL` (CORS).
+
 ## Scripts
 
 | Command | What it does |
