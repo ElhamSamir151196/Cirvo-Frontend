@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type SyntheticEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '@/components/ui/Icon'
 import { AVATAR_TONES, avatarTone, initials } from '@/components/ui/avatarTone'
@@ -9,7 +9,7 @@ import type { Reaction } from '../types'
 const TONES = ['bg-rose-100 text-rose-700', 'bg-amber-100 text-amber-700', 'bg-emerald-100 text-emerald-700', 'bg-sky-100 text-sky-700', 'bg-violet-100 text-violet-700']
 
 /** Plays a LiveKit track in a <video> / <audio> element while mounted. */
-export function TrackElement({ track, kind, className, mirror }: { track: TrackLike; kind: 'video' | 'audio'; className?: string; mirror?: boolean }) {
+export function TrackElement({ track, kind, className, mirror, onShape }: { track: TrackLike; kind: 'video' | 'audio'; className?: string; mirror?: boolean; onShape?: (event: SyntheticEvent<HTMLVideoElement>) => void }) {
   const ref = useRef<HTMLVideoElement & HTMLAudioElement>(null)
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export function TrackElement({ track, kind, className, mirror }: { track: TrackL
   }, [track])
 
   return kind === 'video' ? (
-    <video ref={ref} autoPlay playsInline muted className={cn(className, mirror && '-scale-x-100')} />
+    <video ref={ref} autoPlay playsInline muted onLoadedMetadata={onShape} onResize={onShape} className={cn(className, mirror && '-scale-x-100')} />
   ) : (
     <audio ref={ref} autoPlay />
   )

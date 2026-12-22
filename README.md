@@ -365,6 +365,13 @@ at a link (let them in right there), a session starting within 30 minutes or alr
 and unread messages, each only for roles that may see it. An item goes away once it is dealt with. There is no
 history.
 
+## Shared screens
+
+A screen someone shares fills the office for everyone else, with the people beside it. "Show office" makes it
+small over the map; "Full screen" covers the page, turned sideways on a phone held upright. The presenter gets a
+note with "Stop sharing" instead of the picture, which would repeat itself without end when the whole screen is
+shared.
+
 ## Recordings (Phase 10)
 
 People with `recordings.create` get a record button in the control bar. It works in meeting and guest rooms

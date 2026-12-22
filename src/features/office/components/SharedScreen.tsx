@@ -1,37 +1,94 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState, type SyntheticEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { Icon } from '@/components/ui/Icon'
+import { Icon, type IconName } from '@/components/ui/Icon'
+import { cn } from '@/lib/utils/cn'
 import type { ParticipantView, TrackLike } from '../media/MediaSession'
+import type { RoomRecording } from '../types'
 import { TrackElement } from './MediaTile'
 
-/** Someone else's screen over the map, with a full screen button for reading small text. */
-export function SharedScreen({ presenter, track }: { presenter: ParticipantView; track: TrackLike }) {
+interface SharedScreenProps {
+  presenter: ParticipantView
+  track: TrackLike
+  /** Fills the office (the default); otherwise a small picture over the map. */
+  large: boolean
+  onLarge: (large: boolean) => void
+  recording?: RoomRecording | null
+}
+
+/** Phones held upright: the picture is turned on its side, so it is as large as it gets even with auto-rotate off. */
+const SIDEWAYS =
+  'portrait:max-sm:inset-auto portrait:max-sm:top-1/2 portrait:max-sm:left-1/2 portrait:max-sm:h-[100dvw] portrait:max-sm:w-[100dvh] portrait:max-sm:-translate-x-1/2 portrait:max-sm:-translate-y-1/2 portrait:max-sm:rotate-90'
+
+/** Someone else's screen: over the office, or over everything ("Full screen"). */
+export function SharedScreen({ presenter, track, large, onLarge, recording }: SharedScreenProps) {
   const { t } = useTranslation('office')
-  const root = useRef<HTMLElement>(null)
   const [full, setFull] = useState(false)
+  const [wide, setWide] = useState(true)
 
   useEffect(() => {
-    const onChange = () => setFull(!!root.current && document.fullscreenElement === root.current)
+    if (!full) return
+    // Hides the browser's own bars too, where that is possible; the picture covers the page either way.
+    let entered = false
+    let left = false
+    const leave = () => void document.exitFullscreen?.().catch(() => undefined)
+    document.documentElement.requestFullscreen?.().then(
+      () => {
+        entered = true
+        if (left) leave()
+      },
+      () => undefined,
+    )
+    const onChange = () => !document.fullscreenElement && setFull(false)
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setFull(false)
     document.addEventListener('fullscreenchange', onChange)
-    return () => document.removeEventListener('fullscreenchange', onChange)
-  }, [])
+    window.addEventListener('keydown', onKey)
+    return () => {
+      left = true
+      document.removeEventListener('fullscreenchange', onChange)
+      window.removeEventListener('keydown', onKey)
+      if (entered && document.fullscreenElement) leave()
+    }
+  }, [full])
 
-  const toggle = () => void (full ? document.exitFullscreen() : root.current?.requestFullscreen())?.catch(() => undefined)
+  const measure = (event: SyntheticEvent<HTMLVideoElement>) => {
+    const { videoWidth, videoHeight } = event.currentTarget
+    if (videoWidth && videoHeight) setWide(videoWidth >= videoHeight)
+  }
 
-  return (
-    <figure ref={root} className="flex min-h-24 w-full flex-col overflow-hidden rounded-xl bg-black shadow-lg ring-1 ring-white/10" data-testid="screen-share">
-      <TrackElement track={track} kind="video" className={full ? 'min-h-0 w-full flex-1 object-contain' : 'max-h-[40vh] min-h-0 w-full object-contain'} />
-      <figcaption className="flex shrink-0 items-center gap-3 bg-slate-900/90 px-3 py-1 text-xs text-white">
-        <span className="min-w-0 truncate">{t('media.sharing', { name: presenter.name })}</span>
-        {/* Phones that can't show an element full screen don't get the button. */}
-        {document.fullscreenEnabled && (
-          <button type="button" onClick={toggle} className="ms-auto inline-flex shrink-0 items-center gap-1.5 rounded-md bg-white/10 px-2 py-1 font-medium hover:bg-white/20">
-            <Icon name={full ? 'shrink' : 'expand'} className="size-3.5" />
-            {t(full ? 'media.exitFullScreen' : 'media.fullScreen')}
-          </button>
+  const figure = (
+    <figure
+      className={cn(
+        'flex flex-col overflow-hidden bg-black',
+        full ? cn('absolute inset-0', wide && SIDEWAYS) : 'min-h-24 w-full rounded-xl shadow-lg ring-1 ring-white/10',
+        !full && large && 'min-h-0 flex-1',
+      )}
+      data-testid="screen-share"
+    >
+      <TrackElement track={track} kind="video" onShape={measure} className={cn('min-h-0 w-full object-contain', full || large ? 'flex-1' : 'max-h-[40vh]')} />
+      <figcaption className="flex shrink-0 items-center gap-2 bg-slate-900/90 px-3 py-1.5 text-xs text-white">
+        {full && recording && (
+          <span role="status" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-red-600 px-2 py-0.5 font-semibold">
+            <span className="size-1.5 animate-pulse rounded-full bg-white" aria-hidden="true" />
+            {t('recording.by', { name: recording.name })}
+          </span>
         )}
+        <span className="me-auto min-w-0 truncate">{t('media.sharing', { name: presenter.name })}</span>
+        {!full && <CaptionButton icon={large ? 'office' : 'screen'} label={t(large ? 'media.showOffice' : 'media.enlarge')} onClick={() => onLarge(!large)} />}
+        <CaptionButton icon={full ? 'shrink' : 'expand'} label={t(full ? 'media.exitFullScreen' : 'media.fullScreen')} onClick={() => setFull(!full)} strong />
       </figcaption>
     </figure>
+  )
+
+  return full ? createPortal(<div className="fixed inset-0 z-50 bg-black">{figure}</div>, document.body) : figure
+}
+
+function CaptionButton({ icon, label, onClick, strong }: { icon: IconName; label: string; onClick: () => void; strong?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 font-medium', strong ? 'bg-brand-600 hover:brightness-110' : 'bg-white/10 hover:bg-white/20')}>
+      <Icon name={icon} className="size-3.5" />
+      {label}
+    </button>
   )
 }
 

@@ -92,7 +92,9 @@
     },
     "stopSharing": "إيقاف المشاركة",
     "fullScreen": "ملء الشاشة",
-    "exitFullScreen": "الخروج من ملء الشاشة"
+    "exitFullScreen": "الخروج من ملء الشاشة",
+    "showOffice": "عرض المكتب",
+    "enlarge": "تكبير"
   },
   "guest": "ضيف",
   "chat": {

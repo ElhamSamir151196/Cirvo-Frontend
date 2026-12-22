@@ -84,7 +84,9 @@
     },
     "stopSharing": "Stop sharing",
     "fullScreen": "Full screen",
-    "exitFullScreen": "Exit full screen"
+    "exitFullScreen": "Exit full screen",
+    "showOffice": "Show office",
+    "enlarge": "Enlarge"
   },
   "guest": "guest",
   "chat": {

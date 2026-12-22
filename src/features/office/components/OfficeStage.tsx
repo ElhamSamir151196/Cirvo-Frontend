@@ -1,10 +1,10 @@
-import { Suspense, useMemo, type ReactNode } from 'react'
+import { Suspense, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Spinner } from '@/components/ui/Spinner'
 import { cn } from '@/lib/utils/cn'
 import { lazyWithReload } from '@/lib/utils/lazyWithReload'
 import type { RoomRecordingControl } from '@/features/recordings/hooks/useRoomRecording'
-import type { MediaSession, MediaState } from '../media/MediaSession'
+import type { MediaSession, MediaState, TrackLike } from '../media/MediaSession'
 import type { Player, Reaction, WorldModel } from '../types'
 import type { Geometry } from '../world/geometry'
 import type { WorldConnection, WorldState } from '../world/WorldConnection'
@@ -43,6 +43,11 @@ export function OfficeStage({ world, geometry, connection, state, media, session
   const players = useMemo(() => [...state.players.values()], [state.players])
   const speaking = useMemo(() => new Set(media.participants.filter((participant) => participant.speaking).map((participant) => participant.identity)), [media.participants])
   const chat = useRoomChat(state, canChat)
+  // A screen someone shares fills the office until you ask for the map; the next one starts large again.
+  const [shrunk, setShrunk] = useState<TrackLike | null>(null)
+  const presenter = media.participants.find((participant) => participant.screen && !participant.local)
+  const track = presenter?.screen
+  const screen = presenter && track ? { presenter, track, large: track !== shrunk, onLarge: (large: boolean) => setShrunk(large ? null : track) } : null
   const me = state.you ? state.players.get(state.you) : undefined
   const here = (me?.room && world?.rooms.find((room) => room.id === me.room)?.name) || t('hallway')
 
@@ -68,13 +73,17 @@ export function OfficeStage({ world, geometry, connection, state, media, session
 
       {state.status === 'online' && (
         <>
-          <OnlineList players={players} you={state.you} world={world} />
-          <div className="absolute end-4 top-4 rounded-xl bg-slate-900/80 px-4 py-2 text-white shadow-lg backdrop-blur" data-testid="you-are-in">
-            <p className="text-[11px] text-white/60">{t('youAreIn')}</p>
-            <p className="text-sm font-semibold">{here}</p>
-          </div>
-          {state.recording && <RecordingMark key={state.recording.since} recording={state.recording} mine={state.recording.by === state.you} />}
-          <MediaStage media={media} session={session} players={players} you={state.you} world={world} reactions={state.reactions} />
+          {!screen?.large && (
+            <>
+              <OnlineList players={players} you={state.you} world={world} />
+              <div className="absolute end-4 top-4 rounded-xl bg-slate-900/80 px-4 py-2 text-white shadow-lg backdrop-blur" data-testid="you-are-in">
+                <p className="text-[11px] text-white/60">{t('youAreIn')}</p>
+                <p className="text-sm font-semibold">{here}</p>
+              </div>
+            </>
+          )}
+          {state.recording && <RecordingMark key={state.recording.since} recording={state.recording} mine={state.recording.by === state.you} alone={screen?.large} />}
+          <MediaStage media={media} session={session} players={players} you={state.you} world={world} reactions={state.reactions} screen={screen} recording={state.recording} chatOpen={chat.open} />
           <Announcer players={players} you={state.you} reactions={state.reactions} />
           {media.problem && (
             <Notice onDismiss={() => session?.dismissProblem()} dismissLabel={t('media.dismiss')}>
@@ -89,7 +98,7 @@ export function OfficeStage({ world, geometry, connection, state, media, session
           <ControlBar recorder={recorder} onReact={(emoji) => connection?.react(emoji)} hand={{ up: !!me?.hand, toggle: () => connection?.raiseHand(!me?.hand) }} status={me?.status ?? 'available'} onStatus={(status) => connection?.setStatus(status)} onLeave={onLeave} media={media} session={session} chat={{ open: chat.open, unread: chat.unread, toggle: chat.toggle, blocked: !canChat ? t('chat.refused.not_allowed') : !chat.room ? t('chat.refused.no_room') : null }} />
           {chat.open ? (
             <ChatPanel key={chat.room} roomName={here} messages={chat.messages} you={state.you} refusal={state.chatRefusal} onSend={(text) => connection?.sendChat(text) ?? false} onClose={chat.toggle} />
-          ) : (
+          ) : screen?.large ? null : (
             <p className="absolute end-4 bottom-4 hidden max-w-56 rounded-xl bg-slate-900/80 p-3 text-xs text-white/80 shadow-lg backdrop-blur xl:block">{t('hint')}</p>
           )}
         </>
