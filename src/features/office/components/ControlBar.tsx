@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Icon, type IconName } from '@/components/ui/Icon'
+import { Spinner } from '@/components/ui/Spinner'
 import { cn } from '@/lib/utils/cn'
+import type { RoomRecordingControl } from '@/features/recordings/hooks/useRoomRecording'
 import type { MediaSession, MediaState } from '../media/MediaSession'
 import type { PlayerStatus } from '../types'
 
@@ -10,12 +12,14 @@ interface ControlBarProps {
   onLeave: () => void
   media: MediaState
   session: MediaSession | null
+  /** Null for people who can't record. */
+  recorder: RoomRecordingControl | null
   /** `blocked`: why the room chat can't be used right now. */
   chat: { open: boolean; unread: number; blocked: string | null; toggle: () => void }
 }
 
 /** Bottom bar of the office: leave, microphone, camera, screen sharing, room chat and your status. */
-export function ControlBar({ status, onStatus, onLeave, media, session, chat }: ControlBarProps) {
+export function ControlBar({ status, onStatus, onLeave, media, session, recorder, chat }: ControlBarProps) {
   const { t } = useTranslation('office')
   const connected = media.status === 'connected'
 
@@ -57,6 +61,7 @@ export function ControlBar({ status, onStatus, onLeave, media, session, chat }: 
           <Icon name={control.on ? control.icon : control.offIcon} className="size-4" />
         </button>
       ))}
+      {recorder && <RecordButton recorder={recorder} />}
       <button
         type="button"
         onClick={chat.toggle}
@@ -86,5 +91,29 @@ export function ControlBar({ status, onStatus, onLeave, media, session, chat }: 
         {t(`status.${status}`)}
       </button>
     </div>
+  )
+}
+
+function RecordButton({ recorder }: { recorder: RoomRecordingControl }) {
+  const { t } = useTranslation('office')
+  const on = recorder.phase === 'recording'
+  const changing = recorder.phase === 'starting' || recorder.phase === 'stopping'
+  const label = t(on ? 'recording.stop' : 'recording.start')
+
+  return (
+    <button
+      type="button"
+      onClick={recorder.toggle}
+      disabled={changing || !!recorder.blocked}
+      aria-label={label}
+      aria-pressed={on}
+      title={changing ? t(`recording.${recorder.phase as 'starting'}`) : recorder.blocked ? t(`recording.blocked.${recorder.blocked}`) : label}
+      className={cn(
+        'inline-flex size-9 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:text-white/30',
+        on ? 'bg-red-600 text-white hover:bg-red-700' : !recorder.blocked && !changing && 'bg-white/5 text-red-300 hover:bg-white/15',
+      )}
+    >
+      {changing ? <Spinner /> : <span className={cn('size-3.5 bg-current', on ? 'rounded-sm' : 'rounded-full ring-2 ring-current ring-offset-2 ring-offset-slate-900')} aria-hidden="true" />}
+    </button>
   )
 }

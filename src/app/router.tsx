@@ -31,6 +31,8 @@ import { PreferencesPage } from '@/features/settings/pages/PreferencesPage'
 import { AppHomePage } from '@/pages/AppHomePage'
 import { MessagesPage } from '@/features/messages/pages/MessagesPage'
 import { OfficePage } from '@/features/office/pages/OfficePage'
+import { DriveCallbackPage } from '@/features/recordings/pages/DriveCallbackPage'
+import { RecordingsPage } from '@/features/recordings/pages/RecordingsPage'
 import { ReportsPage } from '@/features/reports/pages/ReportsPage'
 import { SiteLayout } from '@/features/site/components/SiteLayout'
 import { AboutPage } from '@/features/site/pages/AboutPage'
@@ -104,6 +106,8 @@ export const routes = [
           { element: <RequirePermission permission="attendance.view_own" />, children: [{ path: 'app/my-attendance', element: <MyAttendancePage /> }] },
           { element: <RequirePermission permission="office.enter" />, children: [{ path: 'app/office', element: <OfficePage /> }] },
           { element: <RequirePermission permission="messages.send" />, children: [{ path: 'app/messages', element: <MessagesPage /> }] },
+          { element: <RequirePermission permission="recordings.view" />, children: [{ path: 'app/recordings', element: <RecordingsPage /> }] },
+          { element: <RequirePermission permission="settings.manage" />, children: [{ path: 'app/drive/callback', element: <DriveCallbackPage /> }] },
           { element: <RequirePermission permission="reports.view" />, children: [{ path: 'app/reports', element: <ReportsPage /> }] },
           { element: <RequirePermission permission="rooms.manage" />, children: [{ path: 'app/rooms', element: <RoomsPage /> }] },
           { element: <RequirePermission permission="access_links.manage" />, children: [{ path: 'app/access-links', element: <AccessLinksPage /> }] },

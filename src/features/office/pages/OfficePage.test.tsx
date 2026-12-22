@@ -201,4 +201,30 @@ describe('OfficePage', () => {
     expect(await screen.findByText("The office isn't available")).toBeInTheDocument()
     expect(FakeSocket.instances).toHaveLength(0)
   })
+
+  it('tells everyone in the room about a recording, and shows the record button only to people who may', async () => {
+    api()
+    const socket = await enterOffice()
+    expect(screen.queryByRole('button', { name: 'Record this room' })).not.toBeInTheDocument()
+
+    act(() => socket.receive({ type: 'recording', recording: { room: 'r-board', by: 'u2', name: 'Omar Haddad', since: 1, notice: true } }))
+    expect(screen.getByTestId('recording-mark')).toHaveTextContent('Omar Haddad is recording')
+    const notice = screen.getByText(/Omar Haddad is recording this room/)
+    await userEvent.click(screen.getByRole('button', { name: 'OK' }))
+    expect(notice).not.toBeInTheDocument()
+    expect(screen.getByTestId('recording-mark')).toBeInTheDocument()
+
+    act(() => socket.receive({ type: 'recording', recording: null }))
+    expect(screen.queryByTestId('recording-mark')).not.toBeInTheDocument()
+  })
+
+  it('explains why this browser or place cannot record', async () => {
+    useAuthStore.getState().signIn(adminSession(['office.enter', 'recordings.create']))
+    api()
+    await enterOffice()
+    const button = await screen.findByRole('button', { name: 'Record this room' })
+    expect(button).toBeDisabled()
+    // No MediaRecorder in this test environment.
+    expect(button).toHaveAttribute('title', expect.stringContaining("This browser can't record"))
+  })
 })

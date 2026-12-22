@@ -59,6 +59,8 @@ export interface GuestSession {
   id: string
   display_name: string
   status: 'pending' | 'approved' | 'denied'
+  /** In the room right now; `approved` only means they were let in. */
+  is_inside?: boolean
   expires_at: string
   created_at: string
 }

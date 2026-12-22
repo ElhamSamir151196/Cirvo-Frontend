@@ -6,6 +6,7 @@ import arDashboard from './locales/ar/dashboard.json'
 import arMessages from './locales/ar/messages.json'
 import arOffice from './locales/ar/office.json'
 import arPlatform from './locales/ar/platform.json'
+import arRecordings from './locales/ar/recordings.json'
 import arReports from './locales/ar/reports.json'
 import arAudit from './locales/ar/audit.json'
 import arAuth from './locales/ar/auth.json'
@@ -21,6 +22,7 @@ import enDashboard from './locales/en/dashboard.json'
 import enMessages from './locales/en/messages.json'
 import enOffice from './locales/en/office.json'
 import enPlatform from './locales/en/platform.json'
+import enRecordings from './locales/en/recordings.json'
 import enReports from './locales/en/reports.json'
 import enAudit from './locales/en/audit.json'
 import enAuth from './locales/en/auth.json'
@@ -50,8 +52,8 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { common: enCommon, auth: enAuth, members: enMembers, audit: enAudit, settings: enSettings, rooms: enRooms, links: enLinks, schedules: enSchedules, attendance: enAttendance, dashboard: enDashboard, reports: enReports, messages: enMessages, office: enOffice, platform: enPlatform, site: enSite },
-      ar: { common: arCommon, auth: arAuth, members: arMembers, audit: arAudit, settings: arSettings, rooms: arRooms, links: arLinks, schedules: arSchedules, attendance: arAttendance, dashboard: arDashboard, reports: arReports, messages: arMessages, office: arOffice, platform: arPlatform, site: arSite },
+      en: { common: enCommon, auth: enAuth, members: enMembers, audit: enAudit, settings: enSettings, rooms: enRooms, links: enLinks, schedules: enSchedules, attendance: enAttendance, dashboard: enDashboard, recordings: enRecordings, reports: enReports, messages: enMessages, office: enOffice, platform: enPlatform, site: enSite },
+      ar: { common: arCommon, auth: arAuth, members: arMembers, audit: arAudit, settings: arSettings, rooms: arRooms, links: arLinks, schedules: arSchedules, attendance: arAttendance, dashboard: arDashboard, recordings: arRecordings, reports: arReports, messages: arMessages, office: arOffice, platform: arPlatform, site: arSite },
     },
     defaultNS: 'common',
     fallbackLng: 'en',

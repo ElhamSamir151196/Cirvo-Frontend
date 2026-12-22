@@ -11,7 +11,8 @@ import { useWorkspaces } from '@/features/rooms/api/roomsApi'
 import { useWorld } from '../api/officeApi'
 import { OfficeStage } from '../components/OfficeStage'
 import { useIdle } from '../hooks/useIdle'
-import { useMediaSession } from '../hooks/useMediaSession'
+import { useRoomRecording } from '@/features/recordings/hooks/useRoomRecording'
+import { recorderOptions, useMediaSession } from '../hooks/useMediaSession'
 import { useMovement } from '../hooks/useMovement'
 import { useWorldSession } from '../hooks/useWorldSession'
 
@@ -26,7 +27,8 @@ export function OfficePage() {
   const { connection, state, geometry, restart } = useWorldSession(workspace?.slug, world.data)
   const walkTo = useMovement(connection, geometry, state.status === 'online')
   useIdle(connection)
-  const { session, media } = useMediaSession(connection, state.media)
+  const { session, media } = useMediaSession(connection, state.media, can('recordings.create') ? recorderOptions : undefined)
+  const recorder = useRoomRecording({ connection, state, media, session, world: world.data }, can('recordings.create'))
   const [resetKey, setResetKey] = useState(0)
   const online = state.status === 'online' && state.you !== null && state.players.has(state.you)
   const target = params.get('room')
@@ -91,6 +93,7 @@ export function OfficePage() {
         media={media}
         session={session}
         walkTo={walkTo}
+        recorder={recorder}
         resetKey={resetKey}
         onRetry={restart}
         onLeave={() => connection?.leave()}

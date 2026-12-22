@@ -62,7 +62,11 @@
     "channel.created": "{{actor}} created the channel {{subject}}",
     "channel.updated": "{{actor}} updated the channel {{subject}}",
     "channel.archived": "{{actor}} archived the channel {{subject}}",
-    "message.removed": "{{actor}} removed a message"
+    "message.removed": "{{actor}} removed a message",
+    "recording.started": "{{actor}} started recording {{subject}}",
+    "drive.connected": "{{actor}} connected Google Drive ({{subject}})",
+    "drive.folder_changed": "{{actor}} changed the Drive folder for recordings",
+    "drive.disconnected": "{{actor}} disconnected Google Drive ({{subject}})"
   },
   "values": {
     "admin": "Admin",
@@ -115,6 +119,7 @@
     "first_join": "first join",
     "counted_lateness_minutes": "counted lateness (min)",
     "connected_minutes": "connected (min)",
-    "requested_status": "requested status"
+    "requested_status": "requested status",
+    "folder": "Folder"
   }
 }

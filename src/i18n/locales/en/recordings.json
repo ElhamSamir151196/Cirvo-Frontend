@@ -1,0 +1,110 @@
+{
+  "title": "Recordings",
+  "subtitle": "Finished recordings upload to Google Drive automatically.",
+  "loadFailed": "Could not load the recordings.",
+  "loadMore": "Load more",
+  "cancel": "Cancel",
+  "columns": {
+    "session": "Session",
+    "host": "Host",
+    "duration": "Duration",
+    "size": "Size",
+    "upload": "Upload",
+    "actions": "Actions"
+  },
+  "status": {
+    "recording": "Recording",
+    "pending": "Queued",
+    "uploading": "Uploading",
+    "retrying": "Retrying",
+    "uploaded": "Uploaded",
+    "failed": "Failed",
+    "waiting": "Waiting"
+  },
+  "length": {
+    "minutes": "{{minutes}} min",
+    "hours": "{{hours}}h {{minutes}}m"
+  },
+  "openInDrive": "Open in Drive",
+  "retry": "Retry upload",
+  "saveCopy": "Save a copy",
+  "note": {
+    "percent": "{{value}}%",
+    "attempt": "Attempt {{attempt}} of {{total}}",
+    "retrying": "Attempt {{attempt}} of {{total}}, next in {{seconds}}s",
+    "queued": "Starts in a moment",
+    "noDrive": "Uploads once Google Drive is connected",
+    "openHere": "Open Cirvo in the browser you recorded with to finish the upload.",
+    "waitingFor": "Uploads when {{name}} opens Cirvo in the browser they recorded with."
+  },
+  "errors": {
+    "drive_full": "Drive storage is full. Free up space, then retry.",
+    "drive_revoked": "Google Drive access has ended. It uploads once Drive is connected again.",
+    "drive_denied": "Google Drive refused the file. Connect Drive again, then retry.",
+    "empty": "Nothing was recorded.",
+    "storage": "This browser could not read the recording. Reload the page, then retry.",
+    "network_error": "The connection kept dropping. Check your internet, then retry.",
+    "other": "The upload failed. Try again."
+  },
+  "empty": {
+    "title": "No recordings yet",
+    "host": "Turn on “Recording allowed” in a meeting room's access rules, walk into the room, and press the record button.",
+    "member": "Recordings of meetings you took part in appear here."
+  },
+  "chip": {
+    "one": "Uploading {{title}}",
+    "many": "Uploading {{total}} recordings",
+    "keepOpen": "Keep this page open until it's done."
+  },
+  "drive": {
+    "none": {
+      "title": "Google Drive isn't connected",
+      "body": "Connect it once, and recordings of all rooms are saved there. Until then they wait on the host's computer."
+    },
+    "connected": {
+      "title": "Google Drive, connected"
+    },
+    "expired": {
+      "title": "Google Drive needs to be connected again",
+      "body": "Google ended the access. New recordings wait until you connect it again."
+    },
+    "error": {
+      "title": "Google Drive has a problem",
+      "body": "The last upload was refused: the Drive may be full. Free up space, or connect it again."
+    },
+    "status": {
+      "connected": "Connected",
+      "expired": "Expired",
+      "error": "Error"
+    },
+    "connect": "Connect Google Drive",
+    "reconnect": "Connect again",
+    "changeFolder": "Change folder",
+    "disconnect": "Disconnect",
+    "failed": "Could not connect Google Drive. Try again.",
+    "unavailable": "Google Drive isn't set up on this server yet. Recordings wait on the host's computer, where they can save a copy.",
+    "askAdmin": "An admin of your organization can connect it. Recordings wait until then.",
+    "privacy": "Recordings are private: only people you give access to the folder in Google Drive can open them.",
+    "justConnected": "Google Drive is connected. Waiting recordings start uploading now."
+  },
+  "folder": {
+    "title": "Change folder",
+    "body": "New recordings go to this folder in your Drive; it is created if it doesn't exist. Files already uploaded stay where they are.",
+    "name": "Folder name",
+    "save": "Save"
+  },
+  "disconnect": {
+    "title": "Disconnect Google Drive?",
+    "body": "New recordings will wait as Pending until you reconnect. Files already in Drive stay there.",
+    "keep": "Keep Connected"
+  },
+  "callback": {
+    "connecting": "Connecting Google Drive…",
+    "declined": "Google Drive wasn't connected, because access wasn't allowed.",
+    "back": "Back to Recordings"
+  },
+  "nav": {
+    "connected": "Google Drive connected",
+    "body": "Recordings upload automatically to {{folder}}"
+  }
+}

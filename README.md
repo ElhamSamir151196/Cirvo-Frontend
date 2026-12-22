@@ -303,7 +303,8 @@ the same for everyone, so Arabic and English users see each other in the same pl
 full screen and without an account. Before entering they see their camera and choose whether the
 microphone and camera start on (both start off); what the link or the room doesn't allow stays locked,
 and the API refuses it too. They can't leave the room and only see the people in it. Revoking the link
-disconnects them within 30 seconds.
+disconnects them within 30 seconds. Members of the company who open the link while signed in are offered to
+enter with their own account instead.
 
 **Room chat.** The message button in the control bar opens a chat with the people in the room you are in,
 members and guests together. It goes through the world server and is live only: nothing is saved, newcomers
@@ -343,6 +344,26 @@ until the page is clicked, **Click to hear the others** appears. Without media o
 **Testing.** `MediaSession` is tested with a fake room (join, switch, keep choices, pass renewal, leave
 and rejoin, blocked devices, room permissions); the page test mocks `livekit-client`; the Playwright spec
 drives the conversation bar against the fake world server.
+
+## Recordings (Phase 10)
+
+People with `recordings.create` get a record button in the control bar. It works in meeting and guest rooms
+whose access rules have **Recording allowed** on. Everyone in the room, guests included, sees who is
+recording; with "Recording consent notice" on in Preferences they also get a notice.
+
+**The recording is made in the host's browser** (`features/recordings/recorder`): cameras or the shared
+screen are drawn on a 1280×720 canvas, all sound is mixed, and `MediaRecorder` turns it into WebM (MP4 in
+Safari). Drawing is timed by a Web Worker so it goes on in a background tab. It stops when the host stops
+it, leaves the room or its conversation, or closes the office.
+
+**Uploading** (`upload/RecordingUploader.ts`): every 2 seconds a part is stored in IndexedDB, and parts go
+straight to Google Drive while the meeting is still running. The API only opens the upload and says how far
+it is. Problems are retried up to 5 times with growing pauses. After a closed tab or a crash the upload goes
+on the next time the host opens Cirvo in the same browser. The local copy is deleted once Drive has the
+file; until then **Save a copy** downloads it. The host has to keep Cirvo open until the upload is done.
+
+`/app/recordings` lists recordings with their upload status. Admins connect Google Drive there, change the
+folder and disconnect. Google returns to `/app/drive/callback`, which must be a redirect URI of the OAuth client.
 
 ## Public website
 

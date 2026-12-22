@@ -54,7 +54,8 @@ apiClient.interceptors.request.use((config) => {
   if (token) config.headers.set('Authorization', `Bearer ${token}`)
 
   const organization = organizationResolver()
-  if (organization) config.headers.set('X-Organization', organization)
+  // A call that names its own organization keeps it (e.g. an upload started before switching).
+  if (organization && !config.headers.has('X-Organization')) config.headers.set('X-Organization', organization)
 
   return config
 })

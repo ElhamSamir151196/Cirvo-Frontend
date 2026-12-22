@@ -8,6 +8,8 @@ import { Logo } from '@/components/ui/Logo'
 import { useLogout, useMe } from '@/features/auth/hooks/useAuth'
 import { useAuthStore } from '@/features/auth/store/authStore'
 import { UnreadBadge } from '@/features/messages/components/UnreadBadge'
+import { DriveNavCard } from '@/features/recordings/components/DriveNavCard'
+import { RecordingUploads } from '@/features/recordings/components/RecordingUploads'
 import { useCurrentMembership } from '@/features/organization/hooks/useCurrentMembership'
 import { cn } from '@/lib/utils/cn'
 import { navigation, platformNavigation } from './navigation'
@@ -87,7 +89,11 @@ export function DashboardLayout() {
         </div>
       )}
 
-      <div className="mt-auto flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+      <div className="mt-auto space-y-3">
+        {can('recordings.create') && <DriveNavCard />}
+      </div>
+
+      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
         <Avatar name={user.name} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">{user.name}</span>
@@ -142,6 +148,7 @@ export function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+      <RecordingUploads />
     </div>
   )
 }

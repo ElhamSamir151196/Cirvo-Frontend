@@ -14,6 +14,8 @@ export interface WorldRoom {
   type: RoomType
   color: RoomColor
   is_private: boolean
+  /** The room's rules allow recording. */
+  recording?: boolean
   capacity: number | null
   area: Area
   can_enter: boolean
@@ -94,6 +96,18 @@ export interface ChatMessage {
   at: number
 }
 
+/** The room you are in is being recorded. */
+export interface RoomRecording {
+  room: string
+  by: string
+  name: string
+  since: number
+  /** The organization wants everyone to see a notice, not only the mark. */
+  notice: boolean
+}
+
+export type RecordRefusal = 'no_room' | 'not_allowed' | 'busy'
+
 export type ChatRefusal = 'no_room' | 'not_allowed' | 'too_fast'
 
 /** The world server's limit. */
@@ -112,5 +126,7 @@ export type ServerMessage =
   | { type: 'spaces'; players: Record<string, string | null> }
   | ({ type: 'chat' } & ChatMessage)
   | { type: 'chat_refused'; reason: ChatRefusal }
+  | { type: 'recording'; recording: RoomRecording | null }
+  | { type: 'record_refused'; reason: RecordRefusal }
   | { type: 'pong' }
   | { type: 'error'; code: string }

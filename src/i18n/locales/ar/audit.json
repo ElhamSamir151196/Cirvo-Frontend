@@ -62,7 +62,11 @@
     "channel.created": "{{actor}} أنشأ قناة {{subject}}",
     "channel.updated": "{{actor}} عدّل قناة {{subject}}",
     "channel.archived": "{{actor}} أرشف قناة {{subject}}",
-    "message.removed": "{{actor}} حذف رسالة"
+    "message.removed": "{{actor}} حذف رسالة",
+    "recording.started": "{{actor}} بدأ تسجيل {{subject}}",
+    "drive.connected": "{{actor}} ربط Google Drive ({{subject}})",
+    "drive.folder_changed": "{{actor}} غيّر مجلد التسجيلات في Drive",
+    "drive.disconnected": "{{actor}} فصل Google Drive ({{subject}})"
   },
   "values": {
     "admin": "مسؤول",
@@ -115,6 +119,7 @@
     "first_join": "أول دخول",
     "counted_lateness_minutes": "التأخير المحتسب (دقيقة)",
     "connected_minutes": "وقت الاتصال (دقيقة)",
-    "requested_status": "الحالة المطلوبة"
+    "requested_status": "الحالة المطلوبة",
+    "folder": "المجلد"
   }
 }

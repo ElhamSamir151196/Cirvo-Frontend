@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { Route, Routes } from 'react-router'
+import { Route, Routes, useLocation } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { env } from '@/config/env'
 import { errorBody } from '@/test/fixtures/auth'
@@ -22,6 +22,8 @@ const destination = {
 const permissions = { microphone: true, camera: true, screen_share: false, chat: true }
 const guest = (status: string) => ({ id: 'g1', display_name: 'Nadia Visitor', status, expires_at: '2026-12-19T20:00:00+00:00', created_at: '2026-12-19T12:00:00+00:00' })
 
+const Office = () => <p>{useLocation().search}</p>
+
 const renderPage = () =>
   renderWithProviders(
     <Routes>
@@ -36,6 +38,24 @@ describe('GuestEntryPage', () => {
   afterEach(() => {
     window.sessionStorage.clear()
     Reflect.deleteProperty(window.navigator, 'mediaDevices')
+  })
+
+  it('offers people of the company to enter with their account', async () => {
+    const { user } = tokenFixture()
+    const [membership] = user.memberships
+    const mine = { ...destination, organization: membership!.organization }
+    server.use(http.get(`${env.apiUrl}/guest-links/${TOKEN}`, () => HttpResponse.json(ok({ ...mine, permissions, requires_approval: false, expires_at: null, spots_left: null }))))
+    useAuthStore.getState().signIn(tokenFixture({ user: { ...user, memberships: [{ ...membership!, permissions: ['office.enter'] }] } }))
+    renderWithProviders(
+      <Routes>
+        <Route path="/g/:token" element={<GuestEntryPage />} />
+        <Route path="/app/office" element={<Office />} />
+      </Routes>,
+      { route: `/g/${TOKEN}` },
+    )
+
+    await userEvent.click(await screen.findByRole('button', { name: `Enter as ${user.name}` }))
+    expect(screen.getByText('?workspace=masar-hq&room=guest-booth')).toBeInTheDocument()
   })
 
   it('lets a guest join with a name and waits for the host', async () => {

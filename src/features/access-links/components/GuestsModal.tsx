@@ -25,7 +25,11 @@ export function GuestsModal({ link, onClose }: { link: AccessLink; onClose: () =
             <Avatar name={guest.display_name} className="size-8 text-xs" />
             <span className="flex-1">
               <span className="block text-sm font-medium">{guest.display_name}</span>
-              <Badge tone={statusTone[guest.status]}>{t(`guests.status.${guest.status}`)}</Badge>
+              {guest.status === 'approved' && !guest.is_inside ? (
+                <Badge>{t('guests.status.away')}</Badge>
+              ) : (
+                <Badge tone={statusTone[guest.status]}>{t(`guests.status.${guest.status}`)}</Badge>
+              )}
             </span>
             {guest.status === 'pending' && (
               <>

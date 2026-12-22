@@ -96,7 +96,8 @@
     "status": {
       "pending": "Waiting",
       "approved": "Inside",
-      "denied": "Turned away"
+      "denied": "Turned away",
+      "away": "Let in · not in the room now"
     }
   },
   "guestEntry": {
@@ -128,6 +129,12 @@
       "notAllowed": "Not allowed by the host",
       "hint": "You can turn them on or off at any time inside.",
       "hintScreen": "You can turn them on or off at any time inside. Share your screen from the bar at the bottom of the room."
+    },
+    "member": {
+      "title": "You're signed in as {{name}}",
+      "body": "This is a guest link. Enter with your account to be there as yourself, with everything your role allows.",
+      "enter": "Enter as {{name}}",
+      "or": "Or join as a guest"
     }
   },
   "passwordless": {

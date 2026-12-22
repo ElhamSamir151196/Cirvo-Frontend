@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -9,11 +9,14 @@ import { FormField } from '@/components/ui/FormField'
 import { Input } from '@/components/ui/Input'
 import { Spinner } from '@/components/ui/Spinner'
 import { errorMessage, validationMessage } from '@/features/auth/utils/serverErrors'
+import { useAuthStore } from '@/features/auth/store/authStore'
+import { usableMemberships } from '@/features/organization/hooks/useCurrentMembership'
+import { useOrganizationStore } from '@/features/organization/store/organizationStore'
 import { ApiError } from '@/lib/api/client'
 import { guestKeys, publicLinksApi } from '../api/accessLinksApi'
 import { DeviceSetup } from '../components/DeviceSetup'
 import { GuestOffice } from '../components/GuestOffice'
-import type { GuestPermissions, JoinedGuest } from '../types'
+import type { GuestLinkPreview, GuestPermissions, JoinedGuest } from '../types'
 
 /** The guest token lives for this browser tab only, per link. */
 const storageKey = (token: string) => `cirvo.guest.${token}`
@@ -38,6 +41,34 @@ function FeatureList({ permissions }: { permissions: GuestPermissions }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Someone of the company opened its guest link: they belong in the room as themselves, not as a guest. */
+function MemberEntry({ link }: { link: GuestLinkPreview }) {
+  const { t } = useTranslation('links')
+  const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
+  const selectOrganization = useOrganizationStore((s) => s.select)
+  const member = usableMemberships(user?.memberships).some((item) => item.organization.slug === link.organization.slug && item.permissions.includes('office.enter'))
+  if (!user || !member) return null
+
+  const enter = () => {
+    selectOrganization(link.organization.slug)
+    const query = new URLSearchParams({ workspace: link.workspace.slug })
+    if (link.room) query.set('room', link.room.slug)
+    void navigate(`/app/office?${query}`)
+  }
+
+  return (
+    <section className="mt-6 space-y-3 rounded-xl border border-brand-600/20 bg-brand-50 p-4">
+      <h2 className="text-sm font-semibold text-slate-900">{t('guestEntry.member.title', { name: user.name })}</h2>
+      <p className="text-xs text-slate-600">{t('guestEntry.member.body')}</p>
+      <Button fullWidth onClick={enter}>
+        {t('guestEntry.member.enter', { name: user.name })}
+      </Button>
+      <p className="text-center text-xs text-slate-500">{t('guestEntry.member.or')}</p>
+    </section>
   )
 }
 
@@ -170,6 +201,8 @@ export function GuestEntryPage() {
         {link.requires_approval && <p className="text-xs text-slate-500">{t('guestEntry.needsApproval')}</p>}
         {link.spots_left !== null && <p className="text-xs text-slate-500">{t('guestEntry.spotsLeft', { count: link.spots_left })}</p>}
       </div>
+
+      <MemberEntry link={link} />
 
       <form
         noValidate

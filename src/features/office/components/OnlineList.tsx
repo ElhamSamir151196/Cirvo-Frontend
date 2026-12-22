@@ -5,7 +5,7 @@ import type { Player, WorldModel } from '../types'
 
 /** "Online · N" over the map: everyone in this office, where they are and whether they're available. */
 export function OnlineList({ players, you, world }: { players: Player[]; you: string | null; world: WorldModel | undefined }) {
-  const { t } = useTranslation('office')
+  const { t } = useTranslation(['office', 'common'])
   const rooms = new Map(world?.rooms.map((room) => [room.id, room.name]))
   const sorted = [...players].sort((a, b) => (a.id === you ? -1 : b.id === you ? 1 : a.name.localeCompare(b.name)))
 
@@ -31,6 +31,7 @@ export function OnlineList({ players, you, world }: { players: Player[]; you: st
               <span className="block truncate text-xs font-medium">
                 {player.name}
                 {player.id === you && <span className="text-white/60"> · {t('you')}</span>}
+                {(player.role === 'admin' || player.role === 'mentor') && <span className="text-violet-300"> · {t(`common:home.roles.${player.role}`)}</span>}
                 {player.role === 'guest' && player.id !== you && <span className="text-amber-300"> · {t('guest')}</span>}
               </span>
               <span className="block truncate text-[11px] text-white/60">

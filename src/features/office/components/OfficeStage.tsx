@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Spinner } from '@/components/ui/Spinner'
 import { cn } from '@/lib/utils/cn'
 import { lazyWithReload } from '@/lib/utils/lazyWithReload'
+import type { RoomRecordingControl } from '@/features/recordings/hooks/useRoomRecording'
 import type { MediaSession, MediaState } from '../media/MediaSession'
 import type { WorldModel } from '../types'
 import type { Geometry } from '../world/geometry'
@@ -12,6 +13,7 @@ import { ChatPanel } from './ChatPanel'
 import { ConnectionNotice } from './ConnectionNotice'
 import { ControlBar } from './ControlBar'
 import { MediaStage } from './MediaStage'
+import { RecordingMark } from './RecordingMark'
 import { OnlineList } from './OnlineList'
 
 // PixiJS is large: it is loaded only when someone opens the office.
@@ -29,12 +31,14 @@ interface OfficeStageProps {
   onLeave: () => void
   /** False for guests whose link doesn't allow chat. */
   canChat?: boolean
+  /** The record button, for members who may record. */
+  recorder?: RoomRecordingControl | null
   resetKey?: number
   className?: string
 }
 
 /** The office itself: map, who is online, your conversation and the control bar. Used by members and guests. */
-export function OfficeStage({ world, geometry, connection, state, media, session, walkTo, onRetry, onLeave, canChat = true, resetKey = 0, className }: OfficeStageProps) {
+export function OfficeStage({ world, geometry, connection, state, media, session, walkTo, onRetry, onLeave, canChat = true, recorder = null, resetKey = 0, className }: OfficeStageProps) {
   const { t } = useTranslation('office')
   const players = useMemo(() => [...state.players.values()], [state.players])
   const speaking = useMemo(() => new Set(media.participants.filter((participant) => participant.speaking).map((participant) => participant.identity)), [media.participants])
@@ -68,13 +72,19 @@ export function OfficeStage({ world, geometry, connection, state, media, session
             <p className="text-[11px] text-white/60">{t('youAreIn')}</p>
             <p className="text-sm font-semibold">{here}</p>
           </div>
+          {state.recording && <RecordingMark key={state.recording.since} recording={state.recording} mine={state.recording.by === state.you} />}
           <MediaStage media={media} session={session} players={players} you={state.you} world={world} />
           {media.problem && (
             <Notice onDismiss={() => session?.dismissProblem()} dismissLabel={t('media.dismiss')}>
               {t(`media.problem.${media.problem}`)}
             </Notice>
           )}
-          <ControlBar status={me?.status ?? 'available'} onStatus={(status) => connection?.setStatus(status)} onLeave={onLeave} media={media} session={session} chat={{ open: chat.open, unread: chat.unread, toggle: chat.toggle, blocked: !canChat ? t('chat.refused.not_allowed') : !chat.room ? t('chat.refused.no_room') : null }} />
+          {recorder?.problem && (
+            <Notice onDismiss={recorder.dismissProblem} dismissLabel={t('media.dismiss')}>
+              {t(`recording.problem.${recorder.problem}`)}
+            </Notice>
+          )}
+          <ControlBar recorder={recorder} status={me?.status ?? 'available'} onStatus={(status) => connection?.setStatus(status)} onLeave={onLeave} media={media} session={session} chat={{ open: chat.open, unread: chat.unread, toggle: chat.toggle, blocked: !canChat ? t('chat.refused.not_allowed') : !chat.room ? t('chat.refused.no_room') : null }} />
           {chat.open ? (
             <ChatPanel key={chat.room} roomName={here} messages={chat.messages} you={state.you} refusal={state.chatRefusal} onSend={(text) => connection?.sendChat(text) ?? false} onClose={chat.toggle} />
           ) : (

@@ -4,6 +4,8 @@ import type { MediaPermissions, MediaSpace, MediaToken } from '../types'
 export interface TrackLike {
   attach(element: HTMLMediaElement): HTMLMediaElement
   detach(element: HTMLMediaElement): HTMLMediaElement
+  /** The browser's own track (for recording). */
+  readonly mediaStreamTrack?: MediaStreamTrack
 }
 
 interface PublicationLike {
@@ -83,6 +85,8 @@ export interface MediaSessionOptions {
   isPassRefused: (error: unknown) => boolean
   createRoom?: () => Promise<RoomLike>
   storage?: Pick<Storage, 'getItem' | 'setItem'>
+  /** You may record: receive everyone's full picture, also while this tab is in the background. */
+  fullVideo?: boolean
 }
 
 /** Storage key of the microphone / camera choice. */
@@ -103,11 +107,12 @@ const ROOM_EVENTS = [
 ]
 
 // LiveKit is large: it loads with the first conversation, not with the office.
-const defaultRoom = async (): Promise<RoomLike> => {
+const defaultRoom = async (fullVideo = false): Promise<RoomLike> => {
   const { Room, VideoPresets } = await import('livekit-client')
   // Office tiles are small: 360p cameras keep bandwidth and CPU low for everyone. Screen shares keep their own size.
   return new Room({
-    adaptiveStream: true,
+    // Otherwise only the size a tile needs is received, and nothing while it is out of sight.
+    adaptiveStream: !fullVideo,
     dynacast: true,
     videoCaptureDefaults: { resolution: VideoPresets.h360.resolution },
     publishDefaults: { videoSimulcastLayers: [VideoPresets.h180] },
@@ -191,6 +196,14 @@ export class MediaSession {
     this.refresh()
   }
 
+  /** Your own microphone and shared sound: never played back to you, but they belong in a recording. */
+  ownAudio(): TrackLike[] {
+    return [SOURCES.microphone, SOURCES.screenAudio].flatMap((source) => {
+      const publication = this.room?.localParticipant.getTrackPublication(source)
+      return publication?.track && !publication.isMuted ? [publication.track] : []
+    })
+  }
+
   dismissProblem() {
     this.set({ problem: null })
   }
@@ -227,7 +240,7 @@ export class MediaSession {
 
     let room: RoomLike
     try {
-      room = await (this.options.createRoom ?? defaultRoom)()
+      room = await (this.options.createRoom?.() ?? defaultRoom(this.options.fullVideo))
       for (const event of ROOM_EVENTS) room.on(event, () => room === this.room && this.refresh())
       room.on('disconnected', () => this.lost(room))
       this.room = room

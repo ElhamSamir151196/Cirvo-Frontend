@@ -633,7 +633,7 @@
       {
         "topic": "recordings",
         "q": "Connecting Google Drive and picking a folder",
-        "a": "An organization admin opens Settings, connects Google Drive once and picks a folder. Finished recordings then upload there by themselves, organized by year, month, team and session."
+        "a": "An organization admin opens Recordings, connects Google Drive once and picks a folder. Finished recordings then upload there by themselves, organized by year and month."
       },
       {
         "topic": "office",

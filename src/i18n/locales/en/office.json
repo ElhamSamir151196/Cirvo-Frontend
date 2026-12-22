@@ -100,5 +100,29 @@
       "not_allowed": "The host didn't allow chat for this link.",
       "too_fast": "Your last message wasn't sent: you're writing too fast. Wait a few seconds and send it again."
     }
+  },
+  "recording": {
+    "start": "Record this room",
+    "stop": "Stop recording",
+    "starting": "Starting the recording…",
+    "stopping": "Saving the recording…",
+    "badge": "Recording",
+    "byYou": "You are recording",
+    "by": "{{name}} is recording",
+    "notice": "{{name}} is recording this room: everyone's video, shared screen and sound. If you don't want to be recorded, turn off your camera and microphone or leave the room.",
+    "ok": "OK",
+    "blocked": {
+      "unsupported": "This browser can't record. Use Chrome, Edge or Firefox on a computer.",
+      "no_room": "Walk into a meeting room to record it",
+      "room_off": "Recording is off in this room (Rooms → Access rules)",
+      "busy": "Someone else is recording this room"
+    },
+    "problem": {
+      "no_room": "Walk into a meeting room to record it.",
+      "not_allowed": "Recording isn't allowed in this room.",
+      "busy": "Someone else is already recording this room.",
+      "failed": "The recording stopped because of a problem. What was recorded so far is kept in Recordings.",
+      "storage": "The recording stopped: this computer is out of free space. What was recorded so far is kept in Recordings."
+    }
   }
 }

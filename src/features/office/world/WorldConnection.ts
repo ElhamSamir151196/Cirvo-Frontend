@@ -1,4 +1,4 @@
-import type { ChatMessage, ChatRefusal, Direction, MediaSpace, Player, PlayerStatus, ServerMessage, WorldTicket } from '../types'
+import type { ChatMessage, ChatRefusal, Direction, MediaSpace, Player, PlayerStatus, RecordRefusal, RoomRecording, ServerMessage, WorldTicket } from '../types'
 import { STEPS, type Geometry } from './geometry'
 
 export type ConnectionStatus =
@@ -28,9 +28,13 @@ export interface WorldState {
   chat: ChatMessage[]
   /** Why your last message wasn't sent. */
   chatRefusal: ChatRefusal | null
+  /** The recording of the room you are in. */
+  recording: RoomRecording | null
+  /** Why you couldn't record; a new object each time. */
+  recordRefusal: { reason: RecordRefusal } | null
 }
 
-export const initialWorldState: WorldState = { status: 'connecting', you: null, players: new Map(), version: null, media: null, chat: [], chatRefusal: null }
+export const initialWorldState: WorldState = { status: 'connecting', you: null, players: new Map(), version: null, media: null, chat: [], chatRefusal: null, recording: null, recordRefusal: null }
 
 export interface SocketLike {
   readonly readyState: number
@@ -117,10 +121,10 @@ export class WorldConnection {
       if (this.socket !== socket) return
       this.socket = null
       if (this.stopped) return
-      if (event.code === 4002) return this.set({ status: 'replaced', players: new Map(), media: null })
-      if (event.code === 4003) return this.set({ status: 'unavailable', players: new Map(), media: null })
-      if (event.code === 4005) return this.set({ status: 'ended', players: new Map(), media: null })
-      if (STOP_CODES.has(event.code)) return this.set({ status: 'left', players: new Map(), media: null })
+      if (event.code === 4002) return this.set({ status: 'replaced', players: new Map(), media: null, recording: null })
+      if (event.code === 4003) return this.set({ status: 'unavailable', players: new Map(), media: null, recording: null })
+      if (event.code === 4005) return this.set({ status: 'ended', players: new Map(), media: null, recording: null })
+      if (STOP_CODES.has(event.code)) return this.set({ status: 'left', players: new Map(), media: null, recording: null })
       this.retry()
     }
   }
@@ -132,7 +136,7 @@ export class WorldConnection {
     if (this.socket?.readyState === OPEN) this.socket.send(JSON.stringify({ type: 'leave' }))
     this.socket?.close(1000, 'leave')
     this.socket = null
-    this.set({ status: 'left', players: new Map(), you: null, media: null })
+    this.set({ status: 'left', players: new Map(), you: null, media: null, recording: null })
   }
 
   // --- Actions ------------------------------------------------------------------------------------
@@ -174,6 +178,11 @@ export class WorldConnection {
     return true
   }
 
+  /** Asks to start / stop recording your room; everyone in it is told (`recording`). */
+  record(on: boolean) {
+    this.send({ type: 'record', on })
+  }
+
   setIdle(idle: boolean) {
     if (this.wanted.idle === idle) return
     this.wanted.idle = idle
@@ -186,7 +195,7 @@ export class WorldConnection {
     switch (message.type) {
       case 'welcome': {
         this.attempt = 0
-        this.set({ status: 'online', you: message.you, version: message.version, media: null, players: new Map(message.players.map((player) => [player.id, player])) })
+        this.set({ status: 'online', you: message.you, version: message.version, media: null, recording: null, players: new Map(message.players.map((player) => [player.id, player])) })
         // Restore choices made before a reconnect.
         if (this.wanted.status !== 'available') this.send({ type: 'status', status: this.wanted.status })
         if (this.wanted.idle) this.send({ type: 'idle', idle: true })
@@ -228,6 +237,10 @@ export class WorldConnection {
       }
       case 'chat_refused':
         return this.set({ chatRefusal: message.reason })
+      case 'recording':
+        return this.set({ recording: message.recording })
+      case 'record_refused':
+        return this.set({ recordRefusal: { reason: message.reason } })
       case 'world_updated':
         this.set({ version: message.version })
         return this.options.onWorldUpdated?.(message.version)
@@ -242,7 +255,7 @@ export class WorldConnection {
     if (this.stopped) return
     const delay = Math.min(this.options.maxBackoffMs ?? 30_000, 1000 * 2 ** this.attempt)
     this.attempt += 1
-    this.set({ status: 'reconnecting', players: new Map(), media: null })
+    this.set({ status: 'reconnecting', players: new Map(), media: null, recording: null })
     this.retryTimer = setTimeout(() => void this.connect(), delay)
   }
 
