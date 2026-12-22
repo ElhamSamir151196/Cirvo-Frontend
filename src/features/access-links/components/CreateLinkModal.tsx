@@ -1,5 +1,6 @@
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { FormField } from '@/components/ui/FormField'
@@ -17,6 +18,8 @@ import { CopyField } from './CopyField'
 export type LinkChoice = AccessLinkType | 'invite'
 
 const LIFETIMES = [15, 60, 1440]
+/** The API's limit. */
+const MAX_CAP = 500
 const PERMISSIONS: (keyof GuestPermissions)[] = ['microphone', 'camera', 'screen_share', 'chat']
 
 const inDays = (days: number) => {
@@ -26,7 +29,8 @@ const inDays = (days: number) => {
 }
 
 /**
- * "Create link": private space, public guest or passwordless (member invites open the SMS invite modal).
+ * "Create access link" (design "Virtual office → Invite"): opens on a public guest link with its expiry, participant
+ * cap and switches. Also private space and passwordless (member invites open the SMS invite modal).
  * After creating, the full URL is shown once with a copy button — secret links can't be shown again.
  */
 export function CreateLinkModal({ open, onClose, onInvite }: { open: boolean; onClose: () => void; onInvite: () => void }) {
@@ -34,14 +38,14 @@ export function CreateLinkModal({ open, onClose, onInvite }: { open: boolean; on
   const create = useCreateAccessLink()
   const workspaces = useWorkspaces()
 
-  const [type, setType] = useState<AccessLinkType>('private')
+  const [type, setType] = useState<AccessLinkType>('guest')
   const [workspaceSlug, setWorkspaceSlug] = useState('')
   const [roomId, setRoomId] = useState('')
   const [name, setName] = useState('')
   const [expiresOn, setExpiresOn] = useState(() => inDays(7))
   const [maxUses, setMaxUses] = useState('20')
   const [approval, setApproval] = useState(true)
-  const [permissions, setPermissions] = useState<GuestPermissions>({ microphone: true, camera: true, screen_share: false, chat: true })
+  const [permissions, setPermissions] = useState<GuestPermissions>({ microphone: true, camera: true, screen_share: true, chat: true })
   const [userId, setUserId] = useState('')
   const [memberSearch, setMemberSearch] = useState('')
   const [lifetime, setLifetime] = useState('15')
@@ -60,6 +64,8 @@ export function CreateLinkModal({ open, onClose, onInvite }: { open: boolean; on
     setUserId('')
     onClose()
   }
+
+  const stepCap = (by: number) => setMaxUses(String(Math.min(MAX_CAP, Math.max(1, (Number(maxUses) || 0) + by))))
 
   const submit = () => {
     if (!workspace) return
@@ -107,7 +113,7 @@ export function CreateLinkModal({ open, onClose, onInvite }: { open: boolean; on
           <Button variant="outline" onClick={close}>
             {t('cancel')}
           </Button>
-          <Button type="submit" form="create-link" loading={create.isPending}>
+          <Button type="submit" form="create-link" loading={create.isPending} disabled={type === 'guest' && !!rooms.data && roomOptions.length === 0}>
             {t('create.submit')}
           </Button>
         </>
@@ -121,39 +127,37 @@ export function CreateLinkModal({ open, onClose, onInvite }: { open: boolean; on
           submit()
         }}
       >
-        <FormField id="link-type" label={t('create.type')}>
-          <Select
-            id="link-type"
-            value={type}
-            onChange={(event) => {
-              const value = event.target.value as LinkChoice
-              if (value === 'invite') {
-                close()
-                onInvite()
-                return
-              }
-              setType(value)
-              setRoomId('')
-            }}
-            options={(['private', 'guest', 'invite', 'passwordless'] as const).map((value) => ({ value, label: t(`types.${value}`) }))}
-          />
-        </FormField>
-        <p className="-mt-2 text-xs text-slate-500">{t(`typeHints.${type}`)}</p>
-
+        {workspaces.data && workspaces.data.length > 1 && (
+          <FormField id="link-workspace" label={t('create.workspace')}>
+            <Select
+              id="link-workspace"
+              value={workspace?.slug ?? ''}
+              onChange={(event) => {
+                setWorkspaceSlug(event.target.value)
+                setRoomId('')
+              }}
+              options={workspaces.data.map((item) => ({ value: item.slug, label: item.name }))}
+            />
+          </FormField>
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
-          {workspaces.data && workspaces.data.length > 1 && (
-            <FormField id="link-workspace" label={t('create.workspace')}>
-              <Select
-                id="link-workspace"
-                value={workspace?.slug ?? ''}
-                onChange={(event) => {
-                  setWorkspaceSlug(event.target.value)
-                  setRoomId('')
-                }}
-                options={workspaces.data.map((item) => ({ value: item.slug, label: item.name }))}
-              />
-            </FormField>
-          )}
+          <FormField id="link-type" label={t('create.type')}>
+            <Select
+              id="link-type"
+              value={type}
+              onChange={(event) => {
+                const value = event.target.value as LinkChoice
+                if (value === 'invite') {
+                  close()
+                  onInvite()
+                  return
+                }
+                setType(value)
+                setRoomId('')
+              }}
+              options={(['guest', 'private', 'invite', 'passwordless'] as const).map((value) => ({ value, label: t(`types.${value}`) }))}
+            />
+          </FormField>
           <FormField id="link-room" label={t('create.room')} error={error('room_id')}>
             <Select
               id="link-room"
@@ -165,16 +169,42 @@ export function CreateLinkModal({ open, onClose, onInvite }: { open: boolean; on
             />
           </FormField>
         </div>
-        {type === 'guest' && rooms.data && roomOptions.length === 0 && <Alert tone="info">{t('create.noGuestRooms')}</Alert>}
+        <p className="-mt-2 text-xs text-slate-500">{t(`typeHints.${type}`)}</p>
+        {type === 'guest' && rooms.data && roomOptions.length === 0 && (
+          <Alert tone="info">
+            {t('create.noGuestRooms')}{' '}
+            <Link to="/app/rooms" className="font-semibold underline">
+              {t('create.openRooms')}
+            </Link>
+          </Alert>
+        )}
 
         {type === 'guest' && (
           <>
             <div className="grid gap-3 sm:grid-cols-2">
               <FormField id="link-expires" label={t('create.expiresOn')} error={error('expires_at')}>
-                <Input id="link-expires" type="date" value={expiresOn} min={inDays(0)} max={inDays(89)} onChange={(event) => setExpiresOn(event.target.value)} invalid={!!error('expires_at')} />
+                <Input id="link-expires" type="date" required value={expiresOn} min={inDays(0)} max={inDays(89)} onChange={(event) => setExpiresOn(event.target.value)} invalid={!!error('expires_at')} />
               </FormField>
               <FormField id="link-cap" label={t('create.participantCap')} error={error('max_uses')}>
-                <Input id="link-cap" type="number" min={1} max={500} value={maxUses} onChange={(event) => setMaxUses(event.target.value)} invalid={!!error('max_uses')} />
+                <div className="flex h-10 items-center rounded-md border border-field-border bg-white focus-within:border-brand-purple focus-within:ring-2 focus-within:ring-brand-purple/30">
+                  <button type="button" className="h-full px-4 text-slate-500 hover:text-slate-900" aria-label={t('create.fewer')} onClick={() => stepCap(-1)}>
+                    −
+                  </button>
+                  <input
+                    id="link-cap"
+                    type="number"
+                    min={1}
+                    max={MAX_CAP}
+                    required
+                    value={maxUses}
+                    onChange={(event) => setMaxUses(event.target.value)}
+                    aria-invalid={!!error('max_uses')}
+                    className="h-full w-full min-w-0 [appearance:textfield] bg-transparent text-center text-sm focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
+                  />
+                  <button type="button" className="h-full px-4 text-slate-500 hover:text-slate-900" aria-label={t('create.moreGuests')} onClick={() => stepCap(1)}>
+                    +
+                  </button>
+                </div>
               </FormField>
             </div>
             <div className="divide-y divide-slate-100">

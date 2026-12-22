@@ -74,8 +74,14 @@ describe('AccessLinksPage', () => {
     renderWithProviders(<AccessLinksPage />)
 
     await userEvent.click(await screen.findByRole('button', { name: 'Create link' }))
-    await userEvent.selectOptions(screen.getByLabelText('Link type'), 'guest')
-    await userEvent.selectOptions(await screen.findByLabelText('Destination'), 'r-booth')
+    // Opens on a guest link, with its settings in view.
+    expect(screen.getByLabelText('Link type')).toHaveValue('guest')
+    expect(screen.getByLabelText('Expires on')).not.toHaveValue('')
+    for (const name of ['Host approval', 'Microphone', 'Camera', 'Screen share', 'Chat']) expect(screen.getByRole('switch', { name })).toBeChecked()
+    await userEvent.click(screen.getByRole('button', { name: 'More guests' }))
+    expect(screen.getByLabelText('Participant limit')).toHaveValue(21)
+    await userEvent.click(screen.getByRole('button', { name: 'Fewer guests' }))
+    await userEvent.selectOptions(await screen.findByLabelText('Room'), 'r-booth')
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Create link' }))
 
     expect(await screen.findByText('Link ready')).toBeInTheDocument()
