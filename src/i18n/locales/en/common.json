@@ -72,5 +72,9 @@
     "switchOrganization": "Switch organization",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
+  },
+  "theme": {
+    "dark": "Dark mode",
+    "light": "Light mode"
   }
 }

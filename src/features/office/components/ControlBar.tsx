@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { Spinner } from '@/components/ui/Spinner'
+import { useDismiss } from '@/lib/hooks/useDismiss'
 import { cn } from '@/lib/utils/cn'
 import type { RoomRecordingControl } from '@/features/recordings/hooks/useRoomRecording'
 import type { MediaSession, MediaState } from '../media/MediaSession'
@@ -114,17 +115,7 @@ function ReactionPicker({ onReact }: { onReact: (emoji: ReactionEmoji) => void }
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
-    const onPointer = (event: PointerEvent) => !root.current?.contains(event.target as Node) && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    window.addEventListener('pointerdown', onPointer)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('pointerdown', onPointer)
-    }
-  }, [open])
+  useDismiss(open, root, useCallback(() => setOpen(false), []))
 
   return (
     <div ref={root}>

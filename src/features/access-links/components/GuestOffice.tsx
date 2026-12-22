@@ -41,7 +41,7 @@ export function GuestOffice({ guestToken, title, canChat, onLeave }: { guestToke
   }, [stopped, queryClient, guestToken])
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col gap-3 bg-night-950 p-3">
+    <div className="fixed-colors fixed inset-0 z-40 flex flex-col gap-3 bg-night-950 p-3">
       <header className="flex items-center justify-between gap-3 px-1 text-white">
         <h1 className="truncate font-semibold">{title}</h1>
         <Badge tone="warning">{t('guestEntry.guest')}</Badge>

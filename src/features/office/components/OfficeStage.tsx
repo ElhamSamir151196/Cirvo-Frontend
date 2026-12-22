@@ -47,7 +47,7 @@ export function OfficeStage({ world, geometry, connection, state, media, session
   const here = (me?.room && world?.rooms.find((room) => room.id === me.room)?.name) || t('hallway')
 
   return (
-    <section className={cn('relative overflow-hidden rounded-2xl bg-[#17123a]', className)} aria-label={t('mapLabel')}>
+    <section className={cn('fixed-colors relative overflow-hidden rounded-2xl bg-[#17123a]', className)} aria-label={t('mapLabel')}>
       {world && geometry ? (
         <Suspense fallback={<Loading />}>
           <OfficeCanvas

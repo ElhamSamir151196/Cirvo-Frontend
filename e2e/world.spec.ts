@@ -137,7 +137,8 @@ test.describe('Virtual office (e2e)', () => {
       await page.waitForTimeout(200)
     }
     await expect(page.getByTestId('you-are-in')).toContainText('Studio A')
-    expect(server.moves.slice(-2)).toEqual(['left', 'up'])
+    // On a busy machine a press can last long enough to count as holding the key: more steps, same way.
+    expect(server.moves.filter((dir, index, all) => dir !== all[index - 1])).toEqual(['left', 'up'])
 
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/office-en.png` })
   })

@@ -76,6 +76,140 @@
   color-scheme: dark;
 }
 
+/*
+ * Dark mode of the app (.app-dark on the layout). The gray scale and the light tints are turned around, so
+ * screens keep using slate-*, bg-white and *-50 as usual. Two things can't follow from that and are set below:
+ * cards (bg-white; text-white has to stay white) and colored text, which shares its shade with filled buttons.
+ * .fixed-colors keeps the normal colors for parts that are dark in both modes (the office, gradient cards).
+ */
+.app-dark {
+  --color-surface: #0b0d24;
+  --color-field-border: #3a4078;
+  --color-brand-50: #271f58;
+  --color-slate-50: #191d42;
+  --color-slate-100: #20254f;
+  --color-slate-200: #2c3263;
+  --color-slate-300: #3d447c;
+  --color-slate-400: #8389b3;
+  --color-slate-500: #a0a5cb;
+  --color-slate-600: #b9bddb;
+  --color-slate-700: #d0d3ea;
+  --color-slate-800: #e2e4f5;
+  --color-slate-900: #f3f4ff;
+  --color-emerald-50: #0f322c;
+  --color-emerald-100: #144239;
+  --color-emerald-200: #1d5c4f;
+  --color-sky-50: #0f2b46;
+  --color-sky-100: #14395c;
+  --color-sky-200: #1d5080;
+  --color-amber-50: #35290f;
+  --color-amber-100: #463612;
+  --color-amber-200: #6d5418;
+  --color-red-50: #3b1722;
+  --color-red-100: #4e1d2b;
+  --color-red-200: #732b3c;
+  --color-rose-50: #3b1722;
+  --color-rose-100: #4e1d2b;
+  --color-rose-200: #732b3c;
+  --color-violet-50: #271f52;
+  --color-violet-100: #322865;
+  --color-violet-200: #483a88;
+  --color-indigo-50: #232559;
+  --color-indigo-100: #2c2f6d;
+  --color-indigo-200: #3f4391;
+  --color-cyan-50: #0d313d;
+  --color-cyan-100: #124252;
+  --color-cyan-200: #1a5c72;
+  color-scheme: dark;
+}
+
+.app-dark .fixed-colors {
+  --color-surface: --theme(--color-surface inline);
+  --color-field-border: --theme(--color-field-border inline);
+  --color-brand-50: --theme(--color-brand-50 inline);
+  --color-slate-50: --theme(--color-slate-50 inline);
+  --color-slate-100: --theme(--color-slate-100 inline);
+  --color-slate-200: --theme(--color-slate-200 inline);
+  --color-slate-300: --theme(--color-slate-300 inline);
+  --color-slate-400: --theme(--color-slate-400 inline);
+  --color-slate-500: --theme(--color-slate-500 inline);
+  --color-slate-600: --theme(--color-slate-600 inline);
+  --color-slate-700: --theme(--color-slate-700 inline);
+  --color-slate-800: --theme(--color-slate-800 inline);
+  --color-slate-900: --theme(--color-slate-900 inline);
+  --color-emerald-50: --theme(--color-emerald-50 inline);
+  --color-emerald-100: --theme(--color-emerald-100 inline);
+  --color-emerald-200: --theme(--color-emerald-200 inline);
+  --color-sky-50: --theme(--color-sky-50 inline);
+  --color-sky-100: --theme(--color-sky-100 inline);
+  --color-sky-200: --theme(--color-sky-200 inline);
+  --color-amber-50: --theme(--color-amber-50 inline);
+  --color-amber-100: --theme(--color-amber-100 inline);
+  --color-amber-200: --theme(--color-amber-200 inline);
+  --color-red-50: --theme(--color-red-50 inline);
+  --color-red-100: --theme(--color-red-100 inline);
+  --color-red-200: --theme(--color-red-200 inline);
+  --color-rose-50: --theme(--color-rose-50 inline);
+  --color-rose-100: --theme(--color-rose-100 inline);
+  --color-rose-200: --theme(--color-rose-200 inline);
+  --color-violet-50: --theme(--color-violet-50 inline);
+  --color-violet-100: --theme(--color-violet-100 inline);
+  --color-violet-200: --theme(--color-violet-200 inline);
+  --color-indigo-50: --theme(--color-indigo-50 inline);
+  --color-indigo-100: --theme(--color-indigo-100 inline);
+  --color-indigo-200: --theme(--color-indigo-200 inline);
+  --color-cyan-50: --theme(--color-cyan-50 inline);
+  --color-cyan-100: --theme(--color-cyan-100 inline);
+  --color-cyan-200: --theme(--color-cyan-200 inline);
+  color-scheme: light;
+}
+
+.app-dark :is(.bg-white, .hover\:bg-white:hover, .focus\:bg-white:focus):not(.fixed-colors *) {
+  background-color: #141838;
+}
+
+/* The page's own scrollbar and the area past its ends. */
+html:has(.app-dark) {
+  background-color: #0b0d24;
+  color-scheme: dark;
+}
+
+.app-dark dialog::backdrop {
+  background-color: rgb(0 0 0 / 0.6);
+}
+
+.app-dark :is(.text-emerald-600, .text-emerald-700, .text-emerald-900):not(.fixed-colors *) {
+  color: #6ee7b7;
+}
+
+.app-dark :is(.text-sky-700):not(.fixed-colors *) {
+  color: #7dd3fc;
+}
+
+.app-dark :is(.text-amber-700, .text-amber-800, .text-amber-900):not(.fixed-colors *) {
+  color: #fcd34d;
+}
+
+.app-dark :is(.text-red-600, .text-red-700, .text-red-800):not(.fixed-colors *) {
+  color: #fca5a5;
+}
+
+.app-dark :is(.text-rose-700, .text-rose-900):not(.fixed-colors *) {
+  color: #fda4af;
+}
+
+.app-dark :is(.text-violet-700, .text-violet-800, .text-violet-900):not(.fixed-colors *) {
+  color: #c4b5fd;
+}
+
+.app-dark :is(.text-indigo-700, .text-indigo-900):not(.fixed-colors *) {
+  color: #a5b4fc;
+}
+
+.app-dark :is(.text-brand-600, .text-brand-700):not(.fixed-colors *) {
+  color: #a99dff;
+}
+
 @utility bg-site-hero {
   background-image: var(--site-hero);
 }

@@ -117,7 +117,7 @@ test.describe('Authentication (e2e)', () => {
 
   test('the sign-in screen flips to Arabic (RTL)', async ({ page }) => {
     await page.goto('/login')
-    await page.getByLabel('Language').selectOption('ar')
+    await page.getByRole('button', { name: 'العربية' }).click()
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('تسجيل الدخول')

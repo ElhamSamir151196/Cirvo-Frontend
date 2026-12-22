@@ -18,12 +18,13 @@ export function useAdminOverview(date: string, team: string) {
   })
 }
 
-export function useMyDay() {
+export function useMyDay({ enabled = true, everyMs = LIVE_REFRESH_MS } = {}) {
   const org = useOrganizationKey()
 
   return useQuery({
     queryKey: ['org', org, 'attendance', 'my-day'],
-    refetchInterval: LIVE_REFRESH_MS,
+    enabled,
+    refetchInterval: everyMs,
     queryFn: async () => (await apiClient.get<ApiResponse<MyDay>>('/dashboard/me')).data.data,
   })
 }

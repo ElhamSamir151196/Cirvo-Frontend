@@ -104,8 +104,8 @@ function Frame({ buckets, series, format, label, className, max, children }: Cha
         <svg viewBox={`0 0 ${width} ${CHART.height}`} width={width} height={CHART.height} className="block w-full" role="img" aria-label={label}>
           {ticks.map((tick) => (
             <g key={tick}>
-              <line x1={CHART.left} x2={width - CHART.right} y1={yOf(tick, max)} y2={yOf(tick, max)} stroke="#e2e8f0" strokeWidth={1} />
-              <text x={CHART.left - 6} y={yOf(tick, max) + 4} textAnchor="end" fontSize={11} fill="#64748b">
+              <line x1={CHART.left} x2={width - CHART.right} y1={yOf(tick, max)} y2={yOf(tick, max)} stroke="var(--color-slate-200)" strokeWidth={1} />
+              <text x={CHART.left - 6} y={yOf(tick, max) + 4} textAnchor="end" fontSize={11} fill="var(--color-slate-500)">
                 {format(tick)}
               </text>
             </g>
@@ -113,12 +113,12 @@ function Frame({ buckets, series, format, label, className, max, children }: Cha
           {children(step)}
           {buckets.map((bucket, index) =>
             (buckets.length - 1 - index) % labelEvery === 0 ? (
-              <text key={bucket.title} x={CHART.left + step * index + step / 2} y={CHART.height - 8} textAnchor="middle" fontSize={11} fill="#64748b">
+              <text key={bucket.title} x={CHART.left + step * index + step / 2} y={CHART.height - 8} textAnchor="middle" fontSize={11} fill="var(--color-slate-500)">
                 {bucket.label}
               </text>
             ) : null,
           )}
-          {hover !== null && <rect x={CHART.left + step * hover} y={CHART.top} width={step} height={plotHeight} fill="#0f172a" opacity={0.04} pointerEvents="none" />}
+          {hover !== null && <rect x={CHART.left + step * hover} y={CHART.top} width={step} height={plotHeight} fill="var(--color-slate-900)" opacity={0.04} pointerEvents="none" />}
           {buckets.map((bucket, index) => (
             <rect
               key={bucket.title}

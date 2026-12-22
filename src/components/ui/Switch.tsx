@@ -36,7 +36,7 @@ export function Switch({ checked, onChange, label, description, disabled }: Swit
       >
         <span
           className={cn(
-            'inline-block size-4 rounded-full bg-white shadow transition',
+            'inline-block size-4 rounded-full bg-[#fff] shadow transition',
             checked ? 'translate-x-4.5 rtl:-translate-x-4.5' : 'translate-x-0.5 rtl:-translate-x-0.5',
           )}
         />

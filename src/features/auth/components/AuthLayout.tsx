@@ -2,16 +2,24 @@ import { useTranslation } from 'react-i18next'
 import { Outlet } from 'react-router'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { Logo, LogoMark } from '@/components/ui/Logo'
+import { ThemeToggle } from '@/components/ui/ThemeToggle'
+import { useAppThemeClass } from '@/lib/theme/themeStore'
+import { cn } from '@/lib/utils/cn'
 
 /** Split screen from the design: space-themed brand panel + form panel. Brand panel hides on small screens. */
 export function AuthLayout() {
+  const themeClass = useAppThemeClass()
+
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[45%_1fr]">
+    <div className={cn('grid min-h-dvh text-slate-900 lg:grid-cols-[45%_1fr]', themeClass)}>
       <BrandPanel />
       <div className="flex min-h-dvh flex-col bg-surface">
         <header className="flex items-center justify-between px-6 py-4 lg:justify-end">
           <Logo className="lg:hidden" />
-          <LanguageSwitcher />
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
         </header>
         <main className="flex flex-1 items-center justify-center px-6 pb-12">
           <div className="w-full max-w-sm">

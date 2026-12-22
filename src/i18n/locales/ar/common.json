@@ -72,5 +72,9 @@
     "switchOrganization": "تبديل المؤسسة",
     "openMenu": "فتح القائمة",
     "closeMenu": "إغلاق القائمة"
+  },
+  "theme": {
+    "dark": "الوضع الداكن",
+    "light": "الوضع الفاتح"
   }
 }

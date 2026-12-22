@@ -6,12 +6,12 @@ import { useAuthStore } from '@/features/auth/store/authStore'
 import i18n from '@/i18n'
 import { tokenFixture } from '@/test/fixtures/auth'
 import { renderRoutes } from '@/test/render'
-import { useSiteTheme } from '../store/themeStore'
+import { useTheme } from '@/lib/theme/themeStore'
 
 describe('Public website', () => {
   afterEach(async () => {
     await act(() => i18n.changeLanguage('en'))
-    useSiteTheme.setState({ theme: 'light' })
+    useTheme.setState({ theme: 'light' })
   })
 
   it('opens the website at / for guests, with sign in and start free', () => {

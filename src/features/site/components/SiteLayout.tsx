@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { cn } from '@/lib/utils/cn'
-import { useSiteTheme } from '../store/themeStore'
+import { useTheme } from '@/lib/theme/themeStore'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
 /** Public website shell (design: "Web"): header, page, footer. Light or dark from the header toggle. */
 export function SiteLayout() {
-  const theme = useSiteTheme((s) => s.theme)
+  const theme = useTheme((s) => s.theme)
   const { pathname, hash } = useLocation()
 
   // New page: start at the top, or at the section a link points to (#attendance).

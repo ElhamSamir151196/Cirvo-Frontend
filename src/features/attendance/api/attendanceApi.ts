@@ -62,12 +62,13 @@ export function useMyAttendance(month: string) {
 }
 
 /** Pending "Request edit"s waiting for an admin. */
-export function useCorrectionRequests(enabled = true) {
+export function useCorrectionRequests(enabled = true, everyMs: number | false = false) {
   const org = useOrganizationKey()
 
   return useQuery({
     queryKey: keys.requests(org),
     enabled,
+    refetchInterval: everyMs,
     queryFn: async () => (await apiClient.get<ApiResponse<CorrectionRequestItem[]>>('/attendance/correction-requests')).data.data,
   })
 }

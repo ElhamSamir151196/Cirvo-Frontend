@@ -20,7 +20,7 @@ export function NextSessionCard({ session, today, mentor }: { session: NonNullab
           : t('next.inHours', { count: Math.floor(startsIn / 60) })
 
   return (
-    <section className="rounded-2xl bg-linear-to-r from-[#1b1541] via-[#1d2a5c] to-[#0e6b84] p-6 text-white" aria-labelledby="next-session-title">
+    <section className="fixed-colors rounded-2xl bg-linear-to-r from-[#1b1541] via-[#1d2a5c] to-[#0e6b84] p-6 text-white" aria-labelledby="next-session-title">
       <p className="text-xs font-medium tracking-wide text-white/70 uppercase">
         {t('next.title')} · <span className="text-cyan-200">{when}</span>
       </p>

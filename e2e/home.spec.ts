@@ -20,7 +20,7 @@ test.describe('System status page (e2e)', () => {
 
   test('switches to Arabic and flips the layout to RTL', async ({ page }) => {
     await page.goto('/status')
-    await page.getByLabel('Language').selectOption('ar')
+    await page.getByRole('button', { name: 'العربية' }).click()
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar')

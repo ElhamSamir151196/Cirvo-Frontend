@@ -1,0 +1,17 @@
+{
+  "title": "Notifications",
+  "buttonCount_one": "Notifications, {{count}} new",
+  "buttonCount_other": "Notifications, {{count}} new",
+  "empty": "Nothing needs you right now.",
+  "guests_one": "{{count}} guest is waiting to come in",
+  "guests_other": "{{count}} guests are waiting to come in",
+  "sessionSoon_one": "Starts in {{count}} minute",
+  "sessionSoon_other": "Starts in {{count}} minutes",
+  "sessionNow": "Your session is on now",
+  "corrections_one": "{{count}} attendance edit request",
+  "corrections_other": "{{count}} attendance edit requests",
+  "correctionsHint": "Waiting for your decision",
+  "messages_one": "{{count}} unread message",
+  "messages_other": "{{count}} unread messages",
+  "messagesHint": "Open Messages"
+}

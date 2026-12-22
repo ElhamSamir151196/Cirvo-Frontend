@@ -5,7 +5,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Logo } from '@/components/ui/Logo'
 import { useIsAuthenticated } from '@/features/auth/hooks/useAuth'
 import { cn } from '@/lib/utils/cn'
-import { useSiteTheme } from '../store/themeStore'
+import { useTheme } from '@/lib/theme/themeStore'
 
 const LINKS = [
   { to: '/', key: 'home' },
@@ -22,7 +22,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function SiteHeader() {
   const { t, i18n } = useTranslation('site')
   const signedIn = useIsAuthenticated()
-  const { theme, toggle } = useSiteTheme()
+  const { theme, toggle } = useTheme()
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
 

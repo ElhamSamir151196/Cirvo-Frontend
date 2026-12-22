@@ -353,6 +353,18 @@ until the page is clicked, **Click to hear the others** appears. Without media o
 and rejoin, blocked devices, room permissions); the page test mocks `livekit-client`; the Playwright spec
 drives the conversation bar against the fake world server.
 
+## Top bar: language, dark mode, notifications
+
+`EN | ع` switches the language and the moon / sun button switches dark mode; both are remembered in the browser
+and shared with the public website. In dark mode the layout gets `.app-dark` (`index.css`), which turns the gray
+scale and light tints around, so screens keep using `slate-*`, `bg-white` and `*-50`. Parts that are dark in both
+modes (the office, gradient cards) carry `.fixed-colors`.
+
+The bell (`features/notifications`) shows what needs you now, read from the features themselves: guests waiting
+at a link (let them in right there), a session starting within 30 minutes or already on, attendance edit requests
+and unread messages, each only for roles that may see it. An item goes away once it is dealt with. There is no
+history.
+
 ## Recordings (Phase 10)
 
 People with `recordings.create` get a record button in the control bar. It works in meeting and guest rooms

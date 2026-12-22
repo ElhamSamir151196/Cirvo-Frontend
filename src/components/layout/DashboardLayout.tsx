@@ -5,12 +5,15 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { Logo } from '@/components/ui/Logo'
+import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { useLogout, useMe } from '@/features/auth/hooks/useAuth'
 import { useAuthStore } from '@/features/auth/store/authStore'
 import { UnreadBadge } from '@/features/messages/components/UnreadBadge'
+import { NotificationBell } from '@/features/notifications/components/NotificationBell'
 import { DriveNavCard } from '@/features/recordings/components/DriveNavCard'
 import { RecordingUploads } from '@/features/recordings/components/RecordingUploads'
 import { useCurrentMembership } from '@/features/organization/hooks/useCurrentMembership'
+import { useAppThemeClass } from '@/lib/theme/themeStore'
 import { cn } from '@/lib/utils/cn'
 import { navigation, platformNavigation } from './navigation'
 import { OrganizationSwitcher } from './OrganizationSwitcher'
@@ -31,6 +34,7 @@ export function DashboardLayout() {
   const { can, current, role } = useCurrentMembership()
   const logout = useLogout()
   const navigate = useNavigate()
+  const themeClass = useAppThemeClass()
   const [menuOpen, setMenuOpen] = useState(false)
   const [now] = useState(() => new Date())
   useMe()
@@ -114,12 +118,12 @@ export function DashboardLayout() {
   )
 
   return (
-    <div className="min-h-dvh bg-surface text-slate-900 lg:grid lg:grid-cols-[16rem_1fr]">
+    <div className={cn('min-h-dvh bg-surface text-slate-900 lg:grid lg:grid-cols-[16rem_1fr]', themeClass)}>
       <aside className="hidden border-e border-slate-200 bg-slate-50 lg:sticky lg:top-0 lg:block lg:h-dvh">{sidebar}</aside>
 
       {menuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <button type="button" className="absolute inset-0 bg-slate-900/40" aria-label={t('layout.closeMenu')} onClick={() => setMenuOpen(false)} />
+          <button type="button" className="absolute inset-0 bg-black/40" aria-label={t('layout.closeMenu')} onClick={() => setMenuOpen(false)} />
           <aside className="absolute inset-y-0 start-0 w-72 bg-slate-50 shadow-xl">{sidebar}</aside>
         </div>
       )}
@@ -142,7 +146,11 @@ export function DashboardLayout() {
               <p className="text-xs text-slate-500">{today}</p>
             </div>
           </div>
-          <LanguageSwitcher />
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <LanguageSwitcher />
+            <ThemeToggle />
+            {current && <NotificationBell />}
+          </div>
         </header>
         <main className="px-4 py-6 lg:px-8 lg:py-8">
           <Outlet />

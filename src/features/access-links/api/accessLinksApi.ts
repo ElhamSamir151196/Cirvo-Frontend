@@ -11,13 +11,14 @@ const keys = {
   guests: (org: string, link: string) => ['org', org, 'access-links', link, 'guests'] as const,
 }
 
-export function useAccessLinks() {
+export function useAccessLinks({ enabled = true, everyMs = 15_000 } = {}) {
   const org = useOrganizationKey()
 
   return useQuery({
     queryKey: keys.all(org),
+    enabled,
     // Waiting guests should show up without a reload.
-    refetchInterval: 15_000,
+    refetchInterval: everyMs,
     queryFn: async () => {
       const { data } = await apiClient.get<ApiResponse<AccessLink[]>>('/access-links', { params: { per_page: 100 } })
       return { links: data.data, stats: data.meta?.stats as AccessLinkStats }

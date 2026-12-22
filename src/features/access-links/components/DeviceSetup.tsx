@@ -73,7 +73,7 @@ export function DeviceSetup({ permissions }: { permissions: GuestPermissions }) 
 
   return (
     <section className="space-y-3" aria-label={t('guestEntry.devices.title')}>
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-night-950 text-white">
+      <div className="fixed-colors relative aspect-video overflow-hidden rounded-xl bg-night-950 text-white">
         {choice.camera ? (
           <video ref={video} autoPlay muted playsInline className="size-full -scale-x-100 object-cover" aria-label={t('guestEntry.devices.preview')} />
         ) : (
