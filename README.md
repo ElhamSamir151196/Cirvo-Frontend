@@ -311,6 +311,11 @@ members and guests together. It goes through the world server and is live only: 
 don't see earlier messages, and leaving the office clears it. There is no chat in the hallway. Guests need
 **Chat** switched on in their link; without it they neither write nor receive room messages.
 
+**Reactions and raised hand.** The smile button opens six emoji (👍 ❤️ 👏 😂 🎉 😮); one floats over your
+avatar and on your camera tile for 4 seconds. The hand button raises your hand until you lower it or walk into
+or out of a room; the online list shows raised hands first, in the order they went up. Everyone who sees you
+sees both, guests included. They are live only and aren't part of recordings.
+
 ## Audio, video & screen sharing (Phase 9)
 
 Walk up to someone and you are in a conversation with them; walk into a meeting room and you are in that

@@ -1,8 +1,9 @@
 import { Application, Container, Graphics, Text, type FederatedPointerEvent } from 'pixi.js'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { avatarTone, initials } from '@/components/ui/avatarTone'
-import type { Player, WorldModel } from '../types'
+import type { Player, Reaction, WorldModel } from '../types'
 import type { Geometry } from '../world/geometry'
+import { REACTION_MS } from '../world/WorldConnection'
 import { AVATAR_FILLS, MAP_COLORS, ROOM_FLOORS, STATUS_COLORS } from '../world/palette'
 
 export interface OfficeCanvasProps {
@@ -16,9 +17,12 @@ export interface OfficeCanvasProps {
   label: string
   /** People talking right now in your conversation (green ring). */
   speaking?: ReadonlySet<string>
+  /** Emoji floating over people right now. */
+  reactions?: Reaction[]
 }
 
 const NOBODY: ReadonlySet<string> = new Set()
+const NO_REACTIONS: Reaction[] = []
 
 /** Pixels per tile on screen at zoom 1 (independent of the map's own tile size). */
 const TILE = 32
@@ -32,6 +36,7 @@ interface Avatar {
   status: Graphics
   ring: Graphics | null
   voice: Graphics
+  hand: Text
   x: number
   y: number
 }
@@ -42,6 +47,8 @@ interface Scene {
   map: Container
   avatars: Container
   sprites: Map<string, Avatar>
+  /** Reactions on the map, by their key. */
+  floating: Map<number, { text: Text; player: string; age: number }>
   view: { zoom: number; panX: number; panY: number }
   /** Where the camera looks when you aren't on the map (not connected yet, left, replaced). */
   mapCenter: { x: number; y: number }
@@ -51,7 +58,7 @@ interface Scene {
  * The office drawn with PixiJS (WebGL / WebGPU): floor, walls, rooms with their names, furniture and
  * avatars. The camera follows you; drag to look around, scroll to zoom, click the floor to walk there.
  */
-export default function OfficeCanvas({ world, geometry, players, you, resetKey, onTileClick, label, speaking = NOBODY }: OfficeCanvasProps) {
+export default function OfficeCanvas({ world, geometry, players, you, resetKey, onTileClick, label, speaking = NOBODY, reactions = NO_REACTIONS }: OfficeCanvasProps) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)
   const latest = useRef({ players, you, onTileClick, speaking })
@@ -82,7 +89,7 @@ export default function OfficeCanvas({ world, geometry, players, you, resetKey, 
         avatars.sortableChildren = true
         camera.addChild(map, avatars)
         app.stage.addChild(camera)
-        const current: Scene = { app, camera, map, avatars, sprites: new Map(), view: { zoom: 1, panX: 0, panY: 0 }, mapCenter: { x: 0, y: 0 } }
+        const current: Scene = { app, camera, map, avatars, sprites: new Map(), floating: new Map(), view: { zoom: 1, panX: 0, panY: 0 }, mapCenter: { x: 0, y: 0 } }
         scene.current = current
 
         bindCamera(current, (x, y) => latest.current.onTileClick(x, y))
@@ -109,6 +116,10 @@ export default function OfficeCanvas({ world, geometry, players, you, resetKey, 
   useEffect(() => {
     if (scene.current) syncAvatars(scene.current, players, you, speaking)
   }, [players, you, speaking])
+
+  useEffect(() => {
+    if (scene.current) syncReactions(scene.current, reactions)
+  }, [reactions])
 
   useEffect(() => {
     if (scene.current) scene.current.view = { zoom: 1, panX: 0, panY: 0 }
@@ -244,6 +255,7 @@ function syncAvatars(scene: Scene, players: Player[], you: string | null, speaki
     avatar.x = center(player.x)
     avatar.y = center(player.y)
     avatar.voice.visible = speaking.has(player.id)
+    avatar.hand.visible = !!player.hand
     avatar.status.clear().circle(9, -10, 5).fill(player.idle ? STATUS_COLORS.idle : STATUS_COLORS[player.status]).stroke({ width: 2, color: 0xffffff })
   }
   for (const [id, avatar] of scene.sprites) {
@@ -252,6 +264,30 @@ function syncAvatars(scene: Scene, players: Player[], you: string | null, speaki
       scene.sprites.delete(id)
     }
   }
+}
+
+/** New reactions start over their person's head; `animate` lets them rise. */
+function syncReactions(scene: Scene, reactions: Reaction[]) {
+  const shown = new Set(reactions.map((reaction) => reaction.key))
+  for (const [key, { text }] of scene.floating) {
+    if (shown.has(key)) continue
+    text.destroy()
+    scene.floating.delete(key)
+  }
+  for (const { key, player, emoji } of reactions) {
+    if (scene.floating.has(key)) continue
+    const text = emojiText(emoji, 24)
+    text.zIndex = Number.MAX_SAFE_INTEGER
+    text.visible = false
+    scene.avatars.addChild(text)
+    scene.floating.set(key, { text, player, age: 0 })
+  }
+}
+
+function emojiText(emoji: string, fontSize: number) {
+  const text = new Text({ text: emoji, style: { fontFamily: '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif', fontSize } })
+  text.anchor.set(0.5)
+  return text
 }
 
 const center = (tile: number) => tile * TILE + TILE / 2
@@ -274,8 +310,11 @@ function createAvatar(player: Player, mine: boolean): Avatar {
   const pill = new Graphics().roundRect(-name.width / 2 - 5, 16, name.width + 10, 15, 7).fill({ color: 0x111827, alpha: 0.72 })
 
   const status = new Graphics()
-  root.addChild(voice, ...(ring ? [ring] : []), body, letters, pill, name, status)
-  return { root, status, ring, voice, x: 0, y: 0 }
+  const hand = emojiText('✋', 18)
+  hand.position.set(-13, -15)
+  hand.visible = false
+  root.addChild(voice, ...(ring ? [ring] : []), body, letters, pill, name, status, hand)
+  return { root, status, ring, voice, hand, x: 0, y: 0 }
 }
 
 // --- Camera & animation -----------------------------------------------------------------------------
@@ -293,6 +332,16 @@ function animate(scene: Scene, you: string | null, deltaMs: number) {
     root.zIndex = root.y
     if (avatar.ring) avatar.ring.alpha = 0.55 + 0.45 * Math.sin(performance.now() / 300)
     if (avatar.voice.visible) avatar.voice.scale.set(1 + 0.08 * Math.sin(performance.now() / 120))
+  }
+
+  for (const floating of scene.floating.values()) {
+    const avatar = scene.sprites.get(floating.player)
+    floating.text.visible = !!avatar
+    if (!avatar) continue
+    floating.age += deltaMs
+    const progress = Math.min(1, floating.age / REACTION_MS)
+    floating.text.position.set(avatar.root.x + 5 * Math.sin(progress * 9), avatar.root.y - 28 - 34 * progress)
+    floating.text.alpha = progress < 0.75 ? 1 : (1 - progress) * 4
   }
 
   const me = you ? scene.sprites.get(you) : undefined

@@ -58,6 +58,19 @@ export interface Player {
   idle: boolean
   /** The conversation they are in (null = none). */
   space: string | null
+  /** When they raised their hand (server time in ms); empty = it isn't raised. */
+  hand?: number | null
+}
+
+/** The reactions the world server passes on. */
+export const REACTIONS = ['👍', '❤️', '👏', '😂', '🎉', '😮'] as const
+export type ReactionEmoji = (typeof REACTIONS)[number]
+
+/** A reaction on screen now. */
+export interface Reaction {
+  key: number
+  player: string
+  emoji: ReactionEmoji
 }
 
 /** Your conversation, from the world server: trade `pass` for a media token. */
@@ -128,5 +141,7 @@ export type ServerMessage =
   | { type: 'chat_refused'; reason: ChatRefusal }
   | { type: 'recording'; recording: RoomRecording | null }
   | { type: 'record_refused'; reason: RecordRefusal }
+  | { type: 'reaction'; id: string; emoji: ReactionEmoji }
+  | { type: 'hand'; id: string; hand: number | null }
   | { type: 'pong' }
   | { type: 'error'; code: string }

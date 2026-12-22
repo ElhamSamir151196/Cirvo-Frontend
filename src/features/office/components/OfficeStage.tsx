@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils/cn'
 import { lazyWithReload } from '@/lib/utils/lazyWithReload'
 import type { RoomRecordingControl } from '@/features/recordings/hooks/useRoomRecording'
 import type { MediaSession, MediaState } from '../media/MediaSession'
-import type { WorldModel } from '../types'
+import type { Player, Reaction, WorldModel } from '../types'
 import type { Geometry } from '../world/geometry'
 import type { WorldConnection, WorldState } from '../world/WorldConnection'
 import { useRoomChat } from '../hooks/useRoomChat'
@@ -59,6 +59,7 @@ export function OfficeStage({ world, geometry, connection, state, media, session
             onTileClick={(x, y) => void walkTo(x, y)}
             label={t('canvasLabel', { count: players.length })}
             speaking={speaking}
+            reactions={state.reactions}
           />
         </Suspense>
       ) : (
@@ -73,7 +74,8 @@ export function OfficeStage({ world, geometry, connection, state, media, session
             <p className="text-sm font-semibold">{here}</p>
           </div>
           {state.recording && <RecordingMark key={state.recording.since} recording={state.recording} mine={state.recording.by === state.you} />}
-          <MediaStage media={media} session={session} players={players} you={state.you} world={world} />
+          <MediaStage media={media} session={session} players={players} you={state.you} world={world} reactions={state.reactions} />
+          <Announcer players={players} you={state.you} reactions={state.reactions} />
           {media.problem && (
             <Notice onDismiss={() => session?.dismissProblem()} dismissLabel={t('media.dismiss')}>
               {t(`media.problem.${media.problem}`)}
@@ -84,7 +86,7 @@ export function OfficeStage({ world, geometry, connection, state, media, session
               {t(`recording.problem.${recorder.problem}`)}
             </Notice>
           )}
-          <ControlBar recorder={recorder} status={me?.status ?? 'available'} onStatus={(status) => connection?.setStatus(status)} onLeave={onLeave} media={media} session={session} chat={{ open: chat.open, unread: chat.unread, toggle: chat.toggle, blocked: !canChat ? t('chat.refused.not_allowed') : !chat.room ? t('chat.refused.no_room') : null }} />
+          <ControlBar recorder={recorder} onReact={(emoji) => connection?.react(emoji)} hand={{ up: !!me?.hand, toggle: () => connection?.raiseHand(!me?.hand) }} status={me?.status ?? 'available'} onStatus={(status) => connection?.setStatus(status)} onLeave={onLeave} media={media} session={session} chat={{ open: chat.open, unread: chat.unread, toggle: chat.toggle, blocked: !canChat ? t('chat.refused.not_allowed') : !chat.room ? t('chat.refused.no_room') : null }} />
           {chat.open ? (
             <ChatPanel key={chat.room} roomName={here} messages={chat.messages} you={state.you} refusal={state.chatRefusal} onSend={(text) => connection?.sendChat(text) ?? false} onClose={chat.toggle} />
           ) : (
@@ -95,6 +97,23 @@ export function OfficeStage({ world, geometry, connection, state, media, session
 
       <ConnectionNotice status={state.status} onRetry={onRetry} />
     </section>
+  )
+}
+
+/** Reads reactions and raised hands of others to people who use a screen reader. */
+function Announcer({ players, you, reactions }: { players: Player[]; you: string | null; reactions: Reaction[] }) {
+  const { t } = useTranslation('office')
+  const names = new Map(players.map((player) => [player.id, player.name]))
+
+  return (
+    <div role="log" aria-live="polite" className="sr-only" data-testid="reactions-log">
+      {players.filter((player) => player.hand && player.id !== you).map((player) => (
+        <p key={player.id}>{t('reactions.raised', { name: player.name })}</p>
+      ))}
+      {reactions.filter((reaction) => reaction.player !== you && names.has(reaction.player)).map((reaction) => (
+        <p key={reaction.key}>{t('reactions.reacted', { name: names.get(reaction.player), emoji: t(`reactions.emoji.${reaction.emoji}`) })}</p>
+      ))}
+    </div>
   )
 }
 

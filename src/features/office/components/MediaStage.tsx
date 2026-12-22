@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import { Icon } from '@/components/ui/Icon'
 import type { MediaSession, MediaState } from '../media/MediaSession'
-import type { Player, WorldModel } from '../types'
+import type { Player, Reaction, WorldModel } from '../types'
 import { MediaTile, TrackElement } from './MediaTile'
 
 /**
  * Your conversation, top of the map: who you talk with (camera tiles), a shared screen, and
  * "Leave conversation". Plays everyone's sound. Hidden when you aren't near anyone.
  */
-export function MediaStage({ media, session, players, you, world }: { media: MediaState; session: MediaSession | null; players: Player[]; you: string | null; world: WorldModel | undefined }) {
+export function MediaStage({ media, session, players, you, world, reactions }: { media: MediaState; session: MediaSession | null; players: Player[]; you: string | null; world: WorldModel | undefined; reactions: Reaction[] }) {
   const { t } = useTranslation('office')
   const space = media.space
   if (!space || media.status === 'idle') return null
@@ -36,7 +36,12 @@ export function MediaStage({ media, session, players, you, world }: { media: Med
       {media.status === 'connected' && media.participants.length > 0 && (
         <div className="flex max-w-full gap-2 overflow-x-auto pb-1">
           {media.participants.map((participant) => (
-            <MediaTile key={participant.identity} participant={participant} />
+            <MediaTile
+              key={participant.identity}
+              participant={participant}
+              hand={players.some((player) => player.id === participant.identity && !!player.hand)}
+              reaction={reactions.findLast((reaction) => reaction.player === participant.identity)}
+            />
           ))}
         </div>
       )}

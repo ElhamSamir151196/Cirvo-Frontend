@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FakeSocket, playerFixture, worldFixture } from '@/test/fixtures/office'
 import { Geometry } from './geometry'
-import { WorldConnection } from './WorldConnection'
+import { REACTION_MS, WorldConnection } from './WorldConnection'
 
 const ticket = { ticket: 't-1', expires_at: '2026-12-01T08:01:00Z', url: 'ws://world.test' }
 
@@ -60,6 +60,28 @@ describe('WorldConnection', () => {
     expect(connection.getState().chatRefusal).toBe('too_fast')
     connection.sendChat('Again')
     expect(connection.getState().chatRefusal).toBeNull()
+  })
+
+  it('shows reactions for a moment and keeps raised hands', async () => {
+    const connection = connect()
+    const socket = await online(connection)
+    vi.useFakeTimers()
+
+    connection.react('🎉')
+    expect(socket.sent.at(-1)).toEqual({ type: 'react', emoji: '🎉' })
+    socket.receive({ type: 'reaction', id: 'u1', emoji: '🎉' })
+    vi.advanceTimersByTime(REACTION_MS - 1000)
+    socket.receive({ type: 'reaction', id: 'u2', emoji: '👍' })
+    expect(connection.getState().reactions).toMatchObject([{ player: 'u1', emoji: '🎉' }, { player: 'u2', emoji: '👍' }])
+    vi.advanceTimersByTime(1000)
+    expect(connection.getState().reactions).toMatchObject([{ player: 'u2' }])
+
+    connection.raiseHand(true)
+    expect(socket.sent.at(-1)).toEqual({ type: 'hand', up: true })
+    socket.receive({ type: 'hand', id: 'u1', hand: 5 })
+    expect(connection.me?.hand).toBe(5)
+    socket.receive({ type: 'hand', id: 'u1', hand: null })
+    expect(connection.me?.hand).toBeNull()
   })
 
   it('shows own steps at once and follows the server on conflicts', async () => {

@@ -7,7 +7,8 @@ import type { Player, WorldModel } from '../types'
 export function OnlineList({ players, you, world }: { players: Player[]; you: string | null; world: WorldModel | undefined }) {
   const { t } = useTranslation(['office', 'common'])
   const rooms = new Map(world?.rooms.map((room) => [room.id, room.name]))
-  const sorted = [...players].sort((a, b) => (a.id === you ? -1 : b.id === you ? 1 : a.name.localeCompare(b.name)))
+  // You, then raised hands (whoever was first on top), then everyone by name.
+  const sorted = [...players].sort((a, b) => (a.id === you ? -1 : b.id === you ? 1 : (a.hand || Infinity) - (b.hand || Infinity) || a.name.localeCompare(b.name)))
 
   return (
     <section className="absolute start-4 top-4 w-56 rounded-xl bg-slate-900/80 p-3 text-white shadow-lg backdrop-blur" aria-labelledby="online-heading">
@@ -27,7 +28,7 @@ export function OnlineList({ players, you, world }: { players: Player[]; you: st
                 aria-hidden="true"
               />
             </span>
-            <span className="min-w-0">
+            <span className="min-w-0 flex-1">
               <span className="block truncate text-xs font-medium">
                 {player.name}
                 {player.id === you && <span className="text-white/60"> · {t('you')}</span>}
@@ -38,6 +39,11 @@ export function OnlineList({ players, you, world }: { players: Player[]; you: st
                 {(player.room && rooms.get(player.room)) || t('hallway')} · {player.idle ? t('status.away') : t(`status.${player.status}`)}
               </span>
             </span>
+            {!!player.hand && (
+              <span role="img" aria-label={t('reactions.handUp')} title={t('reactions.handUp')} className="shrink-0 text-base">
+                ✋
+              </span>
+            )}
           </li>
         ))}
       </ul>

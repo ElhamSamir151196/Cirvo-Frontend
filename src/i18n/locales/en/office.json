@@ -124,5 +124,22 @@
       "failed": "The recording stopped because of a problem. What was recorded so far is kept in Recordings.",
       "storage": "The recording stopped: this computer is out of free space. What was recorded so far is kept in Recordings."
     }
+  },
+  "reactions": {
+    "button": "Reactions",
+    "hand": "Raise hand",
+    "raise": "Raise your hand",
+    "lower": "Lower your hand",
+    "handUp": "Hand raised",
+    "raised": "{{name}} raised their hand",
+    "reacted": "{{name}} reacted: {{emoji}}",
+    "emoji": {
+      "👍": "Like",
+      "❤️": "Love",
+      "👏": "Applause",
+      "😂": "Laugh",
+      "🎉": "Celebrate",
+      "😮": "Surprised"
+    }
   }
 }

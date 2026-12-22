@@ -202,6 +202,39 @@ describe('OfficePage', () => {
     expect(FakeSocket.instances).toHaveLength(0)
   })
 
+  it('sends reactions and raises your hand, and shows those of others', async () => {
+    api()
+    const socket = await enterOffice()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reactions' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Applause' }))
+    expect(socket.sent.at(-1)).toEqual({ type: 'react', emoji: '👏' })
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('button', { name: 'Applause' })).not.toBeInTheDocument()
+
+    const hand = screen.getByRole('button', { name: 'Raise hand' })
+    await userEvent.click(hand)
+    expect(socket.sent.at(-1)).toEqual({ type: 'hand', up: true })
+    act(() => socket.receive({ type: 'hand', id: 'u1', hand: 10 }))
+    expect(hand).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(hand)
+    expect(socket.sent.at(-1)).toEqual({ type: 'hand', up: false })
+    act(() => socket.receive({ type: 'hand', id: 'u1', hand: null }))
+
+    // Whoever raised a hand first is on top, after you.
+    act(() => {
+      socket.receive({ type: 'joined', player: playerFixture({ id: 'u3', name: 'Zain Adel' }) })
+      socket.receive({ type: 'hand', id: 'u2', hand: 30 })
+      socket.receive({ type: 'hand', id: 'u3', hand: 20 })
+      socket.receive({ type: 'reaction', id: 'u2', emoji: '🎉' })
+    })
+    const names = within(screen.getByTestId('online-list')).getAllByRole('listitem').map((item) => item.textContent)
+    expect(names[1]).toContain('Zain Adel')
+    expect(names[2]).toContain('Omar Haddad')
+    expect(screen.getAllByRole('img', { name: 'Hand raised' })).toHaveLength(2)
+    expect(screen.getByTestId('reactions-log')).toHaveTextContent('Omar Haddad reacted: Celebrate')
+  })
+
   it('tells everyone in the room about a recording, and shows the record button only to people who may', async () => {
     api()
     const socket = await enterOffice()

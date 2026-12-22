@@ -4,6 +4,8 @@ import type { SVGProps } from 'react'
 const paths = {
   overview: 'M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10',
   office: 'M4 20V8l8-4 8 4v12M9 20v-5h6v5M8 11h.01M16 11h.01',
+  hand: 'M18 11V6a2 2 0 00-4 0M14 10V4a2 2 0 00-4 0v2M10 10.5V6a2 2 0 00-4 0v8M18 8a2 2 0 014 0v6a8 8 0 01-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 012.8-2.8L7 15',
+  smile: 'M12 21a9 9 0 100-18 9 9 0 000 18zM8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01',
   message: 'M4 5h16v11H8l-4 4V5z',
   attendance: 'M9 11l2 2 4-4M5 4h14v16H5z',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
