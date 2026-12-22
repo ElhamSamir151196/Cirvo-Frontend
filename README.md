@@ -306,6 +306,9 @@ and the API refuses it too. They can't leave the room and only see the people in
 disconnects them within 30 seconds. Members of the company who open the link while signed in are offered to
 enter with their own account instead.
 
+**Invite.** The button opens "Create access link" over the office, set to the room you are in when it takes guests,
+so you create and copy a link without leaving.
+
 **Room chat.** The message button in the control bar opens a chat with the people in the room you are in,
 members and guests together. It goes through the world server and is live only: nothing is saved, newcomers
 don't see earlier messages, and leaving the office clears it. There is no chat in the hallway. Guests need

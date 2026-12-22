@@ -235,6 +235,39 @@ describe('OfficePage', () => {
     expect(screen.getByTestId('reactions-log')).toHaveTextContent('Omar Haddad reacted: Celebrate')
   })
 
+  it('creates a guest link for the room you are in without leaving the office', async () => {
+    useAuthStore.getState().signIn(adminSession(['office.enter', 'access_links.manage']))
+    api()
+    let body: Record<string, unknown> = {}
+    server.use(
+      http.get(`${env.apiUrl}/workspaces/:slug/rooms`, () => HttpResponse.json(ok([{ id: 'r-other', slug: 'other', name: 'Other room', allow_guests: true }, { id: 'r-studio', slug: 'studio-a', name: 'Studio A', allow_guests: true }]))),
+      http.post(`${env.apiUrl}/access-links`, async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>
+        return HttpResponse.json(ok({ link: { id: 'l1' }, url: 'https://cirvo.test/g/abc' }), { status: 201 })
+      }),
+    )
+    const socket = await enterOffice()
+    act(() => socket.receive({ type: 'moved', id: 'u1', x: 1, y: 1, dir: 'up', room: 'r-studio' }))
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Invite' }))
+    const dialog = screen.getByRole('dialog', { name: 'Create access link' })
+    await vi.waitFor(() => expect(within(dialog).getByLabelText('Room')).toHaveDisplayValue('Studio A'))
+
+    // Arrow keys belong to the dialog now: you don't walk off behind it.
+    const steps = moves().length
+    within(dialog).getByRole('switch', { name: 'Camera' }).focus()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(moves()).toHaveLength(steps)
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create link' }))
+    expect(await screen.findByDisplayValue('https://cirvo.test/g/abc')).toBeInTheDocument()
+    expect(body).toMatchObject({ type: 'guest', room_id: 'r-studio' })
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByTestId('you-are-in')).toBeInTheDocument()
+    expect(socket.sent).not.toContainEqual({ type: 'leave' })
+  })
+
   it('tells everyone in the room about a recording, and shows the record button only to people who may', async () => {
     api()
     const socket = await enterOffice()

@@ -28,19 +28,27 @@ const inDays = (days: number) => {
   return date.toISOString().slice(0, 10)
 }
 
+interface CreateLinkModalProps {
+  open: boolean
+  onClose: () => void
+  onInvite: () => void
+  /** Opened from inside the office: starts on where you are, and other pages open in a new tab so you stay there. */
+  place?: { workspace: string; roomId: string | null }
+}
+
 /**
  * "Create access link" (design "Virtual office → Invite"): opens on a public guest link with its expiry, participant
  * cap and switches. Also private space and passwordless (member invites open the SMS invite modal).
  * After creating, the full URL is shown once with a copy button — secret links can't be shown again.
  */
-export function CreateLinkModal({ open, onClose, onInvite }: { open: boolean; onClose: () => void; onInvite: () => void }) {
+export function CreateLinkModal({ open, onClose, onInvite, place }: CreateLinkModalProps) {
   const { t } = useTranslation('links')
   const create = useCreateAccessLink()
   const workspaces = useWorkspaces()
 
   const [type, setType] = useState<AccessLinkType>('guest')
-  const [workspaceSlug, setWorkspaceSlug] = useState('')
-  const [roomId, setRoomId] = useState('')
+  const [workspaceSlug, setWorkspaceSlug] = useState(place?.workspace ?? '')
+  const [pickedRoom, setRoomId] = useState(place?.roomId ?? '')
   const [name, setName] = useState('')
   const [expiresOn, setExpiresOn] = useState(() => inDays(7))
   const [maxUses, setMaxUses] = useState('20')
@@ -56,6 +64,8 @@ export function CreateLinkModal({ open, onClose, onInvite }: { open: boolean; on
   const deferredSearch = useDeferredValue(memberSearch.trim())
   const members = useMembers({ status: 'active', search: deferredSearch, page: 1 })
   const roomOptions = (rooms.data ?? []).filter((room) => type !== 'guest' || room.allow_guests)
+  // The room you stand in may not take guests.
+  const roomId = roomOptions.some((room) => room.id === pickedRoom) ? pickedRoom : ''
 
   const close = () => {
     create.reset()
@@ -113,7 +123,7 @@ export function CreateLinkModal({ open, onClose, onInvite }: { open: boolean; on
           <Button variant="outline" onClick={close}>
             {t('cancel')}
           </Button>
-          <Button type="submit" form="create-link" loading={create.isPending} disabled={type === 'guest' && !!rooms.data && roomOptions.length === 0}>
+          <Button type="submit" form="create-link" loading={create.isPending} disabled={type === 'guest' && roomOptions.length === 0}>
             {t('create.submit')}
           </Button>
         </>
@@ -173,7 +183,7 @@ export function CreateLinkModal({ open, onClose, onInvite }: { open: boolean; on
         {type === 'guest' && rooms.data && roomOptions.length === 0 && (
           <Alert tone="info">
             {t('create.noGuestRooms')}{' '}
-            <Link to="/app/rooms" className="font-semibold underline">
+            <Link to="/app/rooms" target={place && '_blank'} className="font-semibold underline">
               {t('create.openRooms')}
             </Link>
           </Alert>

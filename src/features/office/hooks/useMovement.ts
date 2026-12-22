@@ -22,11 +22,11 @@ const KEYS: Record<string, Direction> = {
 }
 
 const typing = (target: EventTarget | null) =>
-  target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+  target instanceof HTMLElement && (target.isContentEditable || !!target.closest('dialog') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 
 /**
  * Walking: hold WASD / arrow keys (the last one pressed wins), or `walkTo` a tile to follow the shortest
- * path. A key press cancels a click walk. Keys are ignored while typing in a field.
+ * path. A key press cancels a click walk. Keys are ignored while typing in a field or using a dialog.
  */
 export function useMovement(connection: WorldConnection | null, geometry: Geometry | null, enabled: boolean) {
   const held = useRef<Direction[]>([])

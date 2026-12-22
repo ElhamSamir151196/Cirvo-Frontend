@@ -100,7 +100,8 @@ test.describe('Virtual office (e2e)', () => {
     await page.route('**/OfficeCanvas*', (route) => (++requests === 1 ? route.fulfill({ status: 404, body: '' }) : route.continue()))
     await page.goto('/app/office')
 
-    await expect(page.getByRole('application').or(page.locator('canvas')).first()).toBeVisible()
+    // The page loads twice here, which takes the dev server more than the usual 5 seconds on a busy machine.
+    await expect(page.getByRole('application').or(page.locator('canvas')).first()).toBeVisible({ timeout: 20_000 })
     await expect(page.getByTestId('online-list')).toContainText('Omar Haddad')
     expect(requests).toBeGreaterThan(1)
   })

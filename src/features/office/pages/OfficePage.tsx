@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
+import { CreateLinkModal } from '@/features/access-links/components/CreateLinkModal'
 import { errorMessage } from '@/features/auth/utils/serverErrors'
+import { InviteMembersModal } from '@/features/members/components/InviteMembersModal'
 import { useCurrentMembership } from '@/features/organization/hooks/useCurrentMembership'
 import { useWorkspaces } from '@/features/rooms/api/roomsApi'
 import { useWorld } from '../api/officeApi'
@@ -19,7 +21,7 @@ import { useWorldSession } from '../hooks/useWorldSession'
 /** "Virtual office" (design frame "Virtual office"): walk around a workspace and see who is here. */
 export function OfficePage() {
   const { t } = useTranslation('office')
-  const { can } = useCurrentMembership()
+  const { can, organization } = useCurrentMembership()
   const [params, setParams] = useSearchParams()
   const workspaces = useWorkspaces()
   const workspace = workspaces.data?.find((item) => item.slug === params.get('workspace')) ?? workspaces.data?.[0]
@@ -29,6 +31,7 @@ export function OfficePage() {
   useIdle(connection)
   const { session, media } = useMediaSession(connection, state.media, can('recordings.create') ? recorderOptions : undefined)
   const recorder = useRoomRecording({ connection, state, media, session, world: world.data }, can('recordings.create'))
+  const [dialog, setDialog] = useState<'link' | 'members' | null>(null)
   const [resetKey, setResetKey] = useState(0)
   const online = state.status === 'online' && state.you !== null && state.players.has(state.you)
   const target = params.get('room')
@@ -74,10 +77,10 @@ export function OfficePage() {
             {t('resetView')}
           </Button>
           {can('access_links.manage') && (
-            <Link to="/app/access-links" className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700">
+            <Button onClick={() => setDialog('link')}>
               <Icon name="users" className="size-4" />
               {t('invite')}
-            </Link>
+            </Button>
           )}
         </div>
       </div>
@@ -98,6 +101,17 @@ export function OfficePage() {
         onRetry={restart}
         onLeave={() => connection?.leave()}
       />
+
+      {/* Over the office, so inviting someone doesn't take you out of it. */}
+      {dialog === 'link' && workspace && (
+        <CreateLinkModal
+          open
+          place={{ workspace: workspace.slug, roomId: (state.you && state.players.get(state.you)?.room) || null }}
+          onClose={() => setDialog(null)}
+          onInvite={() => setDialog('members')}
+        />
+      )}
+      {organization && <InviteMembersModal open={dialog === 'members'} onClose={() => setDialog(null)} organizationName={organization.name} />}
     </div>
   )
 }
