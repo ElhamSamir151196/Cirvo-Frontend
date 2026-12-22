@@ -67,7 +67,7 @@ test.describe('Members & organization (e2e)', () => {
     })
     await page.route('**/api/v1/invitations', async (route) => {
       invited = route.request().postDataJSON()
-      await route.fulfill({ status: 201, json: { success: true, message: '1 invitation sent.', data: { invited: ['0101', '0202'].map((n) => ({ id: n, phone: `+20105555${n}`, link: `https://cirvo.test/invite/${n.repeat(12)}` })), skipped: [] } } })
+      await route.fulfill({ status: 201, json: { success: true, message: '1 invitation sent.', data: { invited: [], skipped: [] } } })
     })
 
     await page.goto('/app')
@@ -83,9 +83,6 @@ test.describe('Members & organization (e2e)', () => {
     await page.getByLabel('Phone numbers, one per line').fill('010 5555 0101\n011 5555 0202')
     await page.getByRole('button', { name: 'Send invitation' }).click()
     await expect(page.getByText('1 invitation sent.')).toBeVisible()
-    await expect(page.getByTestId('invite-link')).toHaveCount(2)
-    await expect(page.getByRole('button', { name: 'Copy', exact: true }).last()).toBeInViewport()
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/invite-links.png` })
     expect(invited).toMatchObject({ phones: ['010 5555 0101', '011 5555 0202'], role: 'student', country_code: 'EG' })
   })
 

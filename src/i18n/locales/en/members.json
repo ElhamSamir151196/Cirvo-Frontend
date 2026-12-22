@@ -71,9 +71,6 @@
     "confirm": "Confirm"
   },
   "inviteModal": {
-    "links": "Invitation links",
-    "linksHint": "You can also copy the link and send it yourself. Each link is for that number only.",
-    "linkFor": "Invitation link for {{phone}}",
     "title": "Invite members",
     "description": "They'll get an SMS invite to join {{organization}}.",
     "phones": "Phone numbers, one per line",

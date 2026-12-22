@@ -112,7 +112,6 @@ describe('MembersPage', () => {
 
   it('invites numbers (one per line) and shows the skipped ones', async () => {
     mockApi()
-    const user = userEvent.setup()
     let body: Record<string, unknown> = {}
     server.use(
       http.post(`${env.apiUrl}/invitations`, async ({ request }) => {
@@ -129,16 +128,12 @@ describe('MembersPage', () => {
     )
     renderWithProviders(<MembersPage />)
 
-    await user.click(await screen.findByRole('button', { name: 'Invite member' }))
-    await user.type(screen.getByLabelText('Phone numbers, one per line'), '010 5555 0101{enter}{enter}01031933191')
+    await userEvent.click(await screen.findByRole('button', { name: 'Invite member' }))
+    await userEvent.type(screen.getByLabelText('Phone numbers, one per line'), '010 5555 0101{enter}{enter}01031933191')
     await userEvent.selectOptions(screen.getByLabelText('Role'), 'mentor')
-    await user.click(screen.getByRole('button', { name: 'Send invitation' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Send invitation' }))
 
     expect(await screen.findByText('1 invitation sent.')).toBeInTheDocument()
-    const link = screen.getByTestId('invite-link')
-    expect(within(link).getByLabelText('Invitation link for +201055550101')).toHaveValue('https://cirvo.test/invite/token-1')
-    await user.click(within(link).getByRole('button', { name: 'Copy' }))
-    expect(await within(link).findByRole('button', { name: 'Copied' })).toBeInTheDocument()
     expect(screen.getByText(/Already a member/)).toBeInTheDocument()
     expect(body).toEqual({ phones: ['010 5555 0101', '01031933191'], role: 'mentor', team_id: null, country_code: 'EG' })
     // Only the skipped number stays in the box.

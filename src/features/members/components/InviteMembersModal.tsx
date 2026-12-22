@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/Button'
 import { FormField } from '@/components/ui/FormField'
 import { Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
-import { CopyField } from '@/features/access-links/components/CopyField'
 import { COUNTRIES, DEFAULT_COUNTRY } from '@/features/auth/constants/countries'
 import type { OrganizationRole } from '@/features/auth/types'
 import { errorMessage } from '@/features/auth/utils/serverErrors'
@@ -16,7 +15,7 @@ import { parsePhones } from '../utils/parsePhones'
 
 const MAX_PHONES = 50
 
-/** "Invite members" modal from the Members design: phones (one per line) + team + role → SMS invitations, whose links can be copied too. */
+/** "Invite members" modal from the Members design: phones (one per line) + team + role → SMS invitations. */
 export function InviteMembersModal({ open, onClose, organizationName }: { open: boolean; onClose: () => void; organizationName: string }) {
   const { t } = useTranslation('members')
   const teams = useTeams()
@@ -27,8 +26,6 @@ export function InviteMembersModal({ open, onClose, organizationName }: { open: 
   const [teamId, setTeamId] = useState('')
   const [errors, setErrors] = useState<string[]>([])
   const [result, setResult] = useState<{ message: string | null; data: InviteResult } | null>(null)
-
-  const links = (result?.data.invited ?? []).flatMap(({ id, phone, link }) => (link ? [{ id, phone, link }] : []))
 
   const close = () => {
     setText('')
@@ -156,22 +153,6 @@ export function InviteMembersModal({ open, onClose, organizationName }: { open: 
             </>
           )}
         </Alert>
-      )}
-
-      {links.length > 0 && (
-        <section className="space-y-2" aria-label={t('inviteModal.links')}>
-          <p className="text-xs text-slate-500">{t('inviteModal.linksHint')}</p>
-          <ul className="max-h-52 space-y-3 overflow-y-auto">
-            {links.map(({ id, phone, link }) => (
-              <li key={id} className="space-y-1" data-testid="invite-link">
-                <p className="text-xs font-medium">
-                  <span dir="ltr">{phone}</span>
-                </p>
-                <CopyField value={link} label={t('inviteModal.linkFor', { phone })} />
-              </li>
-            ))}
-          </ul>
-        </section>
       )}
     </Modal>
   )
