@@ -144,7 +144,6 @@
     "submit": "تسجيل الدخول"
   },
   "privateLink": {
-    "body": "مساحة تابعة لـ {{organization}} · {{workspace}}.",
     "dashboard": "الذهاب إلى لوحة التحكم"
   }
 }

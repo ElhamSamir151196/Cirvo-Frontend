@@ -136,7 +136,6 @@
     "submit": "Sign in"
   },
   "privateLink": {
-    "body": "A space of {{organization}} · {{workspace}}.",
     "dashboard": "Go to dashboard"
   }
 }

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
 import { Spinner } from '@/components/ui/Spinner'
 import { errorMessage } from '@/features/auth/utils/serverErrors'
@@ -10,20 +10,26 @@ import { publicLinksApi } from '../api/accessLinksApi'
 
 /**
  * Private link `/w/{code}` (signed-in route: guests are sent to /login and come back).
- * The API answers only for members of the link's organization; the page then switches to it.
+ * The API answers only for members of the link's organization; the page then switches to it
+ * and opens the office, walking to the link's room when it has one.
  */
 export function PrivateLinkPage() {
   const { t } = useTranslation('links')
   const { code = '' } = useParams()
+  const navigate = useNavigate()
   const selectOrganization = useOrganizationStore((s) => s.select)
   const destination = useQuery({ queryKey: ['private-link', code], queryFn: () => publicLinksApi.resolvePrivate(code), retry: false })
 
-  const organizationSlug = destination.data?.organization.slug
+  const place = destination.data
   useEffect(() => {
-    if (organizationSlug) selectOrganization(organizationSlug)
-  }, [organizationSlug, selectOrganization])
+    if (!place) return
+    selectOrganization(place.organization.slug)
+    const query = new URLSearchParams({ workspace: place.workspace.slug })
+    if (place.room) query.set('room', place.room.slug)
+    void navigate(`/app/office?${query}`, { replace: true })
+  }, [place, selectOrganization, navigate])
 
-  if (destination.isPending) {
+  if (!destination.isError) {
     return (
       <div className="flex justify-center py-16">
         <Spinner className="size-6 text-brand-600" />
@@ -33,18 +39,8 @@ export function PrivateLinkPage() {
 
   return (
     <div className="mx-auto max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
-      {destination.isError ? (
-        <>
-          <h1 className="text-xl font-bold">{t('invalidTitle')}</h1>
-          <Alert>{errorMessage(destination.error, '')}</Alert>
-        </>
-      ) : (
-        <>
-          <h1 className="text-xl font-bold">{destination.data.room?.name ?? destination.data.workspace.name}</h1>
-          <p className="text-sm text-slate-500">{t('privateLink.body', { organization: destination.data.organization.name, workspace: destination.data.workspace.name })}</p>
-          <Alert tone="info">{t('guestEntry.officeSoon')}</Alert>
-        </>
-      )}
+      <h1 className="text-xl font-bold">{t('invalidTitle')}</h1>
+      <Alert>{errorMessage(destination.error, '')}</Alert>
       <Link to="/app" className="inline-block text-sm font-medium text-brand-600 hover:underline">
         {t('privateLink.dashboard')}
       </Link>
