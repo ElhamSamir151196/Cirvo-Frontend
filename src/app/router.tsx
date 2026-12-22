@@ -17,7 +17,13 @@ import { AuditLogPage } from '@/features/audit/pages/AuditLogPage'
 import { AcceptInvitationPage } from '@/features/members/pages/AcceptInvitationPage'
 import { MembersPage } from '@/features/members/pages/MembersPage'
 import { RequirePermission } from '@/features/organization/components/RequirePermission'
-import { PendingOrganizationsPage } from '@/features/platform/pages/PendingOrganizationsPage'
+import { ContactMessagesPage } from '@/features/platform/pages/ContactMessagesPage'
+import { OrganizationDetailsPage } from '@/features/platform/pages/OrganizationDetailsPage'
+import { OrganizationsPage } from '@/features/platform/pages/OrganizationsPage'
+import { PlatformAuditLogPage } from '@/features/platform/pages/PlatformAuditLogPage'
+import { PlatformHomePage } from '@/features/platform/pages/PlatformHomePage'
+import { UserDetailsPage } from '@/features/platform/pages/UserDetailsPage'
+import { UsersPage } from '@/features/platform/pages/UsersPage'
 import { RoomsPage } from '@/features/rooms/pages/RoomsPage'
 import { MySchedulePage } from '@/features/schedules/pages/MySchedulePage'
 import { SchedulesPage } from '@/features/schedules/pages/SchedulesPage'
@@ -103,7 +109,19 @@ export const routes = [
           { path: 'w/:code', element: <PrivateLinkPage /> },
           { element: <RequirePermission permission="audit.view" />, children: [{ path: 'app/audit-log', element: <AuditLogPage /> }] },
           { element: <RequirePermission permission="settings.manage" />, children: [{ path: 'app/preferences', element: <PreferencesPage /> }] },
-          { element: <RequireSuperAdmin />, children: [{ path: 'platform/organizations', element: <PendingOrganizationsPage /> }] },
+          {
+            path: 'platform',
+            element: <RequireSuperAdmin />,
+            children: [
+              { index: true, element: <PlatformHomePage /> },
+              { path: 'organizations', element: <OrganizationsPage /> },
+              { path: 'organizations/:slug', element: <OrganizationDetailsPage /> },
+              { path: 'users', element: <UsersPage /> },
+              { path: 'users/:id', element: <UserDetailsPage /> },
+              { path: 'contact-messages', element: <ContactMessagesPage /> },
+              { path: 'audit-log', element: <PlatformAuditLogPage /> },
+            ],
+          },
         ],
       },
     ],

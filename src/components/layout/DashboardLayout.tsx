@@ -10,7 +10,7 @@ import { useAuthStore } from '@/features/auth/store/authStore'
 import { UnreadBadge } from '@/features/messages/components/UnreadBadge'
 import { useCurrentMembership } from '@/features/organization/hooks/useCurrentMembership'
 import { cn } from '@/lib/utils/cn'
-import { navigation } from './navigation'
+import { navigation, platformNavigation } from './navigation'
 import { OrganizationSwitcher } from './OrganizationSwitcher'
 
 const linkClasses = ({ isActive }: { isActive: boolean }) =>
@@ -26,7 +26,7 @@ const linkClasses = ({ isActive }: { isActive: boolean }) =>
 export function DashboardLayout() {
   const { t, i18n } = useTranslation(['common', 'auth'])
   const user = useAuthStore((s) => s.user)
-  const { can, role } = useCurrentMembership()
+  const { can, current, role } = useCurrentMembership()
   const logout = useLogout()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -47,7 +47,9 @@ export function DashboardLayout() {
 
       {navigation.map((section) => {
         const items = section.items.filter(
-          (item) => [item.permission ?? []].flat().every((permission) => can(permission)) && !(item.unless && can(item.unless)),
+          (item) =>
+            // A super admin without a company has the platform overview instead.
+            !(item.to === '/app' && !current && user.is_super_admin) && [item.permission ?? []].flat().every((permission) => can(permission)) && !(item.unless && can(item.unless)),
         )
         if (items.length === 0) return null
 
@@ -76,10 +78,12 @@ export function DashboardLayout() {
       {user.is_super_admin && (
         <div className="space-y-1">
           <p className="px-3 text-xs font-semibold text-slate-400">{t('nav.sections.platform')}</p>
-          <NavLink to="/platform/organizations" className={linkClasses} onClick={() => setMenuOpen(false)}>
-            <Icon name="platform" />
-            {t('nav.companyReview')}
-          </NavLink>
+          {platformNavigation.map((item) => (
+            <NavLink key={item.key} to={item.to} end={item.to === '/platform'} className={linkClasses} onClick={() => setMenuOpen(false)}>
+              <Icon name={item.icon} />
+              {t(`nav.${item.key}`)}
+            </NavLink>
+          ))}
         </div>
       )}
 

@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
+import { Navigate } from 'react-router'
 import { useAuthStore } from '@/features/auth/store/authStore'
 import { AdminOverview } from '@/features/dashboard/pages/AdminOverview'
 import { MyDay } from '@/features/dashboard/pages/MyDay'
 import { useCurrentMembership } from '@/features/organization/hooks/useCurrentMembership'
 
-/** Home after sign-in: the admin overview, a member's "My day", or a plain welcome without an organization. */
+/** Home after sign-in: the admin overview, a member's "My day", the platform overview for a super admin without a company, or a plain welcome. */
 export function AppHomePage() {
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
@@ -13,6 +14,7 @@ export function AppHomePage() {
   if (!user) return null
   if (current && can('attendance.adjust')) return <AdminOverview />
   if (current && can('attendance.view_own')) return <MyDay />
+  if (user.is_super_admin) return <Navigate to="/platform" replace />
 
   return (
     <div className="space-y-6">

@@ -7,7 +7,7 @@ This app talks **only** to the Laravel API (`/api/v1`), the same API the mobile 
 | | |
 |---|---|
 | Backend API | `virtual-office-backend` repo (Laravel) |
-| World server | `Cirvo-World` repo (Node.js WebSocket server, Phase 8) |
+| World server | `Cirvo-World-Server` repo (Node.js WebSocket server, Phase 8) |
 | Design | Figma file **cirvo**, pages **Ui** (app) and **Web** (public website) |
 | Spec | `Virtual_Office_SaaS_SRS_v1.pdf` + `Work_Plan.md` |
 
@@ -140,7 +140,13 @@ CI (`.github/workflows/ci.yml`) runs lint, build, unit/component and e2e tests o
 | `/register` | Register your company → "Request sent" (authentication 2) | guests |
 | `/forgot-password` | Phone → 4-digit code + new password → done (authentication 6–9) | guests |
 | `/app` | Landing after sign-in (role dashboards arrive in Phase 2) | signed in |
-| `/platform/organizations` | Approve / reject registered companies | platform super admin |
+| `/platform` | Platform overview: company, account and message counts, companies waiting for review, latest activity | platform super admin |
+| `/platform/organizations` | All companies: status filter, search, pages | platform super admin |
+| `/platform/organizations/:slug` | Company details and activity; approve, reject, suspend (with a reason) or reactivate | platform super admin |
+| `/platform/users` | All accounts: status filter, search, one company's accounts | platform super admin |
+| `/platform/users/:id` | Account details, companies and activity; suspend, reactivate, sign out everywhere | platform super admin |
+| `/platform/contact-messages` | Messages from the public Contact page; mark as handled | platform super admin |
+| `/platform/audit-log` | What platform admins did, when and why | platform super admin |
 | `/status` | API connection check | everyone |
 
 How it works:
@@ -297,7 +303,7 @@ the same for everyone, so Arabic and English users see each other in the same pl
 ## Audio, video & screen sharing (Phase 9)
 
 Walk up to someone and you are in a conversation with them; walk into a meeting room and you are in that
-room's meeting. The world server decides this from where people stand (see the Cirvo-World README,
+room's meeting. The world server decides this from where people stand (see the Cirvo-World-Server README,
 "Conversations"); the page follows it.
 
 | Where | What you see |

@@ -56,7 +56,13 @@
     "attendance.adjusted": "{{actor}} corrected the attendance of {{subject}}",
     "attendance.correction_requested": "{{actor}} requested an attendance edit for {{subject}}",
     "attendance.correction_approved": "{{actor}} approved an attendance edit for {{subject}}",
-    "attendance.correction_rejected": "{{actor}} rejected an attendance edit for {{subject}}"
+    "attendance.correction_rejected": "{{actor}} rejected an attendance edit for {{subject}}",
+    "report_schedule.created": "{{actor}} scheduled an email report",
+    "report_schedule.deleted": "{{actor}} stopped an email report",
+    "channel.created": "{{actor}} created the channel {{subject}}",
+    "channel.updated": "{{actor}} updated the channel {{subject}}",
+    "channel.archived": "{{actor}} archived the channel {{subject}}",
+    "message.removed": "{{actor}} removed a message"
   },
   "values": {
     "admin": "Admin",

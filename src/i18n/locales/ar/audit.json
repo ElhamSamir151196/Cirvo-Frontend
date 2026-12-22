@@ -56,7 +56,13 @@
     "attendance.adjusted": "{{actor}} صحّح حضور {{subject}}",
     "attendance.correction_requested": "{{actor}} طلب تعديل حضور {{subject}}",
     "attendance.correction_approved": "{{actor}} وافق على تعديل حضور {{subject}}",
-    "attendance.correction_rejected": "{{actor}} رفض تعديل حضور {{subject}}"
+    "attendance.correction_rejected": "{{actor}} رفض تعديل حضور {{subject}}",
+    "report_schedule.created": "{{actor}} جدول تقريرًا بالبريد",
+    "report_schedule.deleted": "{{actor}} أوقف تقريرًا بالبريد",
+    "channel.created": "{{actor}} أنشأ قناة {{subject}}",
+    "channel.updated": "{{actor}} عدّل قناة {{subject}}",
+    "channel.archived": "{{actor}} أرشف قناة {{subject}}",
+    "message.removed": "{{actor}} حذف رسالة"
   },
   "values": {
     "admin": "مسؤول",

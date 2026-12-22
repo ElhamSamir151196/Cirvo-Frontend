@@ -32,18 +32,6 @@
     "statusPage": "حالة النظام",
     "noDashboard": "لست عضوًا في مؤسسة لها لوحة متابعة بعد."
   },
-  "platform": {
-    "title": "شركات في انتظار المراجعة",
-    "empty": "لا توجد شركات في انتظار المراجعة.",
-    "owner": "المالك",
-    "students": "الطلاب",
-    "registered": "تاريخ التسجيل",
-    "approve": "قبول",
-    "reject": "رفض",
-    "rejectReason": "سبب الرفض",
-    "confirmReject": "رفض الشركة",
-    "cancel": "إلغاء"
-  },
   "nav": {
     "soon": "قريبًا",
     "overview": "نظرة عامة",
@@ -59,7 +47,11 @@
     "auditLog": "سجل التدقيق",
     "billing": "الخطة والفوترة",
     "preferences": "التفضيلات",
-    "companyReview": "مراجعة الشركات",
+    "platformOverview": "نظرة عامة على المنصة",
+    "platformCompanies": "الشركات",
+    "platformUsers": "الحسابات",
+    "platformContact": "رسائل التواصل",
+    "platformAudit": "سجل تدقيق المنصة",
     "sections": {
       "attendance": "الحضور",
       "workspace": "مساحة العمل",

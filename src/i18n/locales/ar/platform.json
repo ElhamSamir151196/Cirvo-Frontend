@@ -1,0 +1,160 @@
+{
+  "status": {
+    "all": "الكل",
+    "pending": "قيد المراجعة",
+    "active": "نشط",
+    "rejected": "مرفوض",
+    "suspended": "موقوف",
+    "new": "جديدة",
+    "handled": "تم التعامل معها"
+  },
+  "filterByStatus": "تصفية حسب الحالة",
+  "reason": "السبب: {{reason}}",
+  "someone": "شخص ما",
+  "loadMore": "عرض المزيد",
+  "pagination": {
+    "page": "صفحة {{page}} من {{pages}}",
+    "previous": "السابق",
+    "next": "التالي"
+  },
+  "dialog": {
+    "reason": "السبب (3 أحرف على الأقل)",
+    "cancel": "إلغاء",
+    "close": "إغلاق"
+  },
+  "columns": {
+    "company": "الشركة",
+    "owner": "المالك",
+    "members": "الأعضاء",
+    "status": "الحالة",
+    "registered": "تاريخ التسجيل",
+    "account": "الحساب",
+    "phone": "الموبايل",
+    "companies": "الشركات",
+    "lastSignIn": "آخر دخول",
+    "sender": "المرسل",
+    "message": "الرسالة",
+    "received": "تاريخ الاستلام"
+  },
+  "home": {
+    "title": "نظرة عامة على المنصة",
+    "subtitle": "الشركات والحسابات والرسائل على سيرفو كلها.",
+    "pending": "في انتظار المراجعة",
+    "pendingHint": "شركات جديدة للقبول أو الرفض",
+    "companies": "شركات نشطة",
+    "companiesHint": "الإجمالي {{total}} · موقوفة {{suspended}}",
+    "users": "الحسابات",
+    "usersHint": "جديدة خلال 7 أيام {{recent}} · موقوفة {{suspended}}",
+    "contact": "رسائل تواصل جديدة",
+    "contactHint": "من صفحة التواصل في الموقع",
+    "waiting": "شركات في انتظار المراجعة",
+    "nothingWaiting": "لا توجد شركات في انتظار المراجعة.",
+    "activity": "أحدث نشاط على المنصة",
+    "viewAll": "عرض الكل"
+  },
+  "organizations": {
+    "title": "الشركات",
+    "subtitle": "كل الشركات على المنصة. افتح أي شركة لمراجعتها أو إيقافها أو إعادة تفعيلها.",
+    "search": "ابحث باسم الشركة",
+    "empty": "لا توجد شركات مطابقة.",
+    "back": "كل الشركات",
+    "details": "بيانات الشركة",
+    "viewAccounts": "عرض حساباتها",
+    "expectedStudents": "عدد الطلاب المتوقع",
+    "timezone": "المنطقة الزمنية",
+    "approvedAt": "تاريخ القبول",
+    "stats": {
+      "members": "الأعضاء",
+      "membersHint": "نشط: {{active}}",
+      "workspaces": "مساحات العمل",
+      "rooms": "الغرف",
+      "lastActivity": "آخر نشاط"
+    },
+    "actions": {
+      "approve": "قبول",
+      "reject": "رفض",
+      "suspend": "إيقاف",
+      "reactivate": "إعادة تفعيل"
+    },
+    "confirm": {
+      "approveTitle": "قبول {{name}}؟",
+      "approveBody": "يستطيع مسؤولها تسجيل الدخول فورًا وتصله رسالة SMS.",
+      "rejectTitle": "رفض {{name}}؟",
+      "rejectBody": "تصل المالك رسالة SMS. لا يمكن التراجع عن الرفض من هنا.",
+      "suspendTitle": "إيقاف {{name}}؟",
+      "suspendBody": "لن يستطيع أي عضو فيها تسجيل الدخول حتى تعيد تفعيلها. تبقى بياناتها محفوظة وتصل المالك رسالة SMS.",
+      "reactivateTitle": "إعادة تفعيل {{name}}؟",
+      "reactivateBody": "يستطيع أعضاؤها تسجيل الدخول من جديد وتصل المالك رسالة SMS."
+    }
+  },
+  "users": {
+    "title": "الحسابات",
+    "subtitle": "كل الحسابات على المنصة في كل الشركات.",
+    "search": "ابحث بالاسم أو الموبايل",
+    "empty": "لا توجد حسابات مطابقة.",
+    "back": "كل الحسابات",
+    "superAdmin": "مسؤول المنصة",
+    "never": "لم يسجل الدخول",
+    "inCompany": "حسابات الشركة: {{company}}",
+    "allCompanies": "عرض كل الشركات",
+    "details": "بيانات الحساب",
+    "companies": "الشركات",
+    "noCompanies": "ليس عضوًا في أي شركة.",
+    "devices": "الأجهزة المسجّل عليها الدخول",
+    "noDevices": "لا يوجد جهاز مسجّل عليه الدخول.",
+    "lastUsed": "آخر استخدام {{date}}",
+    "actions": {
+      "suspend": "إيقاف",
+      "reactivate": "إعادة تفعيل",
+      "revoke-sessions": "تسجيل الخروج من كل الأجهزة"
+    },
+    "confirm": {
+      "suspendTitle": "إيقاف {{name}}؟",
+      "suspendBody": "يتم تسجيل خروج الحساب من كل الأجهزة، ولن يستطيع الدخول إلى أي شركة حتى تعيد تفعيله.",
+      "reactivateTitle": "إعادة تفعيل {{name}}؟",
+      "reactivateBody": "يستطيع الحساب تسجيل الدخول من جديد.",
+      "revoke-sessionsTitle": "تسجيل خروج {{name}} من كل الأجهزة؟",
+      "revoke-sessionsBody": "يتم تسجيل الخروج من كل الأجهزة، ويمكن الدخول مرة أخرى بكلمة المرور."
+    }
+  },
+  "contact": {
+    "title": "رسائل التواصل",
+    "subtitle": "مرسلة من صفحة التواصل في الموقع.",
+    "search": "ابحث بالاسم أو الشركة أو البريد",
+    "empty": "لا توجد رسائل مطابقة.",
+    "markHandled": "تم التعامل معها",
+    "email": "البريد الإلكتروني",
+    "teamSize": "حجم الفريق",
+    "handledBy": "تعامل معها"
+  },
+  "history": {
+    "title": "النشاط",
+    "hint": "فتح النشاط يُسجَّل في سجل تدقيق المنصة.",
+    "show": "عرض النشاط",
+    "empty": "لا يوجد شيء مسجّل بعد."
+  },
+  "audit": {
+    "title": "سجل تدقيق المنصة",
+    "subtitle": "ماذا فعل مسؤولو المنصة ومتى ولماذا.",
+    "filter": "تصفية حسب النوع",
+    "empty": "لا يوجد شيء مسجّل بعد.",
+    "open": "فتح {{name}}",
+    "groups": {
+      "all": "كل النشاط",
+      "organizations": "الشركات",
+      "users": "الحسابات",
+      "views": "الاطلاع على النشاط"
+    }
+  },
+  "actions": {
+    "organization.approved": "{{actor}} قبل {{subject}}",
+    "organization.rejected": "{{actor}} رفض {{subject}}",
+    "organization.suspended": "{{actor}} أوقف شركة {{subject}}",
+    "organization.reactivated": "{{actor}} أعاد تفعيل شركة {{subject}}",
+    "organization.history_viewed": "{{actor}} اطّلع على نشاط {{subject}}",
+    "user.suspended": "{{actor}} أوقف حساب {{subject}}",
+    "user.reactivated": "{{actor}} أعاد تفعيل حساب {{subject}}",
+    "user.sessions_revoked": "{{actor}} سجّل خروج {{subject}} من كل الأجهزة",
+    "user.history_viewed": "{{actor}} اطّلع على نشاط {{subject}}"
+  }
+}

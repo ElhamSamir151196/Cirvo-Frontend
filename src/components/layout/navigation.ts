@@ -59,3 +59,12 @@ export const navigation: NavSection[] = [
     ],
   },
 ]
+
+/** Platform operator's section (super admins only; not tied to an organization's permissions). */
+export const platformNavigation: { key: string; to: string; icon: IconName }[] = [
+  { key: 'platformOverview', to: '/platform', icon: 'platform' },
+  { key: 'platformCompanies', to: '/platform/organizations', icon: 'office' },
+  { key: 'platformUsers', to: '/platform/users', icon: 'users' },
+  { key: 'platformContact', to: '/platform/contact-messages', icon: 'mail' },
+  { key: 'platformAudit', to: '/platform/audit-log', icon: 'audit' },
+]

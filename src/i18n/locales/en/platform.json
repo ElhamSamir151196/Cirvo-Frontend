@@ -1,0 +1,160 @@
+{
+  "status": {
+    "all": "All",
+    "pending": "Pending",
+    "active": "Active",
+    "rejected": "Rejected",
+    "suspended": "Suspended",
+    "new": "New",
+    "handled": "Handled"
+  },
+  "filterByStatus": "Filter by status",
+  "reason": "Reason: {{reason}}",
+  "someone": "Someone",
+  "loadMore": "Load more",
+  "pagination": {
+    "page": "Page {{page}} of {{pages}}",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "dialog": {
+    "reason": "Reason (at least 3 characters)",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "columns": {
+    "company": "Company",
+    "owner": "Owner",
+    "members": "Members",
+    "status": "Status",
+    "registered": "Registered",
+    "account": "Account",
+    "phone": "Mobile",
+    "companies": "Companies",
+    "lastSignIn": "Last sign-in",
+    "sender": "From",
+    "message": "Message",
+    "received": "Received"
+  },
+  "home": {
+    "title": "Platform overview",
+    "subtitle": "Companies, accounts and messages across Cirvo.",
+    "pending": "Waiting for review",
+    "pendingHint": "New companies to approve or reject",
+    "companies": "Active companies",
+    "companiesHint": "{{total}} in total · {{suspended}} suspended",
+    "users": "Accounts",
+    "usersHint": "{{recent}} new in 7 days · {{suspended}} suspended",
+    "contact": "New contact messages",
+    "contactHint": "From the website's Contact page",
+    "waiting": "Companies waiting for review",
+    "nothingWaiting": "No companies are waiting for review.",
+    "activity": "Latest platform activity",
+    "viewAll": "View all"
+  },
+  "organizations": {
+    "title": "Companies",
+    "subtitle": "Every company on the platform. Open one to review, suspend or reactivate it.",
+    "search": "Search by company name",
+    "empty": "No companies match.",
+    "back": "All companies",
+    "details": "Company details",
+    "viewAccounts": "View its accounts",
+    "expectedStudents": "Expected students",
+    "timezone": "Time zone",
+    "approvedAt": "Approved",
+    "stats": {
+      "members": "Members",
+      "membersHint": "{{active}} active",
+      "workspaces": "Workspaces",
+      "rooms": "Rooms",
+      "lastActivity": "Last activity"
+    },
+    "actions": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate"
+    },
+    "confirm": {
+      "approveTitle": "Approve {{name}}?",
+      "approveBody": "Its admin can sign in right away and gets an SMS.",
+      "rejectTitle": "Reject {{name}}?",
+      "rejectBody": "The owner gets an SMS. This can't be undone from here.",
+      "suspendTitle": "Suspend {{name}}?",
+      "suspendBody": "None of its members can sign in until you reactivate it. Its data is kept, and the owner gets an SMS.",
+      "reactivateTitle": "Reactivate {{name}}?",
+      "reactivateBody": "Its members can sign in again, and the owner gets an SMS."
+    }
+  },
+  "users": {
+    "title": "Accounts",
+    "subtitle": "Every account on the platform, across companies.",
+    "search": "Search by name or mobile",
+    "empty": "No accounts match.",
+    "back": "All accounts",
+    "superAdmin": "Platform admin",
+    "never": "Never",
+    "inCompany": "Showing the accounts of: {{company}}",
+    "allCompanies": "Show all companies",
+    "details": "Account details",
+    "companies": "Companies",
+    "noCompanies": "Not a member of any company.",
+    "devices": "Signed-in devices",
+    "noDevices": "Not signed in on any device.",
+    "lastUsed": "Last used {{date}}",
+    "actions": {
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "revoke-sessions": "Sign out everywhere"
+    },
+    "confirm": {
+      "suspendTitle": "Suspend {{name}}?",
+      "suspendBody": "The account is signed out everywhere and can't sign in to any company until you reactivate it.",
+      "reactivateTitle": "Reactivate {{name}}?",
+      "reactivateBody": "The account can sign in again.",
+      "revoke-sessionsTitle": "Sign {{name}} out everywhere?",
+      "revoke-sessionsBody": "Every device is signed out. The person can sign in again with their password."
+    }
+  },
+  "contact": {
+    "title": "Contact messages",
+    "subtitle": "Sent from the public Contact page.",
+    "search": "Search by name, company or email",
+    "empty": "No messages match.",
+    "markHandled": "Mark as handled",
+    "email": "Email",
+    "teamSize": "Team size",
+    "handledBy": "Handled by"
+  },
+  "history": {
+    "title": "Activity",
+    "hint": "Opening the activity is recorded in the platform audit log.",
+    "show": "Show activity",
+    "empty": "Nothing recorded yet."
+  },
+  "audit": {
+    "title": "Platform audit log",
+    "subtitle": "What platform admins did, when and why.",
+    "filter": "Filter by type",
+    "empty": "Nothing recorded yet.",
+    "open": "Open {{name}}",
+    "groups": {
+      "all": "All activity",
+      "organizations": "Companies",
+      "users": "Accounts",
+      "views": "Activity views"
+    }
+  },
+  "actions": {
+    "organization.approved": "{{actor}} approved {{subject}}",
+    "organization.rejected": "{{actor}} rejected {{subject}}",
+    "organization.suspended": "{{actor}} suspended the company {{subject}}",
+    "organization.reactivated": "{{actor}} reactivated the company {{subject}}",
+    "organization.history_viewed": "{{actor}} opened the activity of {{subject}}",
+    "user.suspended": "{{actor}} suspended the account of {{subject}}",
+    "user.reactivated": "{{actor}} reactivated the account of {{subject}}",
+    "user.sessions_revoked": "{{actor}} signed {{subject}} out everywhere",
+    "user.history_viewed": "{{actor}} opened the activity of {{subject}}"
+  }
+}

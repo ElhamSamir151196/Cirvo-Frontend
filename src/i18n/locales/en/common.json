@@ -32,18 +32,6 @@
     "statusPage": "System status",
     "noDashboard": "You're not part of an organization with a dashboard yet."
   },
-  "platform": {
-    "title": "Companies waiting for review",
-    "empty": "No companies are waiting for review.",
-    "owner": "Owner",
-    "students": "Students",
-    "registered": "Registered",
-    "approve": "Approve",
-    "reject": "Reject",
-    "rejectReason": "Reason for rejection",
-    "confirmReject": "Reject company",
-    "cancel": "Cancel"
-  },
   "nav": {
     "soon": "Soon",
     "overview": "Overview",
@@ -59,7 +47,11 @@
     "auditLog": "Audit log",
     "billing": "Plan & Billing",
     "preferences": "Preferences",
-    "companyReview": "Company review",
+    "platformOverview": "Platform overview",
+    "platformCompanies": "Companies",
+    "platformUsers": "Accounts",
+    "platformContact": "Contact messages",
+    "platformAudit": "Platform audit log",
     "sections": {
       "attendance": "Attendance",
       "workspace": "Workspace",
