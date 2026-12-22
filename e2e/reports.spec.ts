@@ -43,6 +43,10 @@ async function signIn(page: Page, user: ReturnType<typeof userWith>) {
   await page.route('**/api/v1/teams', (route) => route.fulfill(ok([{ id: 't1', name: 'Frontend', slug: 'frontend', members_count: 8 }, { id: 't2', name: 'Backend', slug: 'backend', members_count: 6 }])))
 }
 
+/** Pixels the document scrolls past the end of the app shell (blank space under the page). */
+const blankSpaceBelow = (page: Page) =>
+  page.evaluate(() => Math.round(document.documentElement.scrollHeight - document.getElementById('root')!.getBoundingClientRect().height))
+
 test.describe('Reports & dashboards (e2e)', () => {
   test('an admin reads the overview, opens reports and schedules an email', async ({ page }) => {
     await signIn(page, userWith('admin', ['members.view', 'attendance.adjust', 'reports.view', 'reports.export']))
@@ -87,9 +91,16 @@ test.describe('Reports & dashboards (e2e)', () => {
     await expect(page.getByText('of 14 expected')).toBeVisible()
     await expect(page.getByRole('link', { name: '+201000000003' })).toBeVisible()
 
+    // A short window also makes the sidebar scroll; hidden labels must not stretch the page.
+    await page.setViewportSize({ width: 1280, height: 400 })
+    expect.soft(await blankSpaceBelow(page)).toBeLessThanOrEqual(1)
+    await page.setViewportSize({ width: 1280, height: 720 })
+    expect.soft(await blankSpaceBelow(page)).toBeLessThanOrEqual(1)
+
     await page.getByRole('link', { name: 'Reports' }).click()
     await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible()
     await expect(page.getByTestId('report-row')).toHaveCount(2)
+    expect.soft(await blankSpaceBelow(page)).toBeLessThanOrEqual(1)
 
     await page.getByRole('button', { name: 'Email schedule' }).click()
     const dialog = page.getByRole('dialog')

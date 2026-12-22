@@ -40,32 +40,34 @@ function Legend({ series }: { series: ChartSeries[] }) {
   )
 }
 
-/** The numbers behind a chart, for screen readers. */
+/** The numbers behind a chart, for screen readers. A table ignores the 1px sr-only size, so a wrapper clips it. */
 function DataTable({ buckets, series, format, label }: ChartProps) {
   return (
-    <table className="sr-only">
-      <caption>{label}</caption>
-      <thead>
-        <tr>
-          <th scope="col" />
-          {series.map((item) => (
-            <th key={item.key} scope="col">
-              {item.label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {buckets.map((bucket) => (
-          <tr key={bucket.title}>
-            <th scope="row">{bucket.title}</th>
+    <div className="sr-only">
+      <table>
+        <caption>{label}</caption>
+        <thead>
+          <tr>
+            <th scope="col" />
             {series.map((item) => (
-              <td key={item.key}>{bucket.values[item.key] == null ? '—' : format(bucket.values[item.key]!)}</td>
+              <th key={item.key} scope="col">
+                {item.label}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {buckets.map((bucket) => (
+            <tr key={bucket.title}>
+              <th scope="row">{bucket.title}</th>
+              {series.map((item) => (
+                <td key={item.key}>{bucket.values[item.key] == null ? '—' : format(bucket.values[item.key]!)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 
@@ -97,7 +99,7 @@ function Frame({ buckets, series, format, label, className, max, children }: Cha
   const hovered = hover === null ? null : buckets[hover]
 
   return (
-    <div className={cn('space-y-2', className)}>
+    <div className={cn('relative space-y-2', className)}>
       <div ref={ref} className="relative" onMouseLeave={() => setHover(null)}>
         <svg viewBox={`0 0 ${width} ${CHART.height}`} width={width} height={CHART.height} className="block w-full" role="img" aria-label={label}>
           {ticks.map((tick) => (

@@ -90,6 +90,18 @@ body,
   min-height: 100%;
 }
 
+/*
+ * Scroll containers hold their absolutely positioned children (sr-only labels included). Without this
+ * those children escape the scroll area and add blank space under the page.
+ */
+@layer base {
+  .overflow-auto,
+  .overflow-x-auto,
+  .overflow-y-auto {
+    position: relative;
+  }
+}
+
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
