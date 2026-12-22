@@ -177,6 +177,9 @@ How it works:
 **Sidebar.** `components/layout/navigation.ts` lists every screen of the design with the permission it
 needs; items the current role lacks are hidden, and screens of later phases show a *Soon* tag.
 
+The button next to the logo folds the desktop sidebar to icons (names as tooltips); `components/layout/sidebarStore.ts`
+remembers it per browser. On phones the menu always opens in full.
+
 **Organization switcher.** The selected organization's slug lives in `features/organization/store`
 (persisted) and is sent as `X-Organization` on every request. Tenant query keys start with
 `['org', slug]`, and switching removes them, so another company's data is never shown.

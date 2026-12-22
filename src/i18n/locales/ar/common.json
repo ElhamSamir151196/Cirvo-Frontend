@@ -71,7 +71,9 @@
     "mainNavigation": "التنقل الرئيسي",
     "switchOrganization": "تبديل المؤسسة",
     "openMenu": "فتح القائمة",
-    "closeMenu": "إغلاق القائمة"
+    "closeMenu": "إغلاق القائمة",
+    "collapseSidebar": "طي القائمة الجانبية",
+    "expandSidebar": "فرد القائمة الجانبية"
   },
   "theme": {
     "dark": "الوضع الداكن",

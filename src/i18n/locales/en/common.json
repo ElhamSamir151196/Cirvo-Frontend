@@ -71,7 +71,9 @@
     "mainNavigation": "Main navigation",
     "switchOrganization": "Switch organization",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar"
   },
   "theme": {
     "dark": "Dark mode",

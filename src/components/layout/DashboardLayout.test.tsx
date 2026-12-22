@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { useAuthStore } from '@/features/auth/store/authStore'
@@ -6,6 +7,7 @@ import { userFixture, tokenFixture } from '@/test/fixtures/auth'
 import { adminSession } from '@/test/fixtures/members'
 import { renderWithProviders } from '@/test/render'
 import { DashboardLayout } from './DashboardLayout'
+import { useSidebar } from './sidebarStore'
 import { parsePhones } from '@/features/members/utils/parsePhones'
 
 const renderLayout = () =>
@@ -42,6 +44,23 @@ describe('DashboardLayout', () => {
     expect(screen.getByRole('link', { name: 'My schedule' })).toHaveAttribute('href', '/app/my-schedule')
     expect(screen.queryByRole('link', { name: 'Schedules' })).not.toBeInTheDocument()
     expect(screen.queryByText('My sessions')).not.toBeInTheDocument()
+  })
+
+  it('folds the sidebar to icons, keeps the links usable and remembers the choice', async () => {
+    useSidebar.setState({ collapsed: false })
+    useAuthStore.getState().signIn(adminSession())
+    renderLayout()
+    expect(screen.getByRole('link', { name: 'Members' })).not.toHaveAttribute('title')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
+    expect(screen.getByRole('link', { name: 'Members' })).toHaveAttribute('title', 'Members')
+    expect(JSON.parse(localStorage.getItem('cirvo.sidebar')!).state.collapsed).toBe(true)
+
+    const expand = screen.getByRole('button', { name: 'Expand sidebar' })
+    expect(expand).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(expand)
+    expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('cirvo.sidebar')!).state.collapsed).toBe(false)
   })
 })
 
