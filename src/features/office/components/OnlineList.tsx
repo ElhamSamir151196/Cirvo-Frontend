@@ -31,6 +31,7 @@ export function OnlineList({ players, you, world }: { players: Player[]; you: st
               <span className="block truncate text-xs font-medium">
                 {player.name}
                 {player.id === you && <span className="text-white/60"> · {t('you')}</span>}
+                {player.role === 'guest' && player.id !== you && <span className="text-amber-300"> · {t('guest')}</span>}
               </span>
               <span className="block truncate text-[11px] text-white/60">
                 {(player.room && rooms.get(player.room)) || t('hallway')} · {player.idle ? t('status.away') : t(`status.${player.status}`)}

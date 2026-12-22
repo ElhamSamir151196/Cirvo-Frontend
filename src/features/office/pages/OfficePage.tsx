@@ -1,26 +1,19 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
-import { Spinner } from '@/components/ui/Spinner'
 import { errorMessage } from '@/features/auth/utils/serverErrors'
 import { useCurrentMembership } from '@/features/organization/hooks/useCurrentMembership'
 import { useWorkspaces } from '@/features/rooms/api/roomsApi'
 import { useWorld } from '../api/officeApi'
-import { ConnectionNotice } from '../components/ConnectionNotice'
-import { ControlBar } from '../components/ControlBar'
-import { MediaStage } from '../components/MediaStage'
-import { OnlineList } from '../components/OnlineList'
+import { OfficeStage } from '../components/OfficeStage'
 import { useIdle } from '../hooks/useIdle'
 import { useMediaSession } from '../hooks/useMediaSession'
 import { useMovement } from '../hooks/useMovement'
 import { useWorldSession } from '../hooks/useWorldSession'
-
-// PixiJS is large: it is loaded only when someone opens the office.
-const OfficeCanvas = lazy(() => import('../components/OfficeCanvas'))
 
 /** "Virtual office" (design frame "Virtual office"): walk around a workspace and see who is here. */
 export function OfficePage() {
@@ -34,7 +27,6 @@ export function OfficePage() {
   const walkTo = useMovement(connection, geometry, state.status === 'online')
   useIdle(connection)
   const { session, media } = useMediaSession(connection, state.media)
-  const speaking = useMemo(() => new Set(media.participants.filter((participant) => participant.speaking).map((participant) => participant.identity)), [media.participants])
   const [resetKey, setResetKey] = useState(0)
   const online = state.status === 'online' && state.you !== null && state.players.has(state.you)
   const target = params.get('room')
@@ -59,10 +51,6 @@ export function OfficePage() {
       return next
     }, { replace: true })
   }, [online, target, world.data, walkTo, setParams])
-
-  const players = useMemo(() => [...state.players.values()], [state.players])
-  const me = state.you ? state.players.get(state.you) : undefined
-  const here = (me?.room && world.data?.rooms.find((room) => room.id === me.room)?.name) || t('hallway')
 
   return (
     <div className="space-y-5">
@@ -94,55 +82,19 @@ export function OfficePage() {
 
       {(workspaces.error || world.error) && <Alert>{errorMessage(workspaces.error ?? world.error, t('loadFailed'))}</Alert>}
 
-      <section className="relative h-[calc(100vh-14rem)] min-h-[28rem] overflow-hidden rounded-2xl bg-[#17123a]" aria-label={t('mapLabel')}>
-        {world.data && geometry ? (
-          <Suspense fallback={<Loading />}>
-            <OfficeCanvas
-              world={world.data}
-              geometry={geometry}
-              players={players}
-              you={state.you}
-              resetKey={resetKey}
-              onTileClick={(x, y) => void walkTo(x, y)}
-              label={t('canvasLabel', { count: players.length })}
-              speaking={speaking}
-            />
-          </Suspense>
-        ) : (
-          <Loading />
-        )}
-
-        {state.status === 'online' && (
-          <>
-            <OnlineList players={players} you={state.you} world={world.data} />
-            <div className="absolute end-4 top-4 rounded-xl bg-slate-900/80 px-4 py-2 text-white shadow-lg backdrop-blur" data-testid="you-are-in">
-              <p className="text-[11px] text-white/60">{t('youAreIn')}</p>
-              <p className="text-sm font-semibold">{here}</p>
-            </div>
-            <MediaStage media={media} session={session} players={players} you={state.you} world={world.data} />
-            {media.problem && (
-              <div role="alert" className="absolute bottom-20 left-1/2 flex max-w-md -translate-x-1/2 items-start gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 shadow-lg">
-                <p>{t(`media.problem.${media.problem}`)}</p>
-                <button type="button" onClick={() => session?.dismissProblem()} className="shrink-0 text-xs font-semibold underline">
-                  {t('media.dismiss')}
-                </button>
-              </div>
-            )}
-            <ControlBar status={me?.status ?? 'available'} onStatus={(status) => connection?.setStatus(status)} onLeave={() => connection?.leave()} media={media} session={session} />
-            <p className="absolute end-4 bottom-4 hidden max-w-56 rounded-xl bg-slate-900/80 p-3 text-xs text-white/80 shadow-lg backdrop-blur xl:block">{t('hint')}</p>
-          </>
-        )}
-
-        <ConnectionNotice status={state.status} onRetry={restart} />
-      </section>
-    </div>
-  )
-}
-
-function Loading() {
-  return (
-    <div className="flex h-full items-center justify-center">
-      <Spinner className="size-6 text-white" />
+      <OfficeStage
+        className="h-[calc(100vh-14rem)] min-h-[28rem]"
+        world={world.data}
+        geometry={geometry}
+        connection={connection}
+        state={state}
+        media={media}
+        session={session}
+        walkTo={walkTo}
+        resetKey={resetKey}
+        onRetry={restart}
+        onLeave={() => connection?.leave()}
+      />
     </div>
   )
 }

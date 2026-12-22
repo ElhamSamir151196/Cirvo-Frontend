@@ -1,0 +1,98 @@
+import { lazy, Suspense, useMemo, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Spinner } from '@/components/ui/Spinner'
+import { cn } from '@/lib/utils/cn'
+import type { MediaSession, MediaState } from '../media/MediaSession'
+import type { WorldModel } from '../types'
+import type { Geometry } from '../world/geometry'
+import type { WorldConnection, WorldState } from '../world/WorldConnection'
+import { ConnectionNotice } from './ConnectionNotice'
+import { ControlBar } from './ControlBar'
+import { MediaStage } from './MediaStage'
+import { OnlineList } from './OnlineList'
+
+// PixiJS is large: it is loaded only when someone opens the office.
+const OfficeCanvas = lazy(() => import('./OfficeCanvas'))
+
+interface OfficeStageProps {
+  world: WorldModel | undefined
+  geometry: Geometry | null
+  connection: WorldConnection | null
+  state: WorldState
+  media: MediaState
+  session: MediaSession | null
+  walkTo: (x: number, y: number) => boolean
+  onRetry: () => void
+  onLeave: () => void
+  resetKey?: number
+  className?: string
+}
+
+/** The office itself: map, who is online, your conversation and the control bar. Used by members and guests. */
+export function OfficeStage({ world, geometry, connection, state, media, session, walkTo, onRetry, onLeave, resetKey = 0, className }: OfficeStageProps) {
+  const { t } = useTranslation('office')
+  const players = useMemo(() => [...state.players.values()], [state.players])
+  const speaking = useMemo(() => new Set(media.participants.filter((participant) => participant.speaking).map((participant) => participant.identity)), [media.participants])
+  const me = state.you ? state.players.get(state.you) : undefined
+  const here = (me?.room && world?.rooms.find((room) => room.id === me.room)?.name) || t('hallway')
+
+  return (
+    <section className={cn('relative overflow-hidden rounded-2xl bg-[#17123a]', className)} aria-label={t('mapLabel')}>
+      {world && geometry ? (
+        <Suspense fallback={<Loading />}>
+          <OfficeCanvas
+            world={world}
+            geometry={geometry}
+            players={players}
+            you={state.you}
+            resetKey={resetKey}
+            onTileClick={(x, y) => void walkTo(x, y)}
+            label={t('canvasLabel', { count: players.length })}
+            speaking={speaking}
+          />
+        </Suspense>
+      ) : (
+        <Loading />
+      )}
+
+      {state.status === 'online' && (
+        <>
+          <OnlineList players={players} you={state.you} world={world} />
+          <div className="absolute end-4 top-4 rounded-xl bg-slate-900/80 px-4 py-2 text-white shadow-lg backdrop-blur" data-testid="you-are-in">
+            <p className="text-[11px] text-white/60">{t('youAreIn')}</p>
+            <p className="text-sm font-semibold">{here}</p>
+          </div>
+          <MediaStage media={media} session={session} players={players} you={state.you} world={world} />
+          {media.problem && (
+            <Notice onDismiss={() => session?.dismissProblem()} dismissLabel={t('media.dismiss')}>
+              {t(`media.problem.${media.problem}`)}
+            </Notice>
+          )}
+          <ControlBar status={me?.status ?? 'available'} onStatus={(status) => connection?.setStatus(status)} onLeave={onLeave} media={media} session={session} />
+          <p className="absolute end-4 bottom-4 hidden max-w-56 rounded-xl bg-slate-900/80 p-3 text-xs text-white/80 shadow-lg backdrop-blur xl:block">{t('hint')}</p>
+        </>
+      )}
+
+      <ConnectionNotice status={state.status} onRetry={onRetry} />
+    </section>
+  )
+}
+
+function Notice({ children, onDismiss, dismissLabel }: { children: ReactNode; onDismiss: () => void; dismissLabel: string }) {
+  return (
+    <div role="alert" className="absolute bottom-20 left-1/2 flex max-w-md -translate-x-1/2 items-start gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 shadow-lg">
+      <p>{children}</p>
+      <button type="button" onClick={onDismiss} className="shrink-0 text-xs font-semibold underline">
+        {dismissLabel}
+      </button>
+    </div>
+  )
+}
+
+function Loading() {
+  return (
+    <div className="flex h-full items-center justify-center">
+      <Spinner className="size-6 text-white" />
+    </div>
+  )
+}

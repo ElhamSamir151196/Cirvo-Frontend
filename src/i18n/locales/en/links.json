@@ -109,13 +109,23 @@
     "waitingBody": "Someone at {{organization}} will let you in shortly.",
     "waitingHint": "Keep this page open.",
     "insideTitle": "You're in, {{name}}",
-    "insideBody": "You joined {{place}} at {{organization}} as a guest.",
-    "officeSoon": "The 2D office opens here once the virtual office is live.",
+    "insideBody": "Check your microphone and camera, then enter {{place}} at {{organization}}.",
     "deniedTitle": "The host didn't let you in",
     "deniedBody": "You can close this page.",
     "endedTitle": "Your guest visit has ended",
     "leave": "Leave",
-    "back": "Back"
+    "back": "Back",
+    "enter": "Enter the room",
+    "guest": "Guest",
+    "officeFailed": "Could not open the room.",
+    "devices": {
+      "title": "Microphone and camera",
+      "preview": "Your camera preview",
+      "cameraOff": "Your camera is off",
+      "notAllowed": "Not allowed by the host",
+      "hint": "You can turn them on or off at any time inside.",
+      "hintScreen": "You can turn them on or off at any time inside. Share your screen from the bar at the bottom of the room."
+    }
   },
   "passwordless": {
     "title": "One-time sign-in",

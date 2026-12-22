@@ -190,7 +190,7 @@ needs; items the current role lacks are hidden, and screens of later phases show
 | `/app/rooms` | `rooms.manage` | Room cards of a workspace (access badge, members of private rooms), "New room", "Access rules" (private, guests, microphone, camera, screen share, recording + who may enter a private room) |
 | `/app/access-links` | `access_links.manage` | Stat cards, every link incl. SMS member invites, revoke, waiting guests (host approval), "Create link" |
 | `/w/:code` | signed in | Private space link: only members of that company can open it; the app switches to that company |
-| `/g/:token` | public | Guest link: preview → display name → waiting for the host → inside. No account; the guest token stays in this browser tab only |
+| `/g/:token` | public | Guest link: preview → display name → microphone / camera check while the host decides → the link's room. No account; the guest token stays in this browser tab only |
 | `/p/:token` | public | Passwordless sign-in. It needs a click on purpose: SMS apps open links to build previews, and an automatic sign-in would use up the single-use link |
 
 **Secret links are shown once.** Guest and passwordless links are stored as hashes on the server, so the
@@ -298,7 +298,11 @@ After 5 minutes without keyboard or mouse you are shown as idle.
 screens don't pay for it. The map follows the layout direction for the overlays only; the office itself is
 the same for everyone, so Arabic and English users see each other in the same places.
 
-**Not here yet.** Guests from a guest link still see the waiting screen, not the office.
+**Guests.** Someone with a public guest link (`/g/:token`) enters the link's room after the host lets them in,
+full screen and without an account. Before entering they see their camera and choose whether the
+microphone and camera start on (both start off); what the link or the room doesn't allow stays locked,
+and the API refuses it too. They can't leave the room and only see the people in it. Revoking the link
+disconnects them within 30 seconds. Guests have no chat yet.
 
 ## Audio, video & screen sharing (Phase 9)
 

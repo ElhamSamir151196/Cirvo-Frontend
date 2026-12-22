@@ -85,7 +85,8 @@ export interface MediaSessionOptions {
   storage?: Pick<Storage, 'getItem' | 'setItem'>
 }
 
-const PREFERENCES = 'cirvo.media'
+/** Storage key of the microphone / camera choice. */
+export const MEDIA_PREFERENCES = 'cirvo.media'
 const SOURCES = { camera: 'camera', microphone: 'microphone', screen: 'screen_share', screenAudio: 'screen_share_audio' } as const
 const ROOM_EVENTS = [
   'participantConnected',
@@ -332,7 +333,7 @@ export class MediaSession {
 
   private preferences(): { microphone: boolean; camera: boolean } {
     try {
-      const saved = JSON.parse(this.storage()?.getItem(PREFERENCES) ?? '{}') as Partial<Record<'microphone' | 'camera', unknown>>
+      const saved = JSON.parse(this.storage()?.getItem(MEDIA_PREFERENCES) ?? '{}') as Partial<Record<'microphone' | 'camera', unknown>>
       return { microphone: saved.microphone === true, camera: saved.camera === true }
     } catch {
       return { microphone: false, camera: false }
@@ -340,7 +341,7 @@ export class MediaSession {
   }
 
   private savePreferences() {
-    this.storage()?.setItem(PREFERENCES, JSON.stringify({ microphone: this.state.microphone, camera: this.state.camera }))
+    this.storage()?.setItem(MEDIA_PREFERENCES, JSON.stringify({ microphone: this.state.microphone, camera: this.state.camera }))
   }
 
   private storage() {

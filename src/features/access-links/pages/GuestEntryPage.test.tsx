@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { Route, Routes } from 'react-router'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { env } from '@/config/env'
 import { errorBody } from '@/test/fixtures/auth'
 import { ok } from '@/test/fixtures/members'
@@ -33,7 +33,10 @@ const renderPage = () =>
   )
 
 describe('GuestEntryPage', () => {
-  afterEach(() => window.sessionStorage.clear())
+  afterEach(() => {
+    window.sessionStorage.clear()
+    Reflect.deleteProperty(window.navigator, 'mediaDevices')
+  })
 
   it('lets a guest join with a name and waits for the host', async () => {
     let status = 'pending'
@@ -57,7 +60,32 @@ describe('GuestEntryPage', () => {
     expect(window.sessionStorage.getItem(`cirvo.guest.${TOKEN}`)).toBe('secret-guest-token')
 
     status = 'approved'
+    // Microphone and camera can be checked while waiting; both start off.
+    expect(screen.getByRole('switch', { name: 'Microphone' })).not.toBeChecked()
+    expect(screen.queryByRole('button', { name: 'Enter the room' })).not.toBeInTheDocument()
+
     expect(await screen.findByText("You're in, Nadia Visitor", {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Enter the room' })).toBeEnabled()
+  })
+
+  it('keeps devices the link does not allow off, and explains a blocked microphone', async () => {
+    window.sessionStorage.setItem(`cirvo.guest.${TOKEN}`, 'secret-guest-token')
+    window.sessionStorage.setItem('cirvo.media', JSON.stringify({ microphone: false, camera: true }))
+    const getUserMedia = vi.fn().mockRejectedValue(Object.assign(new Error('blocked'), { name: 'NotAllowedError' }))
+    Object.defineProperty(window.navigator, 'mediaDevices', { configurable: true, value: { getUserMedia } })
+    server.use(http.get(`${env.apiUrl}/guest-session`, () => HttpResponse.json(ok({ ...destination, guest: guest('approved'), permissions: { ...permissions, camera: false } }))))
+    renderPage()
+
+    const camera = await screen.findByRole('switch', { name: 'Camera' })
+    expect(camera).toBeDisabled()
+    expect(camera).not.toBeChecked()
+    expect(screen.getByText('Not allowed by the host')).toBeInTheDocument()
+    expect(getUserMedia).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByRole('switch', { name: 'Microphone' }))
+    expect(await screen.findByText(/browser blocked your microphone or camera/)).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Microphone' })).not.toBeChecked()
+    expect(JSON.parse(window.sessionStorage.getItem('cirvo.media')!)).toEqual({ microphone: false, camera: false })
   })
 
   it('explains a revoked or expired link', async () => {

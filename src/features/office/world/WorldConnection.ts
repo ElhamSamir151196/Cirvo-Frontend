@@ -13,6 +13,8 @@ export type ConnectionStatus =
   | 'unavailable'
   /** We left. */
   | 'left'
+  /** A guest's visit is over (link revoked or expired). */
+  | 'ended'
 
 export interface WorldState {
   status: ConnectionStatus
@@ -110,6 +112,7 @@ export class WorldConnection {
       if (this.stopped) return
       if (event.code === 4002) return this.set({ status: 'replaced', players: new Map(), media: null })
       if (event.code === 4003) return this.set({ status: 'unavailable', players: new Map(), media: null })
+      if (event.code === 4005) return this.set({ status: 'ended', players: new Map(), media: null })
       if (STOP_CODES.has(event.code)) return this.set({ status: 'left', players: new Map(), media: null })
       this.retry()
     }

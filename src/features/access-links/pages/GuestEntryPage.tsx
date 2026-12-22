@@ -9,7 +9,10 @@ import { FormField } from '@/components/ui/FormField'
 import { Input } from '@/components/ui/Input'
 import { Spinner } from '@/components/ui/Spinner'
 import { errorMessage, validationMessage } from '@/features/auth/utils/serverErrors'
-import { publicLinksApi } from '../api/accessLinksApi'
+import { ApiError } from '@/lib/api/client'
+import { guestKeys, publicLinksApi } from '../api/accessLinksApi'
+import { DeviceSetup } from '../components/DeviceSetup'
+import { GuestOffice } from '../components/GuestOffice'
 import type { GuestPermissions, JoinedGuest } from '../types'
 
 /** The guest token lives for this browser tab only, per link. */
@@ -23,11 +26,14 @@ function readStoredGuest(token: string): string | null {
   }
 }
 
+/** Shown to guests. Chat is left out: guests have no chat yet. */
+const FEATURES = ['microphone', 'camera', 'screen_share'] as const
+
 function FeatureList({ permissions }: { permissions: GuestPermissions }) {
   const { t } = useTranslation('links')
   return (
     <ul className="flex flex-wrap gap-2">
-      {(Object.keys(permissions) as (keyof GuestPermissions)[]).map((feature) => (
+      {FEATURES.map((feature) => (
         <li key={feature}>
           <Badge tone={permissions[feature] ? 'success' : 'neutral'}>{t(`permissions.${feature}`)}</Badge>
         </li>
@@ -37,18 +43,19 @@ function FeatureList({ permissions }: { permissions: GuestPermissions }) {
 }
 
 /**
- * Public guest link `/g/{token}`: preview → display name → (host approval) → inside.
- * A guest has no account and never becomes a member. The office map arrives with the world server.
+ * Public guest link `/g/{token}`: preview → display name → microphone and camera (while a host decides)
+ * → the link's room in the office. A guest has no account and never becomes a member.
  */
 export function GuestEntryPage() {
   const { t } = useTranslation('links')
   const { token = '' } = useParams()
   const [guestToken, setGuestToken] = useState<string | null>(() => readStoredGuest(token))
   const [name, setName] = useState('')
+  const [entered, setEntered] = useState(false)
 
   const preview = useQuery({ queryKey: ['guest-link', token], queryFn: () => publicLinksApi.guestPreview(token), retry: false, enabled: !guestToken })
   const session = useQuery({
-    queryKey: ['guest-session', guestToken],
+    queryKey: guestKeys.session(guestToken),
     enabled: !!guestToken,
     retry: false,
     queryFn: () => publicLinksApi.guestSession(guestToken ?? ''),
@@ -69,6 +76,7 @@ export function GuestEntryPage() {
   const leave = () => {
     window.sessionStorage.removeItem(storageKey(token))
     setGuestToken(null)
+    setEntered(false)
     join.reset()
   }
 
@@ -80,9 +88,16 @@ export function GuestEntryPage() {
     )
   }
 
-  if (guestToken && session.data) {
+  // A lost network keeps the visit; only the API's answer ends it.
+  const over = session.error instanceof ApiError && session.error.status === 410
+
+  if (guestToken && session.data && !over) {
     const { guest } = session.data
     const place = session.data.room?.name ?? session.data.workspace.name
+
+    if (entered && guest.status === 'approved') {
+      return <GuestOffice guestToken={guestToken} title={`${place} · ${session.data.organization.name}`} onLeave={() => setEntered(false)} />
+    }
 
     return (
       <div className="space-y-5">
@@ -100,8 +115,6 @@ export function GuestEntryPage() {
           <>
             <h1 className="text-2xl font-bold text-slate-900">{t('guestEntry.insideTitle', { name: guest.display_name })}</h1>
             <p className="text-sm text-slate-500">{t('guestEntry.insideBody', { place, organization: session.data.organization.name })}</p>
-            <FeatureList permissions={session.data.permissions} />
-            <Alert tone="info">{t('guestEntry.officeSoon')}</Alert>
           </>
         )}
         {guest.status === 'denied' && (
@@ -110,9 +123,17 @@ export function GuestEntryPage() {
             <p className="text-sm text-slate-500">{t('guestEntry.deniedBody')}</p>
           </>
         )}
-        <Button variant="outline" onClick={leave}>
-          {t('guestEntry.leave')}
-        </Button>
+        {guest.status !== 'denied' && <DeviceSetup permissions={session.data.permissions} />}
+        <div className="flex gap-2">
+          {guest.status === 'approved' && (
+            <Button className="flex-1" onClick={() => setEntered(true)}>
+              {t('guestEntry.enter')}
+            </Button>
+          )}
+          <Button variant="outline" onClick={leave}>
+            {t('guestEntry.leave')}
+          </Button>
+        </div>
       </div>
     )
   }

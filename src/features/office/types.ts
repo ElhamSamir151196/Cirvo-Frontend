@@ -47,7 +47,7 @@ export type PlayerStatus = 'available' | 'busy'
 export interface Player {
   id: string
   name: string
-  role: 'admin' | 'mentor' | 'student' | null
+  role: 'admin' | 'mentor' | 'student' | 'guest' | null
   x: number
   y: number
   dir: Direction

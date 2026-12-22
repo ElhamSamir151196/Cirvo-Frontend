@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type WebSocketRoute } from '@playwright/test'
 
 /** Phase 3 flows against a mocked API: rooms, access links and the public guest link. */
 
@@ -50,6 +50,9 @@ async function signedInAsAdmin(page: Page) {
   }, admin)
   await page.route('**/api/v1/auth/me', (route) => route.fulfill(ok(admin)))
 }
+
+// A fake camera and microphone, always allowed.
+test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] } })
 
 test.describe('Workspace & rooms (e2e)', () => {
   test('an admin creates a guest room, then a guest link for it', async ({ page }) => {
@@ -117,12 +120,53 @@ test.describe('Workspace & rooms (e2e)', () => {
       route.fulfill(ok({ ...destination, permissions, requires_approval: false, expires_at: null, spots_left: 5 })),
     )
     await page.route(`**/api/v1/guest-links/${token}/join`, (route) => route.fulfill({ status: 201, ...ok({ ...destination, guest, token: 'guest-secret', permissions }) }))
-    await page.route('**/api/v1/guest-session', (route) => route.fulfill(ok({ ...destination, guest, permissions })))
+    let revoked = false
+    await page.route('**/api/v1/guest-session', (route) =>
+      route.fulfill(revoked ? { status: 410, json: { success: false, code: 'link_unavailable', message: 'This link was revoked.' } } : ok({ ...destination, guest, permissions })),
+    )
+    const room = { id: 'r2', slug: 'guest-booth', name: 'Guest booth', type: 'meeting', color: 'blue', is_private: false, capacity: null, area: { x: 1, y: 1, width: 4, height: 2 }, can_enter: true }
+    await page.route('**/api/v1/guest-session/world', (route) =>
+      route.fulfill(ok({ workspace: destination.workspace, version: 'v1', width: 6, height: 4, tile_size: 32, source: 'generated', collision: ['######', '#....#', '#....#', '######'], rooms: [room], furniture: [], spawn: { x: 2, y: 1 } })),
+    )
+    const guestHeaders: string[] = []
+    await page.route('**/api/v1/guest-session/world/ticket', async (route) => {
+      guestHeaders.push((await route.request().headerValue('x-guest-token')) ?? '')
+      await route.fulfill(ok({ ticket: 'guest-ticket', expires_at: '2099-01-01T00:00:00Z', url: 'ws://world.test' }))
+    })
+    const sockets: WebSocketRoute[] = []
+    await page.routeWebSocket('ws://world.test/**', (ws) => {
+      sockets.push(ws)
+      const person = (id: string, name: string, role: string, x: number) => ({ id, name, role, x, y: 1, dir: 'down', room: 'r2', status: 'available', idle: false, space: null })
+      ws.onMessage((raw) => {
+        if (JSON.parse(String(raw)).type === 'auth') ws.send(JSON.stringify({ type: 'welcome', you: 'g1', version: 'v1', players: [person('g1', 'Nadia', 'guest', 2), person('u1', 'Ali Hassan', 'admin', 3)] }))
+      })
+    })
 
     await page.goto(`/g/${token}`)
     await expect(page.getByRole('heading', { name: 'Join Masar HQ as a guest' })).toBeVisible()
     await page.getByLabel('Your name').fill('Nadia')
     await page.getByRole('button', { name: 'Join' }).click()
     await expect(page.getByRole('heading', { name: "You're in, Nadia" })).toBeVisible()
+
+    // Before entering: both off; turn the camera on, see the preview, leave the microphone off.
+    await expect(page.getByRole('switch', { name: 'Microphone' })).not.toBeChecked()
+    await page.getByRole('switch', { name: 'Camera' }).click()
+    await expect.poll(() => page.getByLabel('Your camera preview').evaluate((video: HTMLVideoElement) => video.videoWidth)).toBeGreaterThan(0)
+
+    await page.getByRole('button', { name: 'Enter the room' }).click()
+    await expect(page.getByTestId('you-are-in')).toContainText('Guest booth')
+    await expect(page.getByTestId('online-list')).toContainText('Ali Hassan')
+    expect(new Set(guestHeaders)).toEqual(new Set(['guest-secret']))
+    const bar = page.getByRole('toolbar', { name: 'Office controls' })
+    await expect(bar.getByRole('button', { name: 'Camera' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(bar.getByRole('button', { name: 'Microphone' })).toHaveAttribute('aria-pressed', 'false')
+
+    // Leaving goes back to the check page; then the host revokes the link while the guest is inside.
+    await bar.getByRole('button', { name: 'Leave' }).click()
+    await page.getByRole('button', { name: 'Enter the room' }).click()
+    await expect(page.getByTestId('you-are-in')).toBeVisible()
+    revoked = true
+    await sockets.at(-1)!.close({ code: 4005, reason: 'access_ended' })
+    await expect(page.getByRole('heading', { name: 'Your guest visit has ended' })).toBeVisible()
   })
 })

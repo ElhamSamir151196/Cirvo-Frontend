@@ -99,6 +99,8 @@ test.describe('Authentication (e2e)', () => {
 
     await page.goto('/login')
     await page.getByRole('link', { name: 'Forgot password?' }).click()
+    // The sign-in page has a phone field too: wait for this page before filling it.
+    await expect(page.getByRole('button', { name: 'Send code' })).toBeVisible()
     await page.getByLabel('Phone number').fill('1112223334')
     await page.getByRole('button', { name: 'Send code' }).click()
 

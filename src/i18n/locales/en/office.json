@@ -52,6 +52,11 @@
       "title": "You left the office",
       "body": "Your time in the office has stopped counting.",
       "action": "Enter again"
+    },
+    "ended": {
+      "title": "Your visit has ended",
+      "body": "The host closed the link, or its time is up.",
+      "action": "Try again"
     }
   },
   "media": {
@@ -77,5 +82,6 @@
       "permission": "The browser blocked your microphone or camera. Allow it from the lock icon in the address bar, then try again.",
       "device": "No microphone or camera was found, or another app is using it."
     }
-  }
+  },
+  "guest": "guest"
 }
