@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { WorldModel, WorldTicket } from '../types'
 import { Geometry } from '../world/geometry'
-import { WorldConnection, type WorldState } from '../world/WorldConnection'
+import { initialWorldState, WorldConnection } from '../world/WorldConnection'
 
 /** How someone gets into the office: members with their account, guests with their guest token. Keep it stable (useMemo). */
 export interface WorldSource {
@@ -10,7 +10,6 @@ export interface WorldSource {
   onWorldUpdated: () => void
 }
 
-const idle: WorldState = { status: 'connecting', you: null, players: new Map(), version: null, media: null }
 const noop = () => () => {}
 
 /**
@@ -38,7 +37,7 @@ export function useWorldConnection(source: WorldSource | null, world: WorldModel
     if (connection && geometry) connection.setGeometry(geometry)
   }, [connection, geometry])
 
-  const state = useSyncExternalStore(connection?.subscribe ?? noop, connection?.getState ?? (() => idle))
+  const state = useSyncExternalStore(connection?.subscribe ?? noop, connection?.getState ?? (() => initialWorldState))
 
   return { connection, state, geometry, restart: () => setGeneration((value) => value + 1) }
 }

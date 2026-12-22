@@ -1,4 +1,4 @@
-import type { Direction, MediaSpace, Player, PlayerStatus, ServerMessage, WorldTicket } from '../types'
+import type { ChatMessage, ChatRefusal, Direction, MediaSpace, Player, PlayerStatus, ServerMessage, WorldTicket } from '../types'
 import { STEPS, type Geometry } from './geometry'
 
 export type ConnectionStatus =
@@ -24,7 +24,13 @@ export interface WorldState {
   version: string | null
   /** The conversation you are in (with a fresh pass each time it changes). */
   media: MediaSpace | null
+  /** Room messages received since you came in, every room you were in, oldest first. */
+  chat: ChatMessage[]
+  /** Why your last message wasn't sent. */
+  chatRefusal: ChatRefusal | null
 }
+
+export const initialWorldState: WorldState = { status: 'connecting', you: null, players: new Map(), version: null, media: null, chat: [], chatRefusal: null }
 
 export interface SocketLike {
   readonly readyState: number
@@ -46,6 +52,7 @@ export interface WorldConnectionOptions {
 }
 
 const OPEN = 1
+const KEPT_MESSAGES = 200
 const STOP_CODES = new Set([1000, 4000, 4002, 4003])
 
 /**
@@ -53,7 +60,7 @@ const STOP_CODES = new Set([1000, 4000, 4002, 4003])
  * Own steps are shown immediately (prediction) and put back when the server answers `rejected`.
  */
 export class WorldConnection {
-  private state: WorldState = { status: 'connecting', you: null, players: new Map(), version: null, media: null }
+  private state: WorldState = initialWorldState
   private readonly listeners = new Set<() => void>()
   private socket: SocketLike | null = null
   private seq = 0
@@ -159,6 +166,14 @@ export class WorldConnection {
     this.send({ type: 'media_pass' })
   }
 
+  /** Writes to the people in your room; it shows when the server passes it on. False when offline. */
+  sendChat(text: string): boolean {
+    if (this.state.status !== 'online' || this.socket?.readyState !== OPEN) return false
+    if (this.state.chatRefusal) this.set({ chatRefusal: null })
+    this.send({ type: 'chat', text })
+    return true
+  }
+
   setIdle(idle: boolean) {
     if (this.wanted.idle === idle) return
     this.wanted.idle = idle
@@ -207,6 +222,12 @@ export class WorldConnection {
         }
         return this.set({ players })
       }
+      case 'chat': {
+        const { type: _type, ...chat } = message
+        return this.set({ chat: [...this.state.chat, chat].slice(-KEPT_MESSAGES) })
+      }
+      case 'chat_refused':
+        return this.set({ chatRefusal: message.reason })
       case 'world_updated':
         this.set({ version: message.version })
         return this.options.onWorldUpdated?.(message.version)

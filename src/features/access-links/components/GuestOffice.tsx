@@ -14,7 +14,7 @@ import { guestKeys, guestOfficeApi, isGuestOfficeUnavailable } from '../api/acce
 import { guestMediaStorage } from '../guestDevices'
 
 /** The office for a guest: full screen, their one room, with the microphone and camera as chosen before entering. */
-export function GuestOffice({ guestToken, title, onLeave }: { guestToken: string; title: string; onLeave: () => void }) {
+export function GuestOffice({ guestToken, title, canChat, onLeave }: { guestToken: string; title: string; canChat: boolean; onLeave: () => void }) {
   const { t } = useTranslation('links')
   const queryClient = useQueryClient()
   const world = useQuery({ queryKey: guestKeys.world(guestToken), queryFn: () => guestOfficeApi.world(guestToken) })
@@ -63,6 +63,7 @@ export function GuestOffice({ guestToken, title, onLeave }: { guestToken: string
         media={mediaState}
         session={session}
         walkTo={walkTo}
+        canChat={canChat}
         onRetry={restart}
         onLeave={onLeave}
       />

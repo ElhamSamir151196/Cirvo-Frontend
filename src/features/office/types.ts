@@ -84,6 +84,21 @@ export interface MediaToken {
   allowed: MediaPermissions
 }
 
+/** A message in a room, live only (the world server keeps nothing). */
+export interface ChatMessage {
+  id: string
+  from: string
+  name: string
+  room: string
+  text: string
+  at: number
+}
+
+export type ChatRefusal = 'no_room' | 'not_allowed' | 'too_fast'
+
+/** The world server's limit. */
+export const MAX_CHAT_LENGTH = 500
+
 /** Messages from the world server (see the Cirvo-World README, "Protocol"). */
 export type ServerMessage =
   | { type: 'welcome'; you: string; version: string; players: Player[] }
@@ -95,5 +110,7 @@ export type ServerMessage =
   | { type: 'world_updated'; version: string }
   | { type: 'media'; space: MediaSpace | null }
   | { type: 'spaces'; players: Record<string, string | null> }
+  | ({ type: 'chat' } & ChatMessage)
+  | { type: 'chat_refused'; reason: ChatRefusal }
   | { type: 'pong' }
   | { type: 'error'; code: string }

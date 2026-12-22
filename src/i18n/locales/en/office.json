@@ -83,5 +83,22 @@
       "device": "No microphone or camera was found, or another app is using it."
     }
   },
-  "guest": "guest"
+  "guest": "guest",
+  "chat": {
+    "title": "{{room}} chat",
+    "button": "Room chat",
+    "buttonUnread_one": "Room chat, {{count}} new message",
+    "buttonUnread_other": "Room chat, {{count}} new messages",
+    "close": "Close chat",
+    "messages": "Messages",
+    "hint": "Only people in this room see this chat. Messages aren't saved.",
+    "you": "You",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "refused": {
+      "no_room": "Walk into a room to chat with the people in it.",
+      "not_allowed": "The host didn't allow chat for this link.",
+      "too_fast": "Your last message wasn't sent: you're writing too fast. Wait a few seconds and send it again."
+    }
+  }
 }

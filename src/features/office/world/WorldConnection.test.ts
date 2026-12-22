@@ -45,6 +45,23 @@ describe('WorldConnection', () => {
     expect([...connection.getState().players.keys()]).toEqual(['u1', 'u3'])
   })
 
+  it('sends and collects room messages', async () => {
+    const connection = connect()
+    expect(connection.sendChat('Too early')).toBe(false)
+    const socket = await online(connection)
+
+    expect(connection.sendChat('Hello')).toBe(true)
+    expect(socket.sent.at(-1)).toEqual({ type: 'chat', text: 'Hello' })
+    const message = { id: 'c1', from: 'u2', name: 'Omar Haddad', room: 'r-studio', text: 'Hi', at: 1 }
+    socket.receive({ type: 'chat', ...message })
+    expect(connection.getState().chat).toEqual([message])
+
+    socket.receive({ type: 'chat_refused', reason: 'too_fast' })
+    expect(connection.getState().chatRefusal).toBe('too_fast')
+    connection.sendChat('Again')
+    expect(connection.getState().chatRefusal).toBeNull()
+  })
+
   it('shows own steps at once and follows the server on conflicts', async () => {
     const connection = connect()
     const socket = await online(connection)

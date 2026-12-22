@@ -7,6 +7,8 @@ import type { MediaSession, MediaState } from '../media/MediaSession'
 import type { WorldModel } from '../types'
 import type { Geometry } from '../world/geometry'
 import type { WorldConnection, WorldState } from '../world/WorldConnection'
+import { useRoomChat } from '../hooks/useRoomChat'
+import { ChatPanel } from './ChatPanel'
 import { ConnectionNotice } from './ConnectionNotice'
 import { ControlBar } from './ControlBar'
 import { MediaStage } from './MediaStage'
@@ -25,15 +27,18 @@ interface OfficeStageProps {
   walkTo: (x: number, y: number) => boolean
   onRetry: () => void
   onLeave: () => void
+  /** False for guests whose link doesn't allow chat. */
+  canChat?: boolean
   resetKey?: number
   className?: string
 }
 
 /** The office itself: map, who is online, your conversation and the control bar. Used by members and guests. */
-export function OfficeStage({ world, geometry, connection, state, media, session, walkTo, onRetry, onLeave, resetKey = 0, className }: OfficeStageProps) {
+export function OfficeStage({ world, geometry, connection, state, media, session, walkTo, onRetry, onLeave, canChat = true, resetKey = 0, className }: OfficeStageProps) {
   const { t } = useTranslation('office')
   const players = useMemo(() => [...state.players.values()], [state.players])
   const speaking = useMemo(() => new Set(media.participants.filter((participant) => participant.speaking).map((participant) => participant.identity)), [media.participants])
+  const chat = useRoomChat(state, canChat)
   const me = state.you ? state.players.get(state.you) : undefined
   const here = (me?.room && world?.rooms.find((room) => room.id === me.room)?.name) || t('hallway')
 
@@ -69,8 +74,12 @@ export function OfficeStage({ world, geometry, connection, state, media, session
               {t(`media.problem.${media.problem}`)}
             </Notice>
           )}
-          <ControlBar status={me?.status ?? 'available'} onStatus={(status) => connection?.setStatus(status)} onLeave={onLeave} media={media} session={session} />
-          <p className="absolute end-4 bottom-4 hidden max-w-56 rounded-xl bg-slate-900/80 p-3 text-xs text-white/80 shadow-lg backdrop-blur xl:block">{t('hint')}</p>
+          <ControlBar status={me?.status ?? 'available'} onStatus={(status) => connection?.setStatus(status)} onLeave={onLeave} media={media} session={session} chat={{ open: chat.open, unread: chat.unread, toggle: chat.toggle, blocked: !canChat ? t('chat.refused.not_allowed') : !chat.room ? t('chat.refused.no_room') : null }} />
+          {chat.open ? (
+            <ChatPanel key={chat.room} roomName={here} messages={chat.messages} you={state.you} refusal={state.chatRefusal} onSend={(text) => connection?.sendChat(text) ?? false} onClose={chat.toggle} />
+          ) : (
+            <p className="absolute end-4 bottom-4 hidden max-w-56 rounded-xl bg-slate-900/80 p-3 text-xs text-white/80 shadow-lg backdrop-blur xl:block">{t('hint')}</p>
+          )}
         </>
       )}
 

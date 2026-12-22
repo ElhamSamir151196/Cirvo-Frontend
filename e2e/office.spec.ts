@@ -135,11 +135,14 @@ test.describe('Workspace & rooms (e2e)', () => {
       await route.fulfill(ok({ ticket: 'guest-ticket', expires_at: '2099-01-01T00:00:00Z', url: 'ws://world.test' }))
     })
     const sockets: WebSocketRoute[] = []
+    let chats = 0
     await page.routeWebSocket('ws://world.test/**', (ws) => {
       sockets.push(ws)
       const person = (id: string, name: string, role: string, x: number) => ({ id, name, role, x, y: 1, dir: 'down', room: 'r2', status: 'available', idle: false, space: null })
       ws.onMessage((raw) => {
-        if (JSON.parse(String(raw)).type === 'auth') ws.send(JSON.stringify({ type: 'welcome', you: 'g1', version: 'v1', players: [person('g1', 'Nadia', 'guest', 2), person('u1', 'Ali Hassan', 'admin', 3)] }))
+        const message = JSON.parse(String(raw))
+        if (message.type === 'chat') ws.send(JSON.stringify({ type: 'chat', id: `c${++chats}`, from: 'g1', name: 'Nadia', room: 'r2', text: message.text, at: 1000 + chats }))
+        if (message.type === 'auth') ws.send(JSON.stringify({ type: 'welcome', you: 'g1', version: 'v1', players: [person('g1', 'Nadia', 'guest', 2), person('u1', 'Ali Hassan', 'admin', 3)] }))
       })
     })
 
@@ -161,6 +164,19 @@ test.describe('Workspace & rooms (e2e)', () => {
     const bar = page.getByRole('toolbar', { name: 'Office controls' })
     await expect(bar.getByRole('button', { name: 'Camera' })).toHaveAttribute('aria-pressed', 'true')
     await expect(bar.getByRole('button', { name: 'Microphone' })).toHaveAttribute('aria-pressed', 'false')
+
+    // Room chat: a new message shows on the button; typing WASD letters writes, it doesn't walk.
+    sockets.at(-1)!.send(JSON.stringify({ type: 'chat', id: 'h1', from: 'u1', name: 'Ali Hassan', room: 'r2', text: 'Welcome, Nadia', at: 1000 }))
+    await bar.getByRole('button', { name: 'Room chat, 1 new message' }).click()
+    const chat = page.getByTestId('room-chat')
+    await expect(chat).toContainText('Welcome, Nadia')
+    await chat.getByLabel('Write a message').pressSequentially('was here')
+    await page.keyboard.press('Enter')
+    await expect(chat.getByRole('listitem').last()).toContainText('was here')
+    await expect(chat.getByLabel('Write a message')).toHaveValue('')
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/guest-chat.png` })
+    await chat.getByRole('button', { name: 'Close chat' }).click()
+    await expect(bar.getByRole('button', { name: 'Room chat', exact: true })).toHaveAttribute('aria-pressed', 'false')
 
     // Leaving goes back to the check page; then the host revokes the link while the guest is inside.
     await bar.getByRole('button', { name: 'Leave' }).click()

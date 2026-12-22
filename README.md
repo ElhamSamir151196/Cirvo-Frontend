@@ -169,7 +169,7 @@ How it works:
 | Route | Who | Screen |
 |---|---|---|
 | `/app` | signed in | Dashboard shell + overview |
-| `/app/members` | `members.view` | Members table, tabs per role, team filter, search, inline role/team change, suspend / remove / revoke sessions, invite modal (with links to copy), pending invites (copy link, resend, revoke), teams |
+| `/app/members` | `members.view` | Members table, tabs per role, team filter, search, inline role/team change, suspend / remove / revoke sessions, invite modal, pending invites (copy link, resend, revoke), teams |
 | `/app/audit-log` | `audit.view` | Timeline: translated sentence + before → after chips + reason |
 | `/app/preferences` | `settings.manage` | Attendance policy and appearance & security switches (saves only changed fields) |
 | `/invite/:token` | public | SMS invitation link: create account, or enter the existing account's password |
@@ -303,7 +303,12 @@ the same for everyone, so Arabic and English users see each other in the same pl
 full screen and without an account. Before entering they see their camera and choose whether the
 microphone and camera start on (both start off); what the link or the room doesn't allow stays locked,
 and the API refuses it too. They can't leave the room and only see the people in it. Revoking the link
-disconnects them within 30 seconds. Guests have no chat yet.
+disconnects them within 30 seconds.
+
+**Room chat.** The message button in the control bar opens a chat with the people in the room you are in,
+members and guests together. It goes through the world server and is live only: nothing is saved, newcomers
+don't see earlier messages, and leaving the office clears it. There is no chat in the hallway. Guests need
+**Chat** switched on in their link; without it they neither write nor receive room messages.
 
 ## Audio, video & screen sharing (Phase 9)
 

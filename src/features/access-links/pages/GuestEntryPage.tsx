@@ -26,8 +26,7 @@ function readStoredGuest(token: string): string | null {
   }
 }
 
-/** Shown to guests. Chat is left out: guests have no chat yet. */
-const FEATURES = ['microphone', 'camera', 'screen_share'] as const
+const FEATURES = ['microphone', 'camera', 'screen_share', 'chat'] as const
 
 function FeatureList({ permissions }: { permissions: GuestPermissions }) {
   const { t } = useTranslation('links')
@@ -96,7 +95,7 @@ export function GuestEntryPage() {
     const place = session.data.room?.name ?? session.data.workspace.name
 
     if (entered && guest.status === 'approved') {
-      return <GuestOffice guestToken={guestToken} title={`${place} · ${session.data.organization.name}`} onLeave={() => setEntered(false)} />
+      return <GuestOffice guestToken={guestToken} title={`${place} · ${session.data.organization.name}`} canChat={session.data.permissions.chat} onLeave={() => setEntered(false)} />
     }
 
     return (

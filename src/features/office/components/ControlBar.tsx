@@ -4,8 +4,18 @@ import { cn } from '@/lib/utils/cn'
 import type { MediaSession, MediaState } from '../media/MediaSession'
 import type { PlayerStatus } from '../types'
 
-/** Bottom bar of the office: leave, microphone, camera, screen sharing and your status. */
-export function ControlBar({ status, onStatus, onLeave, media, session }: { status: PlayerStatus; onStatus: (status: PlayerStatus) => void; onLeave: () => void; media: MediaState; session: MediaSession | null }) {
+interface ControlBarProps {
+  status: PlayerStatus
+  onStatus: (status: PlayerStatus) => void
+  onLeave: () => void
+  media: MediaState
+  session: MediaSession | null
+  /** `blocked`: why the room chat can't be used right now. */
+  chat: { open: boolean; unread: number; blocked: string | null; toggle: () => void }
+}
+
+/** Bottom bar of the office: leave, microphone, camera, screen sharing, room chat and your status. */
+export function ControlBar({ status, onStatus, onLeave, media, session, chat }: ControlBarProps) {
   const { t } = useTranslation('office')
   const connected = media.status === 'connected'
 
@@ -47,6 +57,25 @@ export function ControlBar({ status, onStatus, onLeave, media, session }: { stat
           <Icon name={control.on ? control.icon : control.offIcon} className="size-4" />
         </button>
       ))}
+      <button
+        type="button"
+        onClick={chat.toggle}
+        disabled={!!chat.blocked}
+        aria-label={chat.unread > 0 ? t('chat.buttonUnread', { count: chat.unread }) : t('chat.button')}
+        aria-pressed={chat.open}
+        title={chat.blocked ?? t('chat.button')}
+        className={cn(
+          'relative inline-flex size-9 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:text-white/30',
+          !chat.blocked && (chat.open ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-white/80 hover:bg-white/15'),
+        )}
+      >
+        <Icon name="message" className="size-4" />
+        {chat.unread > 0 && (
+          <span className="absolute -end-1 -top-1 min-w-4 rounded-full bg-red-500 px-1 text-center text-[10px] leading-4 font-semibold text-white" aria-hidden="true">
+            {chat.unread > 9 ? '9+' : chat.unread}
+          </span>
+        )}
+      </button>
       <button
         type="button"
         onClick={() => onStatus(status === 'busy' ? 'available' : 'busy')}
