@@ -1,7 +1,8 @@
-import { lazy, Suspense, useMemo, type ReactNode } from 'react'
+import { Suspense, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Spinner } from '@/components/ui/Spinner'
 import { cn } from '@/lib/utils/cn'
+import { lazyWithReload } from '@/lib/utils/lazyWithReload'
 import type { MediaSession, MediaState } from '../media/MediaSession'
 import type { WorldModel } from '../types'
 import type { Geometry } from '../world/geometry'
@@ -12,7 +13,7 @@ import { MediaStage } from './MediaStage'
 import { OnlineList } from './OnlineList'
 
 // PixiJS is large: it is loaded only when someone opens the office.
-const OfficeCanvas = lazy(() => import('./OfficeCanvas'))
+const OfficeCanvas = lazyWithReload(() => import('./OfficeCanvas'))
 
 interface OfficeStageProps {
   world: WorldModel | undefined

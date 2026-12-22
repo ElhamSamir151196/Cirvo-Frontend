@@ -55,7 +55,8 @@ npm run dev                 # http://localhost:5173
 
 The repo is connected to Vercel; every push to `main` deploys. `vercel.json` sends every path
 (`/pricing`, `/app/...`) to `index.html` so links and refreshes open the right page, and caches the
-hashed files in `/assets` for a year.
+hashed files in `/assets` for a year. A deployment removes the old files: a missing one answers 404, and
+a tab left open on the old version reloads itself once (`lazyWithReload`).
 
 The `VITE_*` values are read **at build time**: set them in Vercel → Project → Settings → Environment
 Variables, then redeploy. Until the API is hosted they fall back to `localhost`, so the website pages work

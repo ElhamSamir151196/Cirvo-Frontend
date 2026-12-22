@@ -93,6 +93,33 @@ async function fakeWorld(page: Page) {
 }
 
 test.describe('Virtual office (e2e)', () => {
+  test('a tab left open across a deployment reloads itself to get the new files', async ({ page }) => {
+    await signIn(page)
+    await fakeWorld(page)
+    let requests = 0
+    await page.route('**/OfficeCanvas*', (route) => (++requests === 1 ? route.fulfill({ status: 404, body: '' }) : route.continue()))
+    await page.goto('/app/office')
+
+    await expect(page.getByRole('application').or(page.locator('canvas')).first()).toBeVisible()
+    await expect(page.getByTestId('online-list')).toContainText('Omar Haddad')
+    expect(requests).toBeGreaterThan(1)
+  })
+
+  test('a file that stays missing shows an error page, not an endless reload', async ({ page }) => {
+    await signIn(page)
+    await fakeWorld(page)
+    let requests = 0
+    await page.route('**/OfficeCanvas*', (route) => {
+      requests++
+      return route.fulfill({ status: 404, body: '' })
+    })
+    await page.goto('/app/office')
+
+    await expect(page.getByRole('heading', { name: 'Something went wrong' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible()
+    expect(requests).toBe(2)
+  })
+
   test('a student enters, sees who is here and walks into a room', async ({ page }) => {
     await signIn(page)
     const server = await fakeWorld(page)

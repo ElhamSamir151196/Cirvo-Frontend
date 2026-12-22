@@ -16,6 +16,9 @@
     "version": "Version {{version}}"
   },
   "errors": {
+    "crashTitle": "Something went wrong",
+    "crashBody": "This page could not be loaded. Reload it to try again.",
+    "reload": "Reload",
     "notFoundTitle": "Page not found",
     "notFoundBody": "The page you are looking for does not exist.",
     "backHome": "Back to home"

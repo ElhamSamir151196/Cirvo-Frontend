@@ -41,6 +41,7 @@ import { PricingPage } from '@/features/site/pages/PricingPage'
 import { SecurityPage } from '@/features/site/pages/SecurityPage'
 import { SiteHomePage } from '@/features/site/pages/SiteHomePage'
 import { HomePage } from '@/pages/HomePage'
+import { ErrorPage } from '@/pages/ErrorPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 /**
@@ -135,4 +136,4 @@ export const routes = [
   },
 ]
 
-export const router = createBrowserRouter(routes)
+export const router = createBrowserRouter([{ errorElement: <ErrorPage />, children: routes }])
