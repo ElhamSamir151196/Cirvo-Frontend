@@ -116,7 +116,8 @@ test.describe('Virtual office (e2e)', () => {
     })
     await page.goto('/app/office')
 
-    await expect(page.getByRole('heading', { name: 'Something went wrong' })).toBeVisible()
+    // Loads twice as well, see above.
+    await expect(page.getByRole('heading', { name: 'Something went wrong' })).toBeVisible({ timeout: 20_000 })
     await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible()
     expect(requests).toBe(2)
   })

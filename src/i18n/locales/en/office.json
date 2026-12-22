@@ -81,7 +81,10 @@
     "problem": {
       "permission": "The browser blocked your microphone or camera. Allow it from the lock icon in the address bar, then try again.",
       "device": "No microphone or camera was found, or another app is using it."
-    }
+    },
+    "stopSharing": "Stop sharing",
+    "fullScreen": "Full screen",
+    "exitFullScreen": "Exit full screen"
   },
   "guest": "guest",
   "chat": {
