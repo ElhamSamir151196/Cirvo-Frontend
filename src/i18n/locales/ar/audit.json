@@ -59,6 +59,7 @@
     "attendance.correction_rejected": "{{actor}} رفض تعديل حضور {{subject}}",
     "report_schedule.created": "{{actor}} جدول تقريرًا بالبريد",
     "report_schedule.deleted": "{{actor}} أوقف تقريرًا بالبريد",
+    "report_schedule.sent_now": "{{actor}} أرسل تقريرًا بالبريد الآن",
     "channel.created": "{{actor}} أنشأ قناة {{subject}}",
     "channel.updated": "{{actor}} عدّل قناة {{subject}}",
     "channel.archived": "{{actor}} أرشف قناة {{subject}}",

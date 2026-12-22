@@ -67,6 +67,11 @@
     "active": "Active schedules",
     "nextRun": "Next: {{when}}",
     "remove": "Stop",
+    "sendNow": "Send now",
+    "sendNowLabel": "Send the {{frequency}} schedule now",
+    "sentNow": "Report sent to {{recipients}}.",
+    "sendNowFailed": "The report could not be sent. {{error}}",
+    "sendNowError": "The report could not be sent.",
     "removeLabel": "Stop the {{frequency}} schedule",
     "deliveries": "Recent sends",
     "status": {

@@ -51,7 +51,7 @@ export function useReportSchedules(enabled = true) {
   })
 }
 
-function useScheduleMutation<TInput>(request: (input: TInput) => Promise<unknown>) {
+function useScheduleMutation<TInput, TResult>(request: (input: TInput) => Promise<TResult>) {
   const org = useOrganizationKey()
   const queryClient = useQueryClient()
 
@@ -60,5 +60,9 @@ function useScheduleMutation<TInput>(request: (input: TInput) => Promise<unknown
 
 export const useCreateReportSchedule = () =>
   useScheduleMutation(async (input: { frequency: ReportPeriod; recipients: string }) => (await apiClient.post<ApiResponse<ReportSchedule>>('/reports/schedules', input)).data)
+
+/** Sends a schedule's report right away. Resolves with the delivery, which may have `failed`. */
+export const useSendReportNow = () =>
+  useScheduleMutation(async (id: string) => (await apiClient.post<ApiResponse<ReportDelivery>>(`/reports/schedules/${id}/send`)).data.data)
 
 export const useDeleteReportSchedule = () => useScheduleMutation(async (id: string) => (await apiClient.delete(`/reports/schedules/${id}`)).data)

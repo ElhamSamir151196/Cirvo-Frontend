@@ -59,6 +59,7 @@
     "attendance.correction_rejected": "{{actor}} rejected an attendance edit for {{subject}}",
     "report_schedule.created": "{{actor}} scheduled an email report",
     "report_schedule.deleted": "{{actor}} stopped an email report",
+    "report_schedule.sent_now": "{{actor}} sent an email report now",
     "channel.created": "{{actor}} created the channel {{subject}}",
     "channel.updated": "{{actor}} updated the channel {{subject}}",
     "channel.archived": "{{actor}} archived the channel {{subject}}",

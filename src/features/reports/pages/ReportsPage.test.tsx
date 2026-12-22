@@ -78,6 +78,7 @@ describe('ReportsPage', () => {
     useAuthStore.getState().signIn(adminSession(['reports.view', 'reports.export']))
     const bodies: unknown[] = []
     let schedules: unknown[] = []
+    let sends = 0
     server.use(
       http.get(`${env.apiUrl}/reports/attendance`, () => HttpResponse.json(ok(reportFixture()))),
       http.get(`${env.apiUrl}/reports/schedules`, () =>
@@ -89,6 +90,11 @@ describe('ReportsPage', () => {
         if (body.recipients === 'nope') return HttpResponse.json(errorBody('validation_error', 'Invalid', { 'recipients.0': ['The recipients.0 field must be a valid email address.'] }), { status: 422 })
         schedules = [{ id: 'x', frequency: 'weekly', recipients: ['ops@acme.test'], team: null, next_run_at: '2026-12-05T05:00:00Z', last_sent_at: null }]
         return HttpResponse.json(ok(schedules[0]), { status: 201 })
+      }),
+      http.post(`${env.apiUrl}/reports/schedules/x/send`, () => {
+        sends += 1
+        const failed = sends === 1
+        return HttpResponse.json(ok({ id: `s${sends}`, schedule_id: 'x', from: '2026-11-21', to: '2026-11-27', recipients: ['ops@acme.test'], status: failed ? 'failed' : 'sent', error: failed ? 'BREVO_API_KEY is not set.' : null, created_at: '2026-12-01T09:00:00Z' }))
       }),
     )
     renderWithProviders(<ReportsPage />)
@@ -109,5 +115,12 @@ describe('ReportsPage', () => {
     expect(await within(dialog).findByText('Report scheduled.')).toBeInTheDocument()
     expect(bodies.at(-1)).toEqual({ frequency: 'weekly', recipients: 'ops@acme.test' })
     expect(await within(dialog).findByTestId('report-schedule')).toHaveTextContent('Weekly (last week\'s report)')
+
+    // "Send now" reports a failed delivery as a failure, and a good one as sent.
+    const sendNow = () => within(dialog).getByRole('button', { name: "Send the Weekly (last week's report) schedule now" })
+    await userEvent.click(sendNow())
+    expect(await within(dialog).findByText('The report could not be sent. BREVO_API_KEY is not set.')).toBeInTheDocument()
+    await userEvent.click(sendNow())
+    expect(await within(dialog).findByText('Report sent to ops@acme.test.')).toBeInTheDocument()
   })
 })

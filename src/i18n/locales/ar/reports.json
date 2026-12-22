@@ -75,6 +75,11 @@
     "active": "الجداول النشطة",
     "nextRun": "التالي: {{when}}",
     "remove": "إيقاف",
+    "sendNow": "إرسال الآن",
+    "sendNowLabel": "إرسال جدول {{frequency}} الآن",
+    "sentNow": "تم إرسال التقرير إلى {{recipients}}.",
+    "sendNowFailed": "تعذّر إرسال التقرير. {{error}}",
+    "sendNowError": "تعذّر إرسال التقرير.",
     "removeLabel": "إيقاف جدول {{frequency}}",
     "deliveries": "آخر الإرسالات",
     "status": {

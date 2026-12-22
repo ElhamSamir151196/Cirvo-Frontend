@@ -8,7 +8,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
 import { errorMessage, validationMessage } from '@/features/auth/utils/serverErrors'
 import { cn } from '@/lib/utils/cn'
-import { useCreateReportSchedule, useDeleteReportSchedule, useReportSchedules } from '../api/reportsApi'
+import { useCreateReportSchedule, useDeleteReportSchedule, useReportSchedules, useSendReportNow } from '../api/reportsApi'
 import type { ReportPeriod } from '../types'
 
 const FREQUENCIES: ReportPeriod[] = ['daily', 'weekly', 'monthly']
@@ -26,6 +26,7 @@ export function EmailScheduleModal({ initialFrequency, onClose }: { initialFrequ
   const schedules = useReportSchedules()
   const create = useCreateReportSchedule()
   const remove = useDeleteReportSchedule()
+  const sendNow = useSendReportNow()
 
   const recipientsError = validationMessage(create.error, 'recipients') ?? validationMessage(create.error, 'recipients.0')
 
@@ -90,6 +91,9 @@ export function EmailScheduleModal({ initialFrequency, onClose }: { initialFrequ
       {!!schedules.data?.schedules.length && (
         <section className="mt-6 space-y-2">
           <h3 className="text-sm font-semibold text-slate-800">{t('schedule.active')}</h3>
+          {sendNow.data?.status === 'sent' && <Alert tone="success">{t('schedule.sentNow', { recipients: sendNow.data.recipients.join(', ') })}</Alert>}
+          {sendNow.data?.status === 'failed' && <Alert>{t('schedule.sendNowFailed', { error: sendNow.data.error ?? '' })}</Alert>}
+          {sendNow.error && <Alert>{errorMessage(sendNow.error, t('schedule.sendNowError'))}</Alert>}
           <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
             {schedules.data.schedules.map((schedule) => (
               <li key={schedule.id} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm" data-testid="report-schedule">
@@ -98,15 +102,27 @@ export function EmailScheduleModal({ initialFrequency, onClose }: { initialFrequ
                   <p className="truncate text-xs text-slate-500">{schedule.recipients.join(', ')}</p>
                   <p className="text-xs text-slate-500">{t('schedule.nextRun', { when: formatMoment(schedule.next_run_at, language) })}</p>
                 </div>
-                <Button
-                  variant="ghost"
-                  className="h-8 px-3 text-xs text-red-600"
-                  loading={remove.isPending && remove.variables === schedule.id}
-                  onClick={() => remove.mutate(schedule.id)}
-                  aria-label={t('schedule.removeLabel', { frequency: t(`schedule.frequencies.${schedule.frequency}`) })}
-                >
-                  {t('schedule.remove')}
-                </Button>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button
+                    variant="outline"
+                    className="h-8 px-3 text-xs"
+                    loading={sendNow.isPending && sendNow.variables === schedule.id}
+                    disabled={sendNow.isPending}
+                    onClick={() => sendNow.mutate(schedule.id)}
+                    aria-label={t('schedule.sendNowLabel', { frequency: t(`schedule.frequencies.${schedule.frequency}`) })}
+                  >
+                    {t('schedule.sendNow')}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="h-8 px-3 text-xs text-red-600"
+                    loading={remove.isPending && remove.variables === schedule.id}
+                    onClick={() => remove.mutate(schedule.id)}
+                    aria-label={t('schedule.removeLabel', { frequency: t(`schedule.frequencies.${schedule.frequency}`) })}
+                  >
+                    {t('schedule.remove')}
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
