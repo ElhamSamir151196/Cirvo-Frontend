@@ -44,7 +44,11 @@
   "never": "Never",
   "empty": "No members match these filters.",
   "emptyInvitations": "No pending invitations.",
+  "noLink": "Press Resend to get a link you can copy.",
+  "copyManually": "Your browser blocked copying. Copy the link yourself:",
   "actions": {
+    "copyLink": "Copy link",
+    "copied": "Copied",
     "revokeSessions": "Revoke sessions",
     "more": "More actions for {{name}}",
     "suspend": "Suspend",

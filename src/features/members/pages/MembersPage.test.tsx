@@ -175,6 +175,22 @@ describe('MembersPage', () => {
     await waitFor(() => expect(resent).toBe(true))
   })
 
+  it('copies the link of a pending invitation; an old one has to be resent first', async () => {
+    mockApi()
+    server.use(http.get(`${env.apiUrl}/invitations`, () => HttpResponse.json(ok([invitationFixture(), invitationFixture({ id: 'old', link: null })]))))
+    const user = userEvent.setup()
+    renderWithProviders(<MembersPage />)
+
+    await user.click(await screen.findByRole('tab', { name: /Pending invites/ }))
+    const [row, old] = await screen.findAllByTestId('invitation-row')
+    await user.click(within(row!).getByRole('button', { name: 'Copy link' }))
+
+    expect(await within(row!).findByRole('button', { name: 'Copied' })).toBeInTheDocument()
+    expect(await navigator.clipboard.readText()).toBe('https://cirvo.test/invite/token-1')
+    expect(within(old!).getByRole('button', { name: 'Copy link' })).toBeDisabled()
+    expect(within(old!).getByTitle(/Press Resend/)).toBeInTheDocument()
+  })
+
   it('hides management for a member without members.manage', async () => {
     useAuthStore.getState().signIn(adminSession(['members.view']))
     mockApi()

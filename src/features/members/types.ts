@@ -35,6 +35,8 @@ export interface Invitation {
   team: Team | null
   status: 'pending' | 'expired' | 'accepted' | 'revoked'
   invited_by: { id: string; name: string } | null
+  /** Same link as in the SMS; null when it no longer works, or for old invitations (resend to get one). */
+  link: string | null
   send_count: number
   last_sent_at: string | null
   expires_at: string

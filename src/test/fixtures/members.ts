@@ -40,6 +40,7 @@ export const invitationFixture = (overrides: Partial<Invitation> = {}): Invitati
   team: null,
   status: 'pending',
   invited_by: { id: 'u', name: 'Ali Hassan' },
+  link: 'https://cirvo.test/invite/token-1',
   send_count: 1,
   last_sent_at: '2026-12-19T09:00:00+00:00',
   expires_at: '2026-12-26T09:00:00+00:00',

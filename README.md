@@ -169,7 +169,7 @@ How it works:
 | Route | Who | Screen |
 |---|---|---|
 | `/app` | signed in | Dashboard shell + overview |
-| `/app/members` | `members.view` | Members table, tabs per role, team filter, search, inline role/team change, suspend / remove / revoke sessions, invite modal, pending invites, teams |
+| `/app/members` | `members.view` | Members table, tabs per role, team filter, search, inline role/team change, suspend / remove / revoke sessions, invite modal, pending invites (copy link, resend, revoke), teams |
 | `/app/audit-log` | `audit.view` | Timeline: translated sentence + before → after chips + reason |
 | `/app/preferences` | `settings.manage` | Attendance policy and appearance & security switches (saves only changed fields) |
 | `/invite/:token` | public | SMS invitation link: create account, or enter the existing account's password |
