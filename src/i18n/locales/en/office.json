@@ -80,7 +80,9 @@
     "dismiss": "OK",
     "problem": {
       "permission": "The browser blocked your microphone or camera. Allow it from the lock icon in the address bar, then try again.",
-      "device": "No microphone or camera was found, or another app is using it."
+      "device": "No microphone or camera was found, or another app is using it.",
+      "screenUnsupported": "Phone browsers don't let websites share the screen. To share, open the office on a computer; on the phone you can still watch, talk and use the camera.",
+      "screen": "The screen couldn't be shared. Try again, or choose another window. On a Mac, allow the browser under System Settings → Privacy & Security → Screen Recording."
     },
     "stopSharing": "Stop sharing",
     "fullScreen": "Full screen",

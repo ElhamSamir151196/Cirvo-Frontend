@@ -76,7 +76,8 @@ export function OfficeStage({ world, geometry, connection, state, media, session
           {!screen?.large && (
             <>
               <OnlineList players={players} you={state.you} world={world} />
-              <div className="absolute end-4 top-4 rounded-xl bg-slate-900/80 px-4 py-2 text-white shadow-lg backdrop-blur" data-testid="you-are-in">
+              {/* On phones the list next to it already says where you are, and there is no room for both. */}
+              <div className="absolute end-4 top-4 rounded-xl max-sm:hidden bg-slate-900/80 px-4 py-2 text-white shadow-lg backdrop-blur" data-testid="you-are-in">
                 <p className="text-[11px] text-white/60">{t('youAreIn')}</p>
                 <p className="text-sm font-semibold">{here}</p>
               </div>
@@ -128,7 +129,7 @@ function Announcer({ players, you, reactions }: { players: Player[]; you: string
 
 function Notice({ children, onDismiss, dismissLabel }: { children: ReactNode; onDismiss: () => void; dismissLabel: string }) {
   return (
-    <div role="alert" className="absolute bottom-20 left-1/2 flex max-w-md -translate-x-1/2 items-start gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 shadow-lg">
+    <div role="alert" className="absolute bottom-20 left-1/2 z-10 flex w-max max-w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 items-start gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 shadow-lg">
       <p>{children}</p>
       <button type="button" onClick={onDismiss} className="shrink-0 text-xs font-semibold underline">
         {dismissLabel}

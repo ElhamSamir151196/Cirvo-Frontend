@@ -196,6 +196,16 @@ describe('MediaSession', () => {
     room.fail.screen_share = 'NotAllowedError'
     await session.toggleScreen()
     expect(session.getState()).toMatchObject({ screen: false, problem: null })
+    // A browser that can't share at all says so, and so does a phone that refuses without asking.
+    room.fail.screen_share = 'DeviceUnsupportedError'
+    await session.toggleScreen()
+    expect(session.getState()).toMatchObject({ screen: false, problem: 'screenUnsupported' })
+    const phone = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 13; Mobile)')
+    room.fail.screen_share = 'NotAllowedError'
+    await session.toggleScreen()
+    expect(session.getState().problem).toBe('screenUnsupported')
+    phone.mockRestore()
+
     room.fail.screen_share = undefined
     await session.toggleScreen()
     expect(session.getState().screen).toBe(true)

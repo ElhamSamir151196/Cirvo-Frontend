@@ -72,6 +72,8 @@ export default function OfficeCanvas({ world, geometry, players, you, resetKey, 
     if (!element) return
     let cancelled = false
     const app = new Application()
+    // PixiJS itself only follows the window; the office can change size on its own.
+    const size = new ResizeObserver(() => scene.current?.app === app && app.resize())
 
     void app
       .init({ resizeTo: element, background: MAP_COLORS.background, antialias: true, autoDensity: true, resolution: window.devicePixelRatio || 1 })
@@ -82,6 +84,7 @@ export default function OfficeCanvas({ world, geometry, players, you, resetKey, 
         }
         app.canvas.setAttribute('aria-hidden', 'true')
         element.appendChild(app.canvas)
+        size.observe(element)
 
         const camera = new Container()
         const map = new Container()
@@ -100,6 +103,7 @@ export default function OfficeCanvas({ world, geometry, players, you, resetKey, 
 
     return () => {
       cancelled = true
+      size.disconnect()
       if (scene.current?.app === app) {
         scene.current = null
         app.destroy(true, { children: true })
@@ -345,12 +349,18 @@ function animate(scene: Scene, you: string | null, deltaMs: number) {
   }
 
   const me = you ? scene.sprites.get(you) : undefined
-  const { zoom, panX, panY } = scene.view
+  const { zoom } = scene.view
   const focusX = me ? me.root.x : scene.mapCenter.x
   const focusY = me ? me.root.y : scene.mapCenter.y
+  // The middle of the screen stays over the map, so it can't be dragged out of sight (easy to do on a phone).
+  const panX = clamp(scene.view.panX, (focusX - scene.mapCenter.x * 2) * zoom, focusX * zoom)
+  const panY = clamp(scene.view.panY, (focusY - scene.mapCenter.y * 2) * zoom, focusY * zoom)
+  scene.view = { zoom, panX, panY }
   scene.camera.scale.set(zoom)
   scene.camera.position.set(scene.app.screen.width / 2 - focusX * zoom + panX, scene.app.screen.height / 2 - focusY * zoom + panY)
 }
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 function bindCamera(scene: Scene, onTileClick: (x: number, y: number) => void) {
   const { app } = scene

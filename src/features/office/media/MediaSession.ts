@@ -48,8 +48,20 @@ export type MediaStatus =
   | 'unavailable'
   | 'failed'
 
-/** A browser refused the microphone / camera (blocked in the site settings), or there is no such device. */
-export type MediaProblem = 'permission' | 'device' | null
+/**
+ * A browser refused the microphone / camera (blocked in the site settings), or there is no such device;
+ * or a screen can't be shared: not from this browser at all (phones), or it didn't work this time.
+ */
+export type MediaProblem = 'permission' | 'device' | 'screenUnsupported' | 'screen' | null
+
+/** No phone browser lets a website share the screen; some still have the function and refuse every call. */
+const onPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+
+function screenProblem(error: { name?: string; message?: string }): MediaProblem {
+  if (error.name === 'DeviceUnsupportedError' || onPhone()) return 'screenUnsupported'
+  // Closing the picker is a choice, not a problem; macOS refusing the browser looks the same but for its message.
+  return error.name === 'NotAllowedError' && !/system/i.test(error.message ?? '') ? null : 'screen'
+}
 
 export interface ParticipantView {
   identity: string
@@ -293,9 +305,8 @@ export class MediaSession {
     try {
       await change(room)
     } catch (error) {
-      const name = (error as { name?: string }).name
-      // Closing the screen picker is a choice, not a problem.
-      const problem: MediaProblem = choice === 'screen' ? null : name === 'NotAllowedError' || name === 'SecurityError' ? 'permission' : 'device'
+      const { name } = error as { name?: string }
+      const problem: MediaProblem = choice === 'screen' ? screenProblem(error as Error) : name === 'NotAllowedError' || name === 'SecurityError' ? 'permission' : 'device'
       this.set({ [choice]: !on, problem } as Partial<MediaState>)
       if (choice !== 'screen') this.savePreferences()
     }
