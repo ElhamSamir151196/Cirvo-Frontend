@@ -96,8 +96,9 @@ test.describe('Workspace & rooms (e2e)', () => {
 
     await page.getByRole('link', { name: 'Access links' }).click()
     await page.getByRole('button', { name: 'Create link' }).click()
-    await page.getByLabel('Link type').selectOption('guest')
-    await page.getByLabel('Destination').selectOption('r2')
+    await expect(page.getByLabel('Link type')).toHaveValue('guest')
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/create-link.png` })
+    await page.getByLabel('Room', { exact: true }).selectOption('r2')
     await page.getByRole('dialog').getByRole('button', { name: 'Create link' }).click()
 
     await expect(page.getByText('Link ready')).toBeVisible()
