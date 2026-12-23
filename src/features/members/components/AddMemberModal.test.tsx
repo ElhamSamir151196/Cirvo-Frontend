@@ -16,7 +16,7 @@ describe('AddMemberModal', () => {
     server.use(http.get(`${env.apiUrl}/teams`, () => HttpResponse.json(ok([]))))
   })
 
-  it('makes an account and shows what to give the person', async () => {
+  it('makes an account and shows what to give the person', { timeout: 15_000 }, async () => {
     let body: Record<string, unknown> = {}
     server.use(
       http.post(`${env.apiUrl}/members`, async ({ request }) => {
@@ -30,6 +30,17 @@ describe('AddMemberModal', () => {
 
     await userEvent.type(screen.getByLabelText('Full name'), 'Layla Mansour')
     await userEvent.type(screen.getByLabelText('Phone number'), '01055550101')
+    // Both fields have an eye, and must match.
+    await userEvent.type(screen.getByLabelText('Password'), 'first-pass-1')
+    await userEvent.type(screen.getByLabelText('Confirm password'), 'first-pass-2')
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
+    for (const eye of screen.getAllByRole('button', { name: 'Show password' })) await userEvent.click(eye)
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text')
+    expect(screen.getByLabelText('Confirm password')).toHaveAttribute('type', 'text')
+    await userEvent.click(screen.getByRole('button', { name: 'Add member' }))
+    expect(await screen.findByText("Passwords don't match.")).toBeInTheDocument()
+    expect(body).toEqual({})
+
     await userEvent.click(screen.getByRole('button', { name: 'Suggest' }))
     const password = (screen.getByLabelText('Password') as HTMLInputElement).value
     expect(password).toMatch(/^[a-z]{4}-[a-z]{4}-\d{4}$/)

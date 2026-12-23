@@ -122,13 +122,14 @@
     "description": "Create the account yourself and give them the phone number and password. No SMS is sent.",
     "name": "Full name",
     "password": "Password",
-    "passwordHint": "They choose their own the first time they sign in.",
+    "passwordHint": "They can choose their own when they sign in.",
     "suggest": "Suggest",
     "submit": "Add member",
     "doneTitle": "{{name}} was added",
     "doneBody": "Give them this phone number and password. The password isn't shown again.",
     "phone": "Phone number",
     "another": "Add another",
-    "done": "Done"
+    "done": "Done",
+    "confirmPassword": "Confirm password"
   }
 }

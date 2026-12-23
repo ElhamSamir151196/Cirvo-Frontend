@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -82,5 +82,17 @@ describe('first sign-in of an account made by an admin', () => {
     await fill('old-secret', 'my-own-secret')
     await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
     expect(await screen.findByText('The office')).toBeInTheDocument()
+  })
+
+  it('lets them keep the password for now, and offers again at the next sign-in', async () => {
+    const session = tokenFixture({ user: userFixture({ must_change_password: true }) })
+    useAuthStore.getState().signIn(session)
+    renderRoutes(routes, '/app/office')
+    await userEvent.click(await screen.findByRole('button', { name: 'Not now' }))
+    expect(await screen.findByText('The office')).toBeInTheDocument()
+    expect(sent).toEqual([])
+
+    act(() => useAuthStore.getState().signIn(session))
+    expect(await screen.findByRole('heading', { name: 'Choose your own password' })).toBeInTheDocument()
   })
 })

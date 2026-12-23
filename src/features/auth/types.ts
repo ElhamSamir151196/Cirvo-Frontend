@@ -28,7 +28,7 @@ export interface AuthUser {
   email: string | null
   locale: string
   is_super_admin: boolean
-  /** The password was chosen by an admin: they must pick their own before anything else. */
+  /** The password was chosen by an admin: offer them to pick their own at sign-in. */
   must_change_password?: boolean
   phone_verified_at: string | null
   last_login_at: string | null

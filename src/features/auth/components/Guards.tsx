@@ -1,22 +1,22 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { useAuthStore } from '../store/authStore'
+import { offersFirstPassword, useAuthStore } from '../store/authStore'
 import { useIsAuthenticated } from '../hooks/useAuth'
 
 const FIRST_PASSWORD_PATH = '/first-password'
 
 /**
- * Signed-in users only; others go to /login and come back afterwards. An account made by an admin picks its
- * own password first (the API refuses everything else until then).
+ * Signed-in users only; others go to /login and come back afterwards. An account made by an admin is
+ * offered to choose its own password first.
  */
 export function RequireAuth() {
   const authenticated = useIsAuthenticated()
-  const mustChange = useAuthStore((s) => s.user?.must_change_password === true)
+  const offered = useAuthStore(offersFirstPassword)
   const location = useLocation()
 
   if (!authenticated) {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   }
-  if (mustChange && location.pathname !== FIRST_PASSWORD_PATH) {
+  if (offered && location.pathname !== FIRST_PASSWORD_PATH) {
     return <Navigate to={FIRST_PASSWORD_PATH} replace state={{ from: location.pathname + location.search }} />
   }
   return <Outlet />

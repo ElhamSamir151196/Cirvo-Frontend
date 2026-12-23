@@ -7,6 +7,9 @@ interface AuthState {
   token: string | null
   expiresAt: string | null
   user: AuthUser | null
+  /** They keep the password an admin gave them for now; asked again at the next sign-in. */
+  passwordLater: boolean
+  keepPassword: () => void
   signIn: (session: AccessToken) => void
   setUser: (user: AuthUser) => void
   signOut: () => void
@@ -24,17 +27,22 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       expiresAt: null,
       user: null,
-      signIn: (session) => set({ token: session.token, expiresAt: session.expires_at, user: session.user }),
+      passwordLater: false,
+      keepPassword: () => set({ passwordLater: true }),
+      signIn: (session) => set({ token: session.token, expiresAt: session.expires_at, user: session.user, passwordLater: false }),
       setUser: (user) => set({ user }),
-      signOut: () => set({ token: null, expiresAt: null, user: null }),
+      signOut: () => set({ token: null, expiresAt: null, user: null, passwordLater: false }),
     }),
     {
       name: AUTH_STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
-      partialize: ({ token, expiresAt, user }) => ({ token, expiresAt, user }),
+      partialize: ({ token, expiresAt, user, passwordLater }) => ({ token, expiresAt, user, passwordLater }),
     },
   ),
 )
+
+/** Offer to choose their own password: the account still has the one an admin made. */
+export const offersFirstPassword = (state: Pick<AuthState, 'user' | 'passwordLater'>) => state.user?.must_change_password === true && !state.passwordLater
 
 export const isSessionValid = (state: Pick<AuthState, 'token' | 'expiresAt'>, now = Date.now()) =>
   state.token !== null && (state.expiresAt === null || Date.parse(state.expiresAt) > now)

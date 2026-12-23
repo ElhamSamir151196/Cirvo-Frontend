@@ -55,7 +55,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
  *  /invite/:token                       SMS invitation link (public, works signed in or out)
  *  /g/:token  /p/:token                 guest link, passwordless sign-in (public)
  *  /w/:code                             private space link (signed-in members only)
- *  /first-password                      accounts made by an admin: choose your own password first
+ *  /first-password                      accounts made by an admin: offered to choose their own password
  *  /app/*                               signed-in users; each screen checks the role's permission
  *  /platform/*                          platform super admin
  *  /status                              API connection check (Phase 0 page)

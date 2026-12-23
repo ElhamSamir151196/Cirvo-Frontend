@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
 import { CopyField } from '@/features/access-links/components/CopyField'
+import { PasswordInput } from '@/features/auth/components/PasswordInput'
 import { PhoneField } from '@/features/auth/components/PhoneField'
 import { DEFAULT_COUNTRY } from '@/features/auth/constants/countries'
 import { addMemberSchema, type AddMemberForm } from '@/features/auth/schemas'
@@ -32,7 +33,7 @@ export function AddMemberModal({ open, onClose }: { open: boolean; onClose: () =
     formState: { errors },
   } = useForm<AddMemberForm>({
     resolver: zodResolver(addMemberSchema),
-    defaultValues: { name: '', country_code: DEFAULT_COUNTRY, phone: '', password: '', role: 'student', team_id: '' },
+    defaultValues: { name: '', country_code: DEFAULT_COUNTRY, phone: '', password: '', password_confirmation: '', role: 'student', team_id: '' },
   })
 
   const again = () => {
@@ -44,7 +45,12 @@ export function AddMemberModal({ open, onClose }: { open: boolean; onClose: () =
     again()
     onClose()
   }
-  const submit = handleSubmit((values) =>
+  const suggest = () => {
+    const password = suggestPassword()
+    setValue('password', password, { shouldValidate: true })
+    setValue('password_confirmation', password, { shouldValidate: true })
+  }
+  const submit = handleSubmit(({ password_confirmation: _confirmation, ...values }) =>
     create.mutate(
       { ...values, team_id: values.team_id || null },
       {
@@ -107,13 +113,17 @@ export function AddMemberModal({ open, onClose }: { open: boolean; onClose: () =
         <PhoneField id="add-phone" country={register('country_code')} phone={register('phone')} error={message(errors.phone?.message)} />
         <FormField id="add-password" label={t('addModal.password')} error={message(errors.password?.message)}>
           <div className="flex gap-2">
-            {/* Shown on purpose: the admin has to tell it to the person. */}
-            <Input id="add-password" dir="ltr" autoComplete="off" placeholder={t('auth:placeholders.newPassword')} invalid={!!errors.password} {...register('password')} />
-            <Button type="button" variant="outline" onClick={() => setValue('password', suggestPassword(), { shouldValidate: true })}>
+            <div className="flex-1">
+              <PasswordInput id="add-password" autoComplete="new-password" placeholder={t('auth:placeholders.newPassword')} invalid={!!errors.password} {...register('password')} />
+            </div>
+            <Button type="button" variant="outline" onClick={suggest}>
               {t('addModal.suggest')}
             </Button>
           </div>
           <p className="text-xs text-slate-500">{t('addModal.passwordHint')}</p>
+        </FormField>
+        <FormField id="add-password-confirmation" label={t('addModal.confirmPassword')} error={message(errors.password_confirmation?.message)}>
+          <PasswordInput id="add-password-confirmation" autoComplete="new-password" invalid={!!errors.password_confirmation} {...register('password_confirmation')} />
         </FormField>
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField id="add-role" label={t('columns.role')} error={message(errors.role?.message)}>

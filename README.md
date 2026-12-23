@@ -140,7 +140,7 @@ CI (`.github/workflows/ci.yml`) runs lint, build, unit/component and e2e tests o
 | `/login` | Sign in + "pending / not approved" alerts (authentication 1, 4, 5) | guests |
 | `/register` | Register your company → "Request sent" (authentication 2) | guests |
 | `/forgot-password` | Phone → 4-digit code + new password → done (authentication 6–9) | guests |
-| `/first-password` | Accounts an admin made: choose your own password before anything else | signed in |
+| `/first-password` | Accounts an admin made: offered to choose your own password at sign-in, or keep it for now | signed in |
 | `/app/account` | My account (gear next to your name): your details, change password | signed in |
 | `/app` | Landing after sign-in (role dashboards arrive in Phase 2) | signed in |
 | `/platform` | Platform overview: company, account and message counts, companies waiting for review, latest activity | platform super admin |
