@@ -43,6 +43,9 @@ vi.mock('../components/OfficeCanvas', () => ({
       <button type="button" onClick={() => props.onTileClick(2, 2)}>
         click floor
       </button>
+      <button type="button" onClick={() => props.onTileClick(6, 1)}>
+        click board room
+      </button>
     </div>
   ),
 }))
@@ -80,6 +83,74 @@ describe('OfficePage', () => {
     useAuthStore.getState().signIn(adminSession(['office.enter']))
   })
   afterEach(() => vi.unstubAllGlobals())
+
+  describe('a private room', () => {
+    /** The API: who decides, and whether the map already shows the room open. */
+    function privateRoom() {
+      const calls: string[] = []
+      const entry = { status: 'pending', open: false, calls }
+      const body = () => ok({ id: 'e1', status: entry.status, room: { id: 'r-board', name: 'Board room', slug: 'board-room' } })
+      server.use(
+        http.get(`${env.apiUrl}/workspaces/mentorship-hq/world`, () => {
+          const world = worldFixture()
+          return HttpResponse.json(ok({ ...world, rooms: world.rooms.map((room) => ({ ...room, can_enter: room.can_enter || entry.open })) }))
+        }),
+        http.post(`${env.apiUrl}/workspaces/mentorship-hq/rooms/board-room/entry-requests`, () => {
+          calls.push('ask')
+          entry.status = 'pending'
+          return HttpResponse.json(body(), { status: 201 })
+        }),
+        http.get(`${env.apiUrl}/entry-requests/e1`, () => HttpResponse.json(body())),
+        http.delete(`${env.apiUrl}/entry-requests/e1`, () => {
+          calls.push('cancel')
+          return HttpResponse.json(ok(null))
+        }),
+      )
+      return entry
+    }
+
+    it('from a link: asks, waits, and walks in once an admin agrees', async () => {
+      api()
+      const entry = privateRoom()
+      const socket = await enterOffice('/app/office?room=board-room')
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Ask to enter' }))
+      expect(await screen.findByText('Waiting for an admin to let you in…')).toBeInTheDocument()
+      expect(moves()).toEqual([])
+
+      entry.status = 'approved'
+      entry.open = true
+      await vi.waitFor(() => expect(socket.sent).toContainEqual({ type: 'access', ticket: 't-1' }), { timeout: 5000 })
+      expect(moves()).toEqual([])
+      act(() => socket.receive({ type: 'access', rooms: ['r-studio', 'r-board'] }))
+      await vi.waitFor(() => expect(moves().length).toBeGreaterThan(0))
+      expect(screen.queryByRole('region', { name: 'Board room is a private room' })).not.toBeInTheDocument()
+      expect(FakeSocket.instances).toHaveLength(1)
+      expect(entry.calls).toEqual(['ask'])
+    }, 10_000)
+
+    it('from the map: can be cancelled, denied and asked again', async () => {
+      api()
+      const entry = privateRoom()
+      await enterOffice()
+
+      await userEvent.click(await screen.findByRole('button', { name: 'click board room' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Ask to enter' }))
+      await userEvent.click(await screen.findByRole('button', { name: 'Cancel request' }))
+      expect(screen.queryByRole('region', { name: 'Board room is a private room' })).not.toBeInTheDocument()
+      await vi.waitFor(() => expect(entry.calls).toEqual(['ask', 'cancel']))
+
+      // Walking into the door asks too.
+      await userEvent.keyboard('{d>}{/d}')
+      await userEvent.keyboard('{w>}{/w}')
+      await userEvent.click(await screen.findByRole('button', { name: 'Ask to enter' }))
+      await screen.findByText('Waiting for an admin to let you in…')
+      entry.status = 'denied'
+      expect(await screen.findByRole('button', { name: 'Ask again' }, { timeout: 5000 })).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Ask again' }))
+      expect(await screen.findByText('Waiting for an admin to let you in…')).toBeInTheDocument()
+    }, 15_000)
+  })
 
   it('enters the office, lists who is here and walks with the keyboard', async () => {
     api()

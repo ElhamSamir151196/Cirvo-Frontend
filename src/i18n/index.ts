@@ -3,6 +3,7 @@ import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 import arAttendance from './locales/ar/attendance.json'
 import arDashboard from './locales/ar/dashboard.json'
+import arEntry from './locales/ar/entry.json'
 import arMessages from './locales/ar/messages.json'
 import arNotifications from './locales/ar/notifications.json'
 import arOffice from './locales/ar/office.json'
@@ -20,6 +21,7 @@ import arSettings from './locales/ar/settings.json'
 import arSite from './locales/ar/site.json'
 import enAttendance from './locales/en/attendance.json'
 import enDashboard from './locales/en/dashboard.json'
+import enEntry from './locales/en/entry.json'
 import enMessages from './locales/en/messages.json'
 import enNotifications from './locales/en/notifications.json'
 import enOffice from './locales/en/office.json'
@@ -54,8 +56,8 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { common: enCommon, auth: enAuth, members: enMembers, audit: enAudit, settings: enSettings, rooms: enRooms, links: enLinks, schedules: enSchedules, attendance: enAttendance, dashboard: enDashboard, recordings: enRecordings, reports: enReports, messages: enMessages, notifications: enNotifications, office: enOffice, platform: enPlatform, site: enSite },
-      ar: { common: arCommon, auth: arAuth, members: arMembers, audit: arAudit, settings: arSettings, rooms: arRooms, links: arLinks, schedules: arSchedules, attendance: arAttendance, dashboard: arDashboard, recordings: arRecordings, reports: arReports, messages: arMessages, notifications: arNotifications, office: arOffice, platform: arPlatform, site: arSite },
+      en: { common: enCommon, auth: enAuth, members: enMembers, audit: enAudit, settings: enSettings, rooms: enRooms, links: enLinks, schedules: enSchedules, attendance: enAttendance, dashboard: enDashboard, recordings: enRecordings, reports: enReports, messages: enMessages, notifications: enNotifications, office: enOffice, platform: enPlatform, site: enSite, entry: enEntry },
+      ar: { common: arCommon, auth: arAuth, members: arMembers, audit: arAudit, settings: arSettings, rooms: arRooms, links: arLinks, schedules: arSchedules, attendance: arAttendance, dashboard: arDashboard, recordings: arRecordings, reports: arReports, messages: arMessages, notifications: arNotifications, office: arOffice, platform: arPlatform, site: arSite, entry: arEntry },
     },
     defaultNS: 'common',
     fallbackLng: 'en',

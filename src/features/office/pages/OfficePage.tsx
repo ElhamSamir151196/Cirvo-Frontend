@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { Alert } from '@/components/ui/Alert'
@@ -12,11 +12,14 @@ import { useCurrentMembership } from '@/features/organization/hooks/useCurrentMe
 import { useWorkspaces } from '@/features/rooms/api/roomsApi'
 import { useWorld } from '../api/officeApi'
 import { OfficeStage } from '../components/OfficeStage'
+import { RoomEntryPanel } from '../components/RoomEntryPanel'
 import { useIdle } from '../hooks/useIdle'
 import { useRoomRecording } from '@/features/recordings/hooks/useRoomRecording'
 import { recorderOptions, useMediaSession } from '../hooks/useMediaSession'
 import { useMovement } from '../hooks/useMovement'
+import { useRoomEntry } from '../hooks/useRoomEntry'
 import { useWorldSession } from '../hooks/useWorldSession'
+import type { WorldRoom } from '../types'
 
 /** "Virtual office" (design frame "Virtual office"): walk around a workspace and see who is here. */
 export function OfficePage() {
@@ -36,11 +39,8 @@ export function OfficePage() {
   const online = state.status === 'online' && state.you !== null && state.players.has(state.you)
   const target = params.get('room')
 
-  // "Go to room" from the Rooms page: once inside, walk to the middle of that room (only once).
-  useEffect(() => {
-    if (!online || !target || !world.data) return
-    const room = world.data.rooms.find((item) => item.slug === target)
-    if (room) {
+  const walkToRoom = useCallback(
+    (room: WorldRoom) => {
       // The free tile closest to the middle of the room (the middle may hold a table).
       const cx = room.area.x + (room.area.width - 1) / 2
       const cy = room.area.y + (room.area.height - 1) / 2
@@ -49,13 +49,23 @@ export function OfficePage() {
         y: room.area.y + Math.floor(i / room.area.width),
       })).toSorted((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))
       tiles.some((tile) => walkTo(tile.x, tile.y))
-    }
+    },
+    [walkTo],
+  )
+  const { entry, open: openEntry } = useRoomEntry({ workspace: workspace?.slug, world: world.data, connection, state, enter: walkToRoom })
+
+  // "Go to room" and links to a room: once inside, walk to it, or ask to enter when it is locked (only once).
+  useEffect(() => {
+    if (!online || !target || !world.data) return
+    const room = world.data.rooms.find((item) => item.slug === target)
+    if (room?.can_enter) walkToRoom(room)
+    else if (room) openEntry(room.id)
     setParams((current) => {
       const next = new URLSearchParams(current)
       next.delete('room')
       return next
     }, { replace: true })
-  }, [online, target, world.data, walkTo, setParams])
+  }, [online, target, world.data, walkToRoom, openEntry, setParams])
 
   return (
     <div className="space-y-5">
@@ -97,6 +107,8 @@ export function OfficePage() {
         session={session}
         walkTo={walkTo}
         recorder={recorder}
+        onLockedRoom={openEntry}
+        overlay={entry && <RoomEntryPanel entry={entry} />}
         resetKey={resetKey}
         onRetry={restart}
         onLeave={() => connection?.leave()}

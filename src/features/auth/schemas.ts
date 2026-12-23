@@ -56,3 +56,24 @@ export const resetPasswordSchema = z.object({
   password,
 })
 export type ResetPasswordForm = z.infer<typeof resetPasswordSchema>
+
+export const changePasswordSchema = z
+  .object({
+    current_password: z.string().min(1, 'validation.required'),
+    password,
+    password_confirmation: z.string().min(1, 'validation.required'),
+  })
+  .refine((data) => data.password === data.password_confirmation, { path: ['password_confirmation'], message: 'validation.passwordMatch' })
+  .refine((data) => data.password !== data.current_password, { path: ['password'], message: 'validation.passwordSame' })
+export type ChangePasswordForm = z.infer<typeof changePasswordSchema>
+
+/** "Add member": an account made by an admin. */
+export const addMemberSchema = z.object({
+  name: z.string().trim().min(2, 'validation.required').max(120),
+  country_code: countryCode,
+  phone,
+  password,
+  role: z.enum(['student', 'mentor']),
+  team_id: z.string(),
+})
+export type AddMemberForm = z.infer<typeof addMemberSchema>

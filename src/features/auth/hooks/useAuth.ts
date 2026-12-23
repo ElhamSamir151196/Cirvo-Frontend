@@ -28,6 +28,19 @@ export function useResetPassword() {
   return useMutation({ mutationFn: (input: ResetPasswordInput) => authApi.resetPassword(input) })
 }
 
+/** Your own password. Other devices are signed out by the API. */
+export function useChangePassword() {
+  const setUser = useAuthStore((s) => s.setUser)
+
+  return useMutation({
+    mutationFn: authApi.changePassword,
+    onSuccess: () => {
+      const { user } = useAuthStore.getState()
+      if (user) setUser({ ...user, must_change_password: false })
+    },
+  })
+}
+
 /** Refreshes the user (roles/permissions may change while signed in). */
 export function useMe() {
   const token = useAuthStore((s) => s.token)

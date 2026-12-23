@@ -34,7 +34,8 @@ export function NewRoomModal({ workspace, roomCount, open, onClose }: { workspac
         name: name.trim(),
         is_private: privacy === 'private',
         allow_guests: privacy === 'guests',
-        type: privacy === 'guests' ? 'guest' : privacy === 'private' ? 'focus' : 'open',
+        // Everyone inside talks together, and it can be recorded. Other types: "Access rules".
+        type: privacy === 'guests' ? 'guest' : 'meeting',
         color: COLORS[roomCount % COLORS.length],
       },
       { onSuccess: close },

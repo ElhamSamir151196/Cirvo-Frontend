@@ -50,6 +50,11 @@ export interface NewRoom {
 export const useCreateRoom = (workspace: string) =>
   useRoomMutation(async (body: NewRoom) => (await apiClient.post<ApiResponse<Room>>(`/workspaces/${workspace}/rooms`, body)).data)
 
+export const useSetRoomType = (workspace: string) =>
+  useRoomMutation(async ({ room, type }: { room: string; type: RoomType }) =>
+    (await apiClient.patch<ApiResponse<Room>>(`/workspaces/${workspace}/rooms/${room}`, { type })).data,
+  )
+
 export const useSaveRoomRules = (workspace: string) =>
   useRoomMutation(async ({ room, rules }: { room: string; rules: RoomRules }) =>
     (await apiClient.put<ApiResponse<Room>>(`/workspaces/${workspace}/rooms/${room}/rules`, rules)).data,

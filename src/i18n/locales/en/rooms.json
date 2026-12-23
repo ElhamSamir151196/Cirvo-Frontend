@@ -28,6 +28,22 @@
   },
   "rules": {
     "description": "Who can enter and what they can use.",
+    "type": "Room type",
+    "types": {
+      "meeting": "Meeting room",
+      "open": "Open area",
+      "focus": "Quiet room",
+      "guest": "Guest room",
+      "lobby": "Lobby"
+    },
+    "typeHints": {
+      "meeting": "Everyone inside is in one conversation. Can be recorded.",
+      "open": "People talk only with those standing close to them. No recording.",
+      "focus": "No audio, video or recording.",
+      "guest": "One conversation for everyone, for meetings with guests. Can be recorded.",
+      "lobby": "People talk only with those standing close to them. No recording."
+    },
+    "recordingNeedsMeeting": "Only meeting and guest rooms can be recorded. Change the room type to turn it on.",
     "private": "Private room",
     "guests": "Allow guests",
     "features": {

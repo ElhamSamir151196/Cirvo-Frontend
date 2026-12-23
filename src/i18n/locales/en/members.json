@@ -115,5 +115,20 @@
     "submit": "Accept invitation",
     "invalidTitle": "Invitation unavailable",
     "forgot": "Forgot your password?"
+  },
+  "add": "Add member",
+  "addModal": {
+    "title": "Add a member",
+    "description": "Create the account yourself and give them the phone number and password. No SMS is sent.",
+    "name": "Full name",
+    "password": "Password",
+    "passwordHint": "They choose their own the first time they sign in.",
+    "suggest": "Suggest",
+    "submit": "Add member",
+    "doneTitle": "{{name}} was added",
+    "doneBody": "Give them this phone number and password. The password isn't shown again.",
+    "phone": "Phone number",
+    "another": "Add another",
+    "done": "Done"
   }
 }

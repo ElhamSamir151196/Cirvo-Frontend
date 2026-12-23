@@ -34,9 +34,13 @@ export interface WorldState {
   recordRefusal: { reason: RecordRefusal } | null
   /** Emoji reactions shown right now; each goes away by itself. */
   reactions: Reaction[]
+  /** Rooms the server lets us enter, after `refreshAccess`; a new list each time. */
+  access: string[] | null
+  /** The locked room we just walked into, until we walk somewhere else. */
+  locked: string | null
 }
 
-export const initialWorldState: WorldState = { status: 'connecting', you: null, players: new Map(), version: null, media: null, chat: [], chatRefusal: null, recording: null, recordRefusal: null, reactions: [] }
+export const initialWorldState: WorldState = { status: 'connecting', you: null, players: new Map(), version: null, media: null, chat: [], chatRefusal: null, recording: null, recordRefusal: null, reactions: [], access: null, locked: null }
 
 export interface SocketLike {
   readonly readyState: number
@@ -75,6 +79,7 @@ export class WorldConnection {
   private attempt = 0
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private stopped = false
+  private refreshing = false
   private geometry: Geometry | null = null
   private wanted: { status: PlayerStatus; idle: boolean } = { status: 'available', idle: false }
 
@@ -154,9 +159,12 @@ export class WorldConnection {
     const y = me.y + STEPS[dir].y
     if (this.geometry && !this.geometry.canStand(x, y)) {
       if (me.dir !== dir) this.updatePlayer(me.id, { dir })
+      const room = this.geometry.isBlocked(x, y) ? null : this.geometry.roomAt(x, y)
+      if (room && this.state.locked !== room.id) this.set({ locked: room.id })
       return false
     }
 
+    if (this.state.locked) this.set({ locked: null })
     this.seq += 1
     this.send({ type: 'move', dir, seq: this.seq })
     this.updatePlayer(me.id, { x, y, dir, room: this.geometry?.roomAt(x, y)?.id ?? null })
@@ -172,6 +180,25 @@ export class WorldConnection {
   /** Asks the world server for a fresh pass for the current conversation (the last one was refused). */
   requestPass() {
     this.send({ type: 'media_pass' })
+  }
+
+  /**
+   * An admin let us into a room: gives the server a fresh ticket, without leaving the office. The answer
+   * shows in `access`; without one (offline, no ticket) call it again.
+   */
+  async refreshAccess() {
+    const { socket } = this
+    if (this.refreshing || this.state.status !== 'online' || !socket) return
+    this.refreshing = true
+    try {
+      const { ticket } = await this.options.getTicket()
+      // After a reconnect the new connection asks for its own.
+      if (this.socket === socket) this.send({ type: 'access', ticket })
+    } catch {
+      // Tried again by the caller.
+    } finally {
+      this.refreshing = false
+    }
   }
 
   /** Writes to the people in your room; it shows when the server passes it on. False when offline. */
@@ -261,6 +288,10 @@ export class WorldConnection {
         return this.updatePlayer(message.id, { hand: message.hand })
       case 'record_refused':
         return this.set({ recordRefusal: { reason: message.reason } })
+      case 'access':
+        this.set({ access: message.rooms })
+        // Our map still shows the room as locked.
+        return this.options.onWorldUpdated?.(this.state.version ?? '')
       case 'world_updated':
         this.set({ version: message.version })
         return this.options.onWorldUpdated?.(message.version)

@@ -3,16 +3,20 @@ import { useAuthStore } from '@/features/auth/store/authStore'
 import type { MediaSession, MediaState } from '@/features/office/media/MediaSession'
 import type { WorldModel } from '@/features/office/types'
 import type { WorldConnection, WorldState } from '@/features/office/world/WorldConnection'
+import { canRecordIn } from '@/features/rooms/types'
 import { useOrganizationStore } from '@/features/organization/store/organizationStore'
 import { recordingsApi } from '../api/recordingsApi'
 import { RecordingSession, type RecordingProblem, type RecordingSessionState } from '../recorder/RecordingSession'
 import { recordingFormat, RoomRecorder } from '../recorder/RoomRecorder'
 import { uploader } from '../uploader'
 
+/** `not_meeting`: this type of room can't be recorded; `no_media`: its audio and video aren't connected. */
+export type RecordingBlock = 'unsupported' | 'no_room' | 'not_meeting' | 'room_off' | 'busy' | 'no_media'
+
 export interface RoomRecordingControl {
   phase: RecordingSessionState['phase']
   /** Why recording can't start here (null = it can). */
-  blocked: 'unsupported' | 'no_room' | 'room_off' | 'busy' | null
+  blocked: RecordingBlock | null
   problem: RecordingProblem | null
   toggle: () => void
   dismissProblem: () => void
@@ -28,6 +32,17 @@ interface Office {
 
 const idle: RecordingSessionState = { phase: 'idle', problem: null }
 const noop = () => () => {}
+
+/** Why the place you stand in can't be recorded (null = it can). */
+export function recordingBlock(state: Pick<WorldState, 'you' | 'players' | 'recording'>, media: Pick<MediaState, 'status' | 'space'>, world: WorldModel | undefined): RecordingBlock | null {
+  const here = state.you ? state.players.get(state.you)?.room : null
+  const room = here ? world?.rooms.find((item) => item.id === here) : undefined
+  if (!room) return 'no_room'
+  if (!canRecordIn(room.type)) return 'not_meeting'
+  if (!room.recording) return 'room_off'
+  if (state.recording && state.recording.by !== state.you) return 'busy'
+  return media.status === 'connected' && media.space?.room === room.id ? null : 'no_media'
+}
 
 /** The record button of the office, for people who may record; null for everyone else. */
 export function useRoomRecording({ connection, state, media, session, world }: Office, allowed: boolean): RoomRecordingControl | null {
@@ -61,8 +76,7 @@ export function useRoomRecording({ connection, state, media, session, world }: O
   const { phase, problem } = useSyncExternalStore(recording?.subscribe ?? noop, recording?.getState ?? (() => idle))
   if (!allowed) return null
 
-  const room = space?.kind === 'room' ? world?.rooms.find((item) => item.id === space.room) : undefined
-  const blocked = !format ? 'unsupported' : !room ? 'no_room' : !room.recording ? 'room_off' : state.recording && state.recording.by !== state.you ? 'busy' : null
+  const blocked = format ? recordingBlock(state, media, world) : 'unsupported'
 
   return {
     phase,

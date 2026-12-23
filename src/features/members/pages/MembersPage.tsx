@@ -10,6 +10,7 @@ import { errorMessage } from '@/features/auth/utils/serverErrors'
 import { useCurrentMembership } from '@/features/organization/hooks/useCurrentMembership'
 import { cn } from '@/lib/utils/cn'
 import { type MemberAction, useMemberAction, useMembers, useTeams, useUpdateMember } from '../api/membersApi'
+import { AddMemberModal } from '../components/AddMemberModal'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { InvitationsTable } from '../components/InvitationsTable'
 import { InviteMembersModal } from '../components/InviteMembersModal'
@@ -33,6 +34,7 @@ export function MembersPage() {
   const [page, setPage] = useState(1)
   const deferredSearch = useDeferredValue(search.trim())
 
+  const [addOpen, setAddOpen] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [teamsOpen, setTeamsOpen] = useState(false)
   const [confirm, setConfirm] = useState<{ member: Member; action: MemberAction } | null>(null)
@@ -72,9 +74,12 @@ export function MembersPage() {
           {counts && <p className="mt-1 text-sm text-slate-500">{t('summary', { members: counts.all, teams: counts.teams })}</p>}
         </div>
         {canManage && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setTeamsOpen(true)}>
               {t('manageTeams')}
+            </Button>
+            <Button variant="outline" onClick={() => setAddOpen(true)}>
+              {t('add')}
             </Button>
             <Button onClick={() => setInviteOpen(true)}>
               <Icon name="plus" />
@@ -180,6 +185,7 @@ export function MembersPage() {
       </section>
 
       {canManage && organization && <InviteMembersModal open={inviteOpen} onClose={() => setInviteOpen(false)} organizationName={organization.name} />}
+      {canManage && <AddMemberModal open={addOpen} onClose={() => setAddOpen(false)} />}
       {canManage && <TeamsModal open={teamsOpen} onClose={() => setTeamsOpen(false)} />}
       {confirm && confirmCopy && (
         <ConfirmDialog

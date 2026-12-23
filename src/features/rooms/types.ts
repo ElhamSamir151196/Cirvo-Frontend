@@ -1,4 +1,6 @@
 export type RoomType = 'lobby' | 'open' | 'meeting' | 'focus' | 'guest'
+/** Only rooms where everyone is in one conversation can be recorded (the server has the same rule). */
+export const canRecordIn = (type: RoomType) => type === 'meeting' || type === 'guest'
 export type RoomColor = 'blue' | 'purple' | 'red' | 'teal' | 'green' | 'amber'
 
 export interface RoomFeatures {

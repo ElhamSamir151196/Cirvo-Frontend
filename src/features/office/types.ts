@@ -143,5 +143,6 @@ export type ServerMessage =
   | { type: 'record_refused'; reason: RecordRefusal }
   | { type: 'reaction'; id: string; emoji: ReactionEmoji }
   | { type: 'hand'; id: string; hand: number | null }
+  | { type: 'access'; rooms: string[] }
   | { type: 'pong' }
   | { type: 'error'; code: string }

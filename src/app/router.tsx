@@ -10,6 +10,8 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { AuthLayout } from '@/features/auth/components/AuthLayout'
 import { GuestOnly, RequireAuth, RequireSuperAdmin } from '@/features/auth/components/Guards'
+import { AccountPage } from '@/features/auth/pages/AccountPage'
+import { FirstPasswordPage } from '@/features/auth/pages/FirstPasswordPage'
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterCompanyPage } from '@/features/auth/pages/RegisterCompanyPage'
@@ -53,6 +55,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
  *  /invite/:token                       SMS invitation link (public, works signed in or out)
  *  /g/:token  /p/:token                 guest link, passwordless sign-in (public)
  *  /w/:code                             private space link (signed-in members only)
+ *  /first-password                      accounts made by an admin: choose your own password first
  *  /app/*                               signed-in users; each screen checks the role's permission
  *  /platform/*                          platform super admin
  *  /status                              API connection check (Phase 0 page)
@@ -94,10 +97,12 @@ export const routes = [
   {
     element: <RequireAuth />,
     children: [
+      { element: <AuthLayout />, children: [{ path: 'first-password', element: <FirstPasswordPage /> }] },
       {
         element: <DashboardLayout />,
         children: [
           { path: 'app', element: <AppHomePage /> },
+          { path: 'app/account', element: <AccountPage /> },
           { element: <RequirePermission permission="members.view" />, children: [{ path: 'app/members', element: <MembersPage /> }] },
           { element: <RequirePermission permission="schedules.manage" />, children: [{ path: 'app/schedules', element: <SchedulesPage /> }] },
           { element: <RequirePermission permission="schedules.view_own" />, children: [{ path: 'app/my-schedule', element: <MySchedulePage /> }] },

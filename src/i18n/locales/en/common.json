@@ -64,7 +64,8 @@
     "mySchedule": "My schedule",
     "mySessions": "My sessions",
     "studentsAttendance": "Student attendance",
-    "myAttendance": "My attendance"
+    "myAttendance": "My attendance",
+    "account": "My account"
   },
   "layout": {
     "dashboard": "Dashboard",

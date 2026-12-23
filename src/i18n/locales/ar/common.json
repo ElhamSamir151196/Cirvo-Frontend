@@ -64,7 +64,8 @@
     "mySchedule": "جدولي",
     "mySessions": "جلساتي",
     "studentsAttendance": "حضور الطلاب",
-    "myAttendance": "حضوري"
+    "myAttendance": "حضوري",
+    "account": "حسابي"
   },
   "layout": {
     "dashboard": "لوحة التحكم",

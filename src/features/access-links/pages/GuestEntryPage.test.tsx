@@ -117,6 +117,8 @@ describe('GuestEntryPage', () => {
   })
 })
 
+const Place = () => <p>{useLocation().search}</p>
+
 describe('PasswordlessSignInPage', () => {
   it('signs in only after a click (link previews must not use the link)', async () => {
     let calls = 0
@@ -129,7 +131,7 @@ describe('PasswordlessSignInPage', () => {
     renderWithProviders(
       <Routes>
         <Route path="/p/:token" element={<PasswordlessSignInPage />} />
-        <Route path="/app" element={<p>Dashboard</p>} />
+        <Route path="/app/office" element={<Place />} />
       </Routes>,
       { route: `/p/${TOKEN}` },
     )
@@ -138,7 +140,7 @@ describe('PasswordlessSignInPage', () => {
     expect(calls).toBe(0)
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
 
-    expect(await screen.findByText('Dashboard')).toBeInTheDocument()
+    expect(await screen.findByText(/^\?workspace=[\w-]+&room=[\w-]+$/)).toBeInTheDocument()
     expect(calls).toBe(1)
     expect(useAuthStore.getState().token).toBeTruthy()
   })

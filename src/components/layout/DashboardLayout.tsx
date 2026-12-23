@@ -10,6 +10,7 @@ import { useLogout, useMe } from '@/features/auth/hooks/useAuth'
 import { useAuthStore } from '@/features/auth/store/authStore'
 import { UnreadBadge } from '@/features/messages/components/UnreadBadge'
 import { NotificationBell } from '@/features/notifications/components/NotificationBell'
+import { EntryRequestsPrompt } from '@/features/entry/components/EntryRequestsPrompt'
 import { DriveNavCard } from '@/features/recordings/components/DriveNavCard'
 import { RecordingUploads } from '@/features/recordings/components/RecordingUploads'
 import { useCurrentMembership } from '@/features/organization/hooks/useCurrentMembership'
@@ -141,6 +142,15 @@ export function DashboardLayout() {
           <span className="block truncate text-sm font-semibold">{user.name}</span>
           <span className="block truncate text-xs text-slate-500">{role ? t(`home.roles.${role}`) : user.is_super_admin ? t('home.platform') : ''}</span>
         </span>
+        <NavLink
+          to="/app/account"
+          onClick={() => setMenuOpen(false)}
+          title={t('nav.account')}
+          className={({ isActive }) => cn('rounded-md p-1.5 hover:bg-slate-100 hover:text-slate-900', isActive ? 'text-brand-600' : 'text-slate-500')}
+        >
+          <Icon name="settings" />
+          <span className="sr-only">{t('nav.account')}</span>
+        </NavLink>
         <button
           type="button"
           onClick={signOut}
@@ -195,6 +205,7 @@ export function DashboardLayout() {
         </main>
       </div>
       <RecordingUploads />
+      {current && <EntryRequestsPrompt />}
     </div>
   )
 }

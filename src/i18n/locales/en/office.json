@@ -121,6 +121,8 @@
     "blocked": {
       "unsupported": "This browser can't record. Use Chrome, Edge or Firefox on a computer.",
       "no_room": "Walk into a meeting room to record it",
+      "not_meeting": "This type of room can't be recorded. An admin can make it a meeting room (Rooms → Access rules)",
+      "no_media": "Audio and video aren't connected in this room yet. Join the conversation, then record",
       "room_off": "Recording is off in this room (Rooms → Access rules)",
       "busy": "Someone else is recording this room"
     },

@@ -27,7 +27,9 @@ export function PasswordlessSignInPage() {
       signIn(response.data)
       const destination = response.meta?.destination as LinkDestination | undefined
       if (destination) selectOrganization(destination.organization.slug)
-      void navigate('/app', { replace: true })
+      // Straight to the room the link was made for; a private room still asks an admin.
+      const query = destination?.room && new URLSearchParams({ workspace: destination.workspace.slug, room: destination.room.slug })
+      void navigate(query ? `/app/office?${query}` : '/app', { replace: true })
     },
   })
 

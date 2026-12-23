@@ -1,0 +1,26 @@
+{
+  "ask": {
+    "title": "{{room}} is a private room",
+    "ask": "An admin has to let you in.",
+    "waiting": "Waiting for an admin to let you in…",
+    "opening": "You're in. Opening the door…",
+    "denied": "An admin didn't let you in this time.",
+    "submit": "Ask to enter",
+    "again": "Ask again",
+    "cancel": "Cancel request",
+    "close": "Close"
+  },
+  "prompt": {
+    "title": "People waiting to enter",
+    "member": "wants to enter {{room}}",
+    "guest": "Guest, wants to enter {{room}}",
+    "allow": "Allow",
+    "always": "Always allow",
+    "alwaysHint": "Adds them to the room's list, so they don't ask again.",
+    "deny": "Deny",
+    "allowName": "Allow {{name}}",
+    "alwaysName": "Always allow {{name}}",
+    "denyName": "Deny {{name}}"
+  },
+  "failed": "That didn't work. Try again."
+}

@@ -1,5 +1,6 @@
 import { apiClient } from '@/lib/api/client'
 import type { ApiResponse } from '@/lib/api/types'
+import type { ChangePasswordForm } from '../schemas'
 import type { AccessToken, AuthUser, LoginInput, OrganizationSummary, RegisterCompanyInput, ResetPasswordInput } from '../types'
 
 /** Thin wrappers over /api/v1/auth/*. They return the unwrapped `data` (or the full envelope when the message matters). */
@@ -19,6 +20,8 @@ export const authApi = {
     (await apiClient.post<ApiResponse<{ resend_in: number }>>('/auth/password/forgot', input)).data.data,
 
   resetPassword: async (input: ResetPasswordInput) => (await apiClient.post<ApiResponse<null>>('/auth/password/reset', input)).data,
+
+  changePassword: async (input: ChangePasswordForm) => (await apiClient.put<ApiResponse<{ revoked: number }>>('/auth/password', input)).data.data,
 }
 
 /** Readable device label for the "active sessions" list, e.g. "Chrome on Windows". */

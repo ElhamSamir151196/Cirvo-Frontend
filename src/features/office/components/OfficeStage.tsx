@@ -33,12 +33,16 @@ interface OfficeStageProps {
   canChat?: boolean
   /** The record button, for members who may record. */
   recorder?: RoomRecordingControl | null
+  /** Someone clicked a room they may not enter. */
+  onLockedRoom?: (roomId: string) => void
+  /** Shown over the map. */
+  overlay?: ReactNode
   resetKey?: number
   className?: string
 }
 
 /** The office itself: map, who is online, your conversation and the control bar. Used by members and guests. */
-export function OfficeStage({ world, geometry, connection, state, media, session, walkTo, onRetry, onLeave, canChat = true, recorder = null, resetKey = 0, className }: OfficeStageProps) {
+export function OfficeStage({ world, geometry, connection, state, media, session, walkTo, onRetry, onLeave, canChat = true, recorder = null, onLockedRoom, overlay, resetKey = 0, className }: OfficeStageProps) {
   const { t } = useTranslation('office')
   const players = useMemo(() => [...state.players.values()], [state.players])
   const speaking = useMemo(() => new Set(media.participants.filter((participant) => participant.speaking).map((participant) => participant.identity)), [media.participants])
@@ -61,7 +65,11 @@ export function OfficeStage({ world, geometry, connection, state, media, session
             players={players}
             you={state.you}
             resetKey={resetKey}
-            onTileClick={(x, y) => void walkTo(x, y)}
+            onTileClick={(x, y) => {
+              const room = geometry.roomAt(x, y)
+              if (room && !room.can_enter) onLockedRoom?.(room.id)
+              else walkTo(x, y)
+            }}
             label={t('canvasLabel', { count: players.length })}
             speaking={speaking}
             reactions={state.reactions}
@@ -105,6 +113,7 @@ export function OfficeStage({ world, geometry, connection, state, media, session
         </>
       )}
 
+      {state.status === 'online' && overlay}
       <ConnectionNotice status={state.status} onRetry={onRetry} />
     </section>
   )

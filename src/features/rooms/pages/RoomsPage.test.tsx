@@ -15,6 +15,7 @@ const focus = roomFixture({
   id: 'r2',
   name: 'Focus room',
   slug: 'focus-room',
+  type: 'focus',
   color: 'red',
   is_private: true,
   members: [{ id: 'u-omar', name: 'Omar Haddad' }],
@@ -31,6 +32,10 @@ function mockApi() {
     http.post(`${env.apiUrl}/workspaces/masar-hq/rooms`, async ({ request }) => {
       requests.push({ method: 'POST', path: 'rooms', body: await request.json() })
       return HttpResponse.json(ok(roomFixture({ id: 'r3', name: 'Studio B', slug: 'studio-b' })), { status: 201 })
+    }),
+    http.patch(`${env.apiUrl}/workspaces/masar-hq/rooms/:room`, async ({ request, params }) => {
+      requests.push({ method: 'PATCH', path: String(params.room), body: await request.json() })
+      return HttpResponse.json(ok(focus))
     }),
     http.put(`${env.apiUrl}/workspaces/masar-hq/rooms/:room/:what`, async ({ request, params }) => {
       requests.push({ method: 'PUT', path: `${String(params.room)}/${String(params.what)}`, body: await request.json() })
@@ -67,6 +72,37 @@ describe('RoomsPage', () => {
 
     await waitFor(() => expect(requests).toHaveLength(1))
     expect(requests[0]?.body).toMatchObject({ name: 'Studio B', allow_guests: true, is_private: false, type: 'guest' })
+  })
+
+  it.each(['public', 'private'])('makes a new %s room a meeting room', async (privacy) => {
+    const requests = mockApi()
+    renderWithProviders(<RoomsPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'New room' }))
+    await userEvent.type(screen.getByLabelText('Room name'), 'Studio B')
+    await userEvent.selectOptions(screen.getByLabelText('Privacy'), privacy)
+    await userEvent.click(screen.getByRole('button', { name: 'Create room' }))
+
+    await waitFor(() => expect(requests).toHaveLength(1))
+    expect(requests[0]?.body).toMatchObject({ type: 'meeting', is_private: privacy === 'private' })
+  })
+
+  it('allows recording only after the room is made a meeting room', async () => {
+    const requests = mockApi()
+    renderWithProviders(<RoomsPage />)
+
+    const card = (await screen.findByText('Focus room')).closest('article')!
+    await userEvent.click(within(card).getByRole('button', { name: 'Access rules' }))
+    expect(screen.getByRole('switch', { name: 'Recording allowed' })).toBeDisabled()
+    expect(screen.getByText(/Only meeting and guest rooms can be recorded/)).toBeInTheDocument()
+
+    await userEvent.selectOptions(screen.getByLabelText('Room type'), 'meeting')
+    await userEvent.click(screen.getByRole('switch', { name: 'Recording allowed' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save rules' }))
+
+    await waitFor(() => expect(requests).toHaveLength(2))
+    expect(requests[0]).toMatchObject({ method: 'PATCH', path: 'focus-room', body: { type: 'meeting' } })
+    expect(requests[1]).toMatchObject({ path: 'focus-room/rules', body: { features: { recording: true } } })
   })
 
   it('saves access rules and the private room members', async () => {

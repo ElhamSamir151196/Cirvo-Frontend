@@ -86,6 +86,18 @@ export const useMemberAction = () =>
     return (await request()).data
   })
 
+export interface NewMember {
+  name: string
+  phone: string
+  country_code: string
+  password: string
+  role: OrganizationRole
+  team_id: string | null
+}
+
+/** An account made by the admin, without an invitation. */
+export const useCreateMember = () => useMembersMutation(async (body: NewMember) => (await apiClient.post<ApiResponse<Member>>('/members', body)).data)
+
 export const useInviteMembers = () =>
   useMembersMutation(async (body: { phones: string[]; role: OrganizationRole; team_id: string | null; country_code: string }) =>
     (await apiClient.post<ApiResponse<InviteResult>>('/invitations', body)).data,

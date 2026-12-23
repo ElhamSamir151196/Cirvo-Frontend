@@ -140,6 +140,8 @@ CI (`.github/workflows/ci.yml`) runs lint, build, unit/component and e2e tests o
 | `/login` | Sign in + "pending / not approved" alerts (authentication 1, 4, 5) | guests |
 | `/register` | Register your company → "Request sent" (authentication 2) | guests |
 | `/forgot-password` | Phone → 4-digit code + new password → done (authentication 6–9) | guests |
+| `/first-password` | Accounts an admin made: choose your own password before anything else | signed in |
+| `/app/account` | My account (gear next to your name): your details, change password | signed in |
 | `/app` | Landing after sign-in (role dashboards arrive in Phase 2) | signed in |
 | `/platform` | Platform overview: company, account and message counts, companies waiting for review, latest activity | platform super admin |
 | `/platform/organizations` | All companies: status filter, search, pages | platform super admin |
@@ -169,7 +171,7 @@ How it works:
 | Route | Who | Screen |
 |---|---|---|
 | `/app` | signed in | Dashboard shell + overview |
-| `/app/members` | `members.view` | Members table, tabs per role, team filter, search, inline role/team change, suspend / remove / revoke sessions, invite modal, pending invites (copy link, resend, revoke), teams |
+| `/app/members` | `members.view` | Members table, tabs per role, team filter, search, inline role/team change, suspend / remove / revoke sessions, invite modal, **Add member** (an account with a password you give the person yourself, shown once to copy), pending invites (copy link, resend, revoke), teams |
 | `/app/audit-log` | `audit.view` | Timeline: translated sentence + before → after chips + reason |
 | `/app/preferences` | `settings.manage` | Attendance policy and appearance & security switches (saves only changed fields) |
 | `/invite/:token` | public | SMS invitation link: create account, or enter the existing account's password |
@@ -191,7 +193,7 @@ remembers it per browser. On phones the menu always opens in full.
 
 | Route | Who | Screen |
 |---|---|---|
-| `/app/rooms` | `rooms.manage` | Room cards of a workspace (access badge, members of private rooms), "New room", "Access rules" (private, guests, microphone, camera, screen share, recording + who may enter a private room) |
+| `/app/rooms` | `rooms.manage` | Room cards of a workspace (access badge, members of private rooms), "New room", "Access rules" (room type, private, guests, microphone, camera, screen share, recording + who may enter a private room) |
 | `/app/access-links` | `access_links.manage` | Stat cards, every link incl. SMS member invites, revoke, waiting guests (host approval), "Create link" |
 | `/w/:code` | signed in | Private space link: only members of that company can open it; the app switches to that company |
 | `/g/:token` | public | Guest link: preview → display name → microphone / camera check while the host decides → the link's room. No account; the guest token stays in this browser tab only |
@@ -292,6 +294,13 @@ Drag to look around, scroll to zoom, **Reset view** follows you again. Typing in
 **Rooms.** "Go to room" on the Rooms page opens `/app/office?workspace=…&room=…` and walks you to the free
 tile closest to the middle of that room. Private rooms you can't enter are drawn tinted with a lock, and the server refuses steps into
 them, the same rule as `can_enter` on the Rooms page.
+
+**Asking to enter.** Clicking a locked room, walking into its door or opening a link to it shows **Ask to enter**
+(`hooks/useRoomEntry.ts`). While waiting the app checks the answer every 3 seconds; once an admin agrees it
+sends a fresh ticket on the open connection and walks in, without a reload. Admins get the request on top of
+every page, the office included, with a soft sound (`features/entry`, checked every 5 seconds):
+**Allow** (this visit), **Always allow** (adds them to the room's list) or **Deny**. Guests waiting at a link appear in the
+same place.
 
 **Connection states.** *Connecting*, *Reconnecting* (backoff 1 s → 30 s, new ticket each time), *Open
 somewhere else* (the same account opened the office in another tab or device: one avatar per person, with
